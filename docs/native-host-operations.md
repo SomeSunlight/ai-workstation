@@ -14,6 +14,34 @@ download and explicitly install the **exact checksum-approved artifact**.
 Other/unverified builds remain blocked. This is NOT a general production release.
 Never change `production_adoption_blocked` manually to make a test pass.
 
+## Explicit native llama.cpp staging (#87, review candidate)
+
+In the Windows workbench, choose **Set up or change this computer → Check and
+stage an official llama.cpp Windows build**. Enter the existing local server
+installation directory. The default release selection is the stable release;
+a separately named `b...` build is an explicit selection. CUDA 12.4 is the
+initial menu default, not a forced driver change.
+
+For a non-mutating preview from the Windows repository root:
+
+```powershell
+./tools/aiw-llama-update.ps1 -Root '<existing local server directory>' -Preview
+```
+
+The stable `nightly-tag.txt` indirection is digest-verified when present;
+there is no silent fallback to the latest prerelease. Both official CUDA
+ZIPs must have matching SHA-256 and size. The displayed plan is bound to
+those exact assets and a numbered destination; explicit confirmation is
+required before staging. A repeated matching slot is not overwritten or
+silently trusted. The isolated candidate is tested with `--version` and
+`--list-devices`, without loading a model. Old installations and all
+settings remain untouched. Verified archives and failed staging directories
+are retained for inspection. No active Dispatcher executable or model is
+selected by this action.
+
+Strata updates, LaunchPlan activation and rollback are separate subsequent
+steps in #87; do not treat this staging action as a live update.
+
 ## What does this installation run?
 
 | Service | Role | Typical private listening port |

@@ -1,6 +1,23 @@
 # AI Workstation Current State
 
-## Current #64 operator UX branch (2026-11-12)
+## Accepted Windows source handoff and active native update work (#87; 2026-12-11)
+
+Windows [PR #86](https://github.com/SomeSunlight/ai-workstation/pull/86) was
+squash-merged at `f5cf787482002dfa0e8361b94f3374021d686464`. Its accepted
+Linux pin is `d4020aa2da26597c8c1eb2a81f9346cccc47a723` with the single
+clean predecessor `7c858a6daac83af01bed727c6c4c437f5f5d81f5` allowlisted.
+This records source identity, not a newly verified live host; the separate
+one-time non-reinstalling handoff may still be pending on individual hosts.
+
+Native inference update work is tracked in #87 and the active PLAN block.
+The owner supplied a native Strata UI reference and runtime evidence to
+Dispatcher #41; the owner reports the side-by-side UD-Q4_K_XL GGUF download completed.
+The first review-branch slice adds a staged llama.cpp installation action,
+not activation. Strata candidate selection and controlled cutover, model
+registration, live acceptance and CI verification remain pending. The owner authorized CI instead of the local pre-commit check during the DNS outage.
+No native runtime version is changed by this review branch.
+
+## Historical #64 operator UX branch (2026-11-12)
 
 PR #60 has been squash-merged to `main`; #64 is being implemented in independent
 reviewable slices. First branch `feat/64-sandbox-operator-ux` now adds a **single operator cockpit**

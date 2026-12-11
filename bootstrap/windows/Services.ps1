@@ -138,6 +138,7 @@ function Show-SetupMenu {
     Write-Host ' 12  Remove reviewed supervisor pilot (only while stopped)'
     Write-Host ' 13  Review Strata launch-chain file hashes (read-only)'
     Write-Host ' 14  Approve reviewed Strata launch (stopped host only)'
+    Write-Host ' 15  Check and stage an official llama.cpp Windows build (no activation)'
     Write-Host '  0  Back to main menu          ?  Show these options'
 }
 
@@ -355,6 +356,18 @@ function Setup-Menu {
                     Invoke-Aiw @('host','integrity-review')
                     if (Confirm-Aiw 'Trust this exact native Strata launch and its listed file hashes?') {
                         Invoke-Aiw @('host','integrity-approve')
+                    }
+                }
+                '15' {
+                    Write-Host 'Keep existing llama.cpp versions. This does not change the active LaunchPlan.'
+                    $installRoot = (Read-Host 'Existing local llama.cpp installation directory (Enter cancels)').Trim()
+                    if ($installRoot) {
+                        $targetTag = (Read-Host 'Release/build tag (Enter = latest stable)').Trim()
+                        $cudaChoice = (Read-Host 'CUDA version (Enter = 12.4)').Trim()
+                        if (!$cudaChoice) { $cudaChoice = '12.4' }
+                        $updateArgs = @{Root=$installRoot; Cuda=$cudaChoice}
+                        if ($targetTag) { $updateArgs.Tag = $targetTag }
+                        & (Join-Path $root 'tools/aiw-llama-update.ps1') @updateArgs
                     }
                 }
                 default { Write-Warning 'Unknown operation. Enter ? for the list.' }

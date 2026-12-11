@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Record the accepted #86 Windows pin to the actual Linux #7 squash commit;
+  the one-time clean source handoff is not a vendor reinstall or runtime update.
+- Native update work (#87, review candidate): explicit Windows llama.cpp
+  staging resolves stable releases to verified build tags and retains previous
+  numbered installations. Staging never activates a service or a model.
+
 ### Accepted ContextCanon and Windows installer checkpoint (PR #42; 2026-11-03)
 
 - Owner tested and accepted [PR #42](https://github.com/SomeSunlight/ai-workstation/pull/42), merged as `49e8d67246763b83502f58fb4f6628e0801c76fb`: generic English-language, platform-neutral project rules and concise, discoverable operator guidance.
