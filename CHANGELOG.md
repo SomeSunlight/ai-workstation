@@ -8,6 +8,10 @@
   staging resolves stable releases to verified build tags and retains previous
   numbered installations. Staging never activates a service or a model.
 
+- Add an opt-in signed Strata engine trial, stopped-host rollback, S08
+  receipt checks and shared Q4 qualification for both native backends.
+  See the [operator sequence](docs/native-inference-updates.md).
+
 ### Accepted ContextCanon and Windows installer checkpoint (PR #42; 2026-11-03)
 
 - Owner tested and accepted [PR #42](https://github.com/SomeSunlight/ai-workstation/pull/42), merged as `49e8d67246763b83502f58fb4f6628e0801c76fb`: generic English-language, platform-neutral project rules and concise, discoverable operator guidance.

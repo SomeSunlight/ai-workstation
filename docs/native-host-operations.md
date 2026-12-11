@@ -627,3 +627,7 @@ stopped; reapply the private definition before restarting. This is
 operator-controlled, not automatic recovery. A local hash demonstrates
 consistency with the locally approved bytes, not that those bytes are
 free of malware. Avoid globally whitelisting any antivirus alert.
+
+Setup option 16 inspects the current S08 installation. Follow the
+[native update procedure](native-inference-updates.md) for signed Strata
+staging, separate test Dispatcher selection, shared Q4 and rollback.

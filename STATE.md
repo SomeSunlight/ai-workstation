@@ -16,8 +16,16 @@ The first review-branch slice adds a staged llama.cpp installation action,
 not activation. Offline qualification passed at `d5cb035` and the subsequent
 PLAN-only checkpoint `b86203a` passed all three jobs in
 [Validate 48878936687](https://github.com/SomeSunlight/ai-workstation/actions/runs/48878936687).
-Strata adapter implementation, real engine staging/activation, model registration
-and live acceptance remain pending. Owner reports both model downloads complete;
+The offline candidate now includes the [operator sequence](docs/native-inference-updates.md).
+Git access recovered. Both review heads (AIW 4563ef5, Dispatcher 1416f14) passed
+Actions before this block. Dispatcher #46 explicitly accepts only Terminal 0.2.24.
+Keep that server and use v0.2.29 as an isolated updater and setup tool.
+The vendor resolves and tests the signed engine. S08 must recompile the
+candidate with the actual executable and new config. The legacy llama.cpp
+compiler emits a router preset, not a Strata LaunchPlan. Local fixture checks
+covered both compilers and S08 snapshot acceptance. Live staging, actual
+model compatibility, rollback and client verification are still open.
+Start with inspect against the separate test checkout while production runs. Owner reports both model downloads complete;
 verify actual paths and bytes, and reuse the files rather than downloading again.
 The owner authorized CI instead of the local pre-commit check during the DNS outage.
 Canonical delivery is [draft PR #90](https://github.com/SomeSunlight/ai-workstation/pull/90),

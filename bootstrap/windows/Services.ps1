@@ -139,6 +139,7 @@ function Show-SetupMenu {
     Write-Host ' 13  Review Strata launch-chain file hashes (read-only)'
     Write-Host ' 14  Approve reviewed Strata launch (stopped host only)'
     Write-Host ' 15  Check and stage an official llama.cpp Windows build (no activation)'
+    Write-Host ' 16  Inspect native Strata and Dispatcher update readiness (no activation)'
     Write-Host '  0  Back to main menu          ?  Show these options'
 }
 
@@ -357,6 +358,11 @@ function Setup-Menu {
                     if (Confirm-Aiw 'Trust this exact native Strata launch and its listed file hashes?') {
                         Invoke-Aiw @('host','integrity-approve')
                     }
+                }
+                '16' {
+                    & $uvCmd.Source run --no-project --with 'PyYAML==6.0.3' python (Join-Path $root 'tools/aiw-inference.py') inspect
+                    if ($LASTEXITCODE -ne 0) { throw 'Native inspection failed.' }
+                    Write-Host 'For signed staging, selection and rollback see docs/native-inference-updates.md'
                 }
                 '15' {
                     Write-Host 'Keep existing llama.cpp versions. This does not change the active LaunchPlan.'

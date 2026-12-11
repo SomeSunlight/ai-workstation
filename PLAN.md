@@ -4,15 +4,17 @@ Accepted baseline: Windows PR #86 squash-merged at `f5cf787482002dfa0e8361b94f33
 The Linux pin is the accepted #7 squash commit; a pending local handoff
 does not reinstall Hermes. No new live runtime is implied.
 
-Fast-run status — ACTIVE. Scope: #87 Strata and llama.cpp staging and
+Fast-run status — CLOSED at the offline review candidate (2026-12-12). Scope: #87 Strata and llama.cpp staging and
 reversible activation, shared higher-precision Qwen3.8-Flash-Next GGUF,
-operator acceptance. Exit at coherent owner-review candidate.
+operator acceptance pending. Live and merge decisions are separate.
 
 - [x] T0.0: native Strata baseline recorded in [Dispatcher #41](https://github.com/SomeSunlight/Llama_Dispatcher/issues/41#issuecomment-7617701402).
 - [x] Inspect upstream update mechanisms and recover successful operator script.
 - [x] T0.2a: numbered digest-verified llama.cpp staging, stable-to-build resolution, menu and offline regression. Exact head `d5cb035` passed [Validate 48838938441](https://github.com/SomeSunlight/ai-workstation/actions/runs/48838938441); real CUDA download/probe remains operator qualification.
-- [ ] T0.1: isolated signed Strata candidate, ownership check, reversible launch-chain selection, validation and smoke.
-- [ ] T0.2b: qualify the downloaded UD-Q4_K_XL shards, install a separate Strata profile and use the same GGUF in a separate llama.cpp test LaunchPlan.
+- [x] Implement engine-only signed feed staging with the pinned upstream updater, retaining the S08-qualified server and explicit executable binding.
+- [x] Add Q4 no-start registration, test checkout compilation, stopped selection, live receipt and recovery tests.
+- [ ] T0.1 live: isolated signed Strata candidate, ownership check, reversible launch-chain selection, validation and smoke.
+- [ ] T0.2b live: qualify the downloaded UD-Q4_K_XL shards, install a separate Strata profile and use the same GGUF in a separate llama.cpp test LaunchPlan.
 - [ ] T0.3: live verification, rollback, client paths, owner review and exact-head merge gate.
 
 Owner reports model download completed successfully; actual installed bytes
@@ -20,8 +22,7 @@ and runtime compatibility still require verification. Dispatcher test checkout
 is at `1416f14`, PR #46; production checkout stays independent. Private paths
 remain operator configuration. Never acquire at ordinary service startup.
 
-**Temporary owner-authorized verification exception:** direct Git clone is DNS
-blocked (rechecked today). GitHub connector writes to this review branch are
+**Historical verification exception:** Git access recovered at 4563ef5. Run local release-check again. During DNS failure only, GitHub connector writes to this review branch are
 allowed before the normally mandatory local release-check; execute the
 release-check and Windows regression through Actions instead. No merge
 without explicit owner approval and complete exact-head green CI. Do not

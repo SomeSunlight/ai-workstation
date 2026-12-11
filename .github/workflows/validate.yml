@@ -51,6 +51,7 @@ jobs:
           bash tests/smoke/interactive-menu.sh
           uv run --frozen python tests/smoke/services-registry.py
           uv run --frozen python tests/smoke/native-operation-diagnostics.py
+          uv run --frozen python -B tests/smoke/native-inference.py
 
       - name: Verify actual pinned native Process Compose (disposable Ubuntu project)
         run: |
@@ -185,6 +186,9 @@ jobs:
       - name: Exercise offline native host diagnostic regressions on Windows
         shell: pwsh
         run: uv run --no-project --with PyYAML==6.0.3 python tests/smoke/native-operation-diagnostics.py
+      - name: Exercise offline native update and rollback gates
+        shell: pwsh
+        run: uv run --no-project --with PyYAML==6.0.3 python tests/smoke/native-inference.py
       - name: Exercise the real native Windows menu under StrictMode
         shell: pwsh
         run: ./tests/windows/services-menu.ps1
