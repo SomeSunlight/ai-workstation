@@ -93,7 +93,7 @@ function Get-LlamaDestination([string]$Path, $Plan) {
     $numbers = @(Get-ChildItem -LiteralPath $Path -Force | ForEach-Object {
         if ($_.Name -match '^server_(\d+)(?:_|$)') { [int]$Matches[1] }
     })
-    $next = if ($numbers.Count) { 1 + ($numbers | Measure-Object -Maximum).Maximum } else { 1 }
+    [int]$next = if ($numbers.Count) { 1 + ($numbers | Measure-Object -Maximum).Maximum } else { 1 }
     if ($next -gt 99) { throw 'Two-digit sequence exhausted; select a new root explicitly.' }
     Join-Path $Path ('server_{0:D2}_CUDA_{1}_{2}' -f $next, $Plan.cuda.Replace('.', '_'), $Plan.build)
 }
