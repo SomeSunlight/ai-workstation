@@ -13,8 +13,16 @@ Native inference update work is tracked in #87 and the active PLAN block.
 The owner supplied a native Strata UI reference and runtime evidence to
 Dispatcher #41; the owner reports the side-by-side UD-Q4_K_XL GGUF download completed.
 The first review-branch slice adds a staged llama.cpp installation action,
-not activation. Strata candidate selection and controlled cutover, model
-registration, live acceptance and CI verification remain pending. The owner authorized CI instead of the local pre-commit check during the DNS outage.
+not activation. Offline qualification passed at `d5cb035` and the subsequent
+PLAN-only checkpoint `b86203a` passed all three jobs in
+[Validate 48878936687](https://github.com/SomeSunlight/ai-workstation/actions/runs/48878936687).
+Strata adapter implementation, real engine staging/activation, model registration
+and live acceptance remain pending. Owner reports both model downloads complete;
+verify actual paths and bytes, and reuse the files rather than downloading again.
+The owner authorized CI instead of the local pre-commit check during the DNS outage.
+Canonical delivery is [draft PR #90](https://github.com/SomeSunlight/ai-workstation/pull/90),
+not standalone archives. The recovery index in its conversation links the
+implementation references and remaining direct path.
 No native runtime version is changed by this review branch.
 
 ## Historical #64 operator UX branch (2026-11-12)
