@@ -10,7 +10,7 @@ operator acceptance. Exit at coherent owner-review candidate.
 
 - [x] T0.0: native Strata baseline recorded in [Dispatcher #41](https://github.com/SomeSunlight/Llama_Dispatcher/issues/41#issuecomment-7617701402).
 - [x] Inspect upstream update mechanisms and recover successful operator script.
-- [ ] T0.2a: numbered digest-verified llama.cpp staging, stable-to-build resolution, menu and offline regression.
+- [x] T0.2a: numbered digest-verified llama.cpp staging, stable-to-build resolution, menu and offline regression. Exact head `d5cb035` passed [Validate 48838938441](https://github.com/SomeSunlight/ai-workstation/actions/runs/48838938441); real CUDA download/probe remains operator qualification.
 - [ ] T0.1: isolated signed Strata candidate, ownership check, reversible launch-chain selection, validation and smoke.
 - [ ] T0.2b: qualify the downloaded UD-Q4_K_XL shards, install a separate Strata profile and use the same GGUF in a separate llama.cpp test LaunchPlan.
 - [ ] T0.3: live verification, rollback, client paths, owner review and exact-head merge gate.
