@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Guide repeat Strata engine updates and llama.cpp Q4 trials from the
+  current approved S08 selection. Check the vendor feed before downtime,
+  run a verified metrics backup and report the restored production version.
+
 - Record the accepted #86 Windows pin to the actual Linux #7 squash commit;
   the one-time clean source handoff is not a vendor reinstall or runtime update.
 - Native update work (#87, review candidate): explicit Windows llama.cpp

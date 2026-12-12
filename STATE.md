@@ -23,10 +23,14 @@ Keep that server and use v0.2.29 as an isolated updater and setup tool.
 The vendor resolves and tests the signed engine. S08 must recompile the
 candidate with the actual executable and new config. The legacy llama.cpp
 compiler emits a router preset, not a Strata LaunchPlan. Local fixture checks
-covered both compilers and S08 snapshot acceptance. Live staging, actual
-model compatibility, rollback and client verification are still open.
-Owner verified the original snapshot byte-for-byte in a fresh detached Dispatcher worktree. The existing test instance is preserved. Next inspect the four shards and installed CUDA build against their digests before downtime.
-verify actual paths and bytes, and reuse the files rather than downloading again.
+covered both compilers and S08 snapshot acceptance.
+The [operator checkpoint](https://github.com/SomeSunlight/ai-workstation/pull/90#issuecomment-7641131860)
+records the original-model trial, client checks, previous selection restore
+and production move to signed engine 0.1.73. The owner confirmed a Hermes reply.
+Keep this promoted IQ3_S host as the recovery baseline. Guided maintenance
+starts from its current receipt and uses a fresh test clone. Existing CUDA
+b13171 and shared shards are available. Next run the three-way comparison,
+verify the return to IQ3_S and review live evidence before any further cutover.
 The owner authorized CI instead of the local pre-commit check during the DNS outage.
 Canonical delivery is [draft PR #90](https://github.com/SomeSunlight/ai-workstation/pull/90),
 not standalone archives. The recovery index in its conversation links the

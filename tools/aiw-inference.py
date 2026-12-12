@@ -131,8 +131,10 @@ def stage(slot, old):
     source = slot / "source"
     require(shutil.disk_usage(slot).free > 10 * 1024**3, "Need 10 GiB staging headroom.")
     print("Fetching pinned Strata updater and setup tools", flush=True)
-    subprocess.run(["git", "clone", "--depth", "1", "--branch", PINS["strata_tag"],
+    subprocess.run(["git", "clone", "--depth", "1", "--no-checkout", "--branch", PINS["strata_tag"],
                     "https://github.com/Niko1221/Strata.git", source], check=True, timeout=600)
+    subprocess.run(["git", "checkout", "--quiet", "--detach", PINS["strata_commit"]],
+                   cwd=source, check=True, timeout=120)
     require(git_head(source) == PINS["strata_commit"], "Upstream source pin mismatch.")
     python = slot / "venv/Scripts/python.exe"
     subprocess.run(["uv", "venv", "--python", "3.12", slot / "venv"], check=True, timeout=300)
@@ -151,19 +153,23 @@ def stage(slot, old):
                               (python, slot / "engine.json", slot / "baseline.json")})
 
 
-def setup(slot, gguf):
-    require(git_head(slot / "source") == PINS["strata_commit"], "Source drift.")
+def setup(slot, gguf, tools_slot=None):
+    tools_slot = tools_slot or slot
+    require(git_head(tools_slot / "source") == PINS["strata_commit"], "Source drift.")
     first = qualify(gguf)
     require(shutil.disk_usage(slot).free > 10 * 1024**3, "Need 10 GiB setup headroom.")
     home = slot / "install"
     home.mkdir()
-    terminal = slot / "source/terminal"
+    terminal = tools_slot / "source/terminal"
+    env = isolated(slot)
+    env.update(STRATA_SETTINGS_FILE=str(slot / "private/settings.json"),
+               STRATA_COMPONENTS_DIR=str(tools_slot / "components"), STRATA_NEED_ENGINE="1")
     print("Preparing a separate text-only Q4 pack, no launch", flush=True)
-    subprocess.run([slot / "venv/Scripts/python.exe", "-E", "-s", terminal / "setup.py",
+    subprocess.run([tools_slot / "venv/Scripts/python.exe", "-E", "-s", terminal / "setup.py",
                     "--setup", "--yes", "--no-start", "--family", "unsloth", "--model", "UD-Q4_K_XL",
                     "--gguf-dir", gguf, "--data-dir", slot / "data", "--vision", "none",
                     "--mtp", "off", "--parallel", "1", "--context", "8192"],
-                   cwd=terminal, env=isolated(slot), check=True, timeout=3600)
+                   cwd=terminal, env=env, check=True, timeout=3600)
     configs = [read(p) for p in home.glob("strata-*.json") if "args" in read(p)]
     require(len(configs) == 1, "Expected one new Q4 profile.")
     cfg = configs[0]
@@ -247,7 +253,7 @@ def compile_plan(repo, plan, data, snapshot, checking):
     return read(snapshot / "plan.json")
 
 
-def prepare(folder, slot, config, repo, model, gguf):
+def prepare(folder, slot, config, repo, model, gguf, tools_slot=None):
     dispatcher = config["services"]["dispatcher"]
     prod = ordinary(Path(dispatcher["working_directory"]))
     test_root(repo, prod)
@@ -271,7 +277,7 @@ def prepare(folder, slot, config, repo, model, gguf):
     cfg = read(slot / "baseline.json")
     name = Path(original["native_inputs"]["native_config"]["path"]).name
     if model == "q4":
-        cfg = setup(slot, gguf)
+        cfg = setup(slot, gguf, tools_slot)
         q4_intent(instance, plan, cfg)
         plan["ensemble"] = "aiw-q4"
         name = "strata-q4.json"
@@ -316,7 +322,8 @@ def declaration(config, repo, snapshot, plan, engine):
         native["environment"]["STRATA_SETTINGS_FILE"] = str(private / "settings.json")
     native.update(arguments=argv[1:], working_directory=service["cwd"])
     native["required_paths"] = [str(new) if Path(p) == old else p for p in native["required_paths"]]
-    chain = [Path(p) for p in native["integrity_files"] if Path(p) not in (old, previous / "plan.json")]
+    chain = [Path(p) for p in native["integrity_files"]
+             if Path(p) not in (old, previous / "plan.json", previous / "strata-attach.json")]
     # Keep the original approved dependencies and also cover every new engine file.
     native["integrity_files"] = list(map(str, dict.fromkeys(
         chain + [Path(argv[1]), new, snapshot / "plan.json", snapshot / "strata-attach.json",
@@ -361,7 +368,7 @@ def integrity(folder, *args):
                     "-Config", folder / HOST, "-Service", "strata", *args], check=True, timeout=180)
 
 
-def select(folder, slot, config, candidate, production, review):
+def select(folder, slot, config, candidate, production, review, guided=False):
     require(digest(candidate / "review.json") == review, "Supply exact reviewed SHA-256.")
     check_files(read(candidate / "review.json"))
     test = read(slot / "test.json")
@@ -391,7 +398,8 @@ def select(folder, slot, config, candidate, production, review):
     stopped(folder, config)
     backup = candidate / ("production" if production else "trial")
     transaction(folder, backup, proposed)
-    print("Stopped selection only. Review above, then explicitly approve with aiw host integrity-approve.")
+    if not guided:
+        print("Stopped selection only. Review above, then explicitly approve with aiw host integrity-approve.")
 
 
 def verify(folder, candidate, production):
@@ -471,7 +479,7 @@ def check_build(build):
     print("[OK] llama.cpp files match", build, flush=True)
 
 
-def llama(repo, build, gguf):
+def llama_command(repo, build, gguf):
     check_build(build)
     first = qualify(gguf)
     instance = ordinary(repo / "instances/AIW_Q4")
@@ -495,9 +503,14 @@ def llama(repo, build, gguf):
                     instance.name, "--ensemble", "q4", "--compile-only"], cwd=repo, env=dispatcher_env(), check=True, timeout=300)
     preset = ordinary(instance / "data/q4_models.ini")
     require(first in preset.read_text(encoding="utf8"), "Preset does not use the reviewed GGUF.")
+    return [build / "llama-server.exe", "--models-preset", preset, "--models-max", "1",
+            "--host", "127.0.0.1", "--port", "18041"]
+
+
+def llama(repo, build, gguf):
+    command = llama_command(repo, build, gguf)
     print("Starting loopback router on 18041. Ctrl+C to stop.", flush=True)
-    subprocess.run([build / "llama-server.exe", "--models-preset", preset, "--models-max", "1",
-                    "--host", "127.0.0.1", "--port", "18041"], cwd=build, check=True)
+    subprocess.run(command, cwd=build, check=True)
 
 
 def main():

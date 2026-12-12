@@ -14,6 +14,9 @@ download and explicitly install the **exact checksum-approved artifact**.
 Other/unverified builds remain blocked. This is NOT a general production release.
 Never change `production_adoption_blocked` manually to make a test pass.
 
+See [guided inference maintenance](native-inference-updates.md) for setup
+options 15–18, the signed Strata engine check, Q4 comparison and recovery.
+
 ## Explicit native llama.cpp staging (#87, review candidate)
 
 In the Windows workbench, choose **Set up or change this computer → Check and

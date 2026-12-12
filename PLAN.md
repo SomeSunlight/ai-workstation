@@ -14,8 +14,12 @@ operator acceptance pending. Live and merge decisions are separate.
 - [x] Implement engine-only signed feed staging with the pinned upstream updater, retaining the S08-qualified server and explicit executable binding.
 - [x] Add Q4 no-start registration, test checkout compilation, stopped selection, live receipt and recovery tests.
 - [x] #87 operator follow-up: isolate nested uv calls and inspect both installer receipt formats before downtime. Cover warning isolation and binary drift.
-- [ ] T0.1 live: isolated signed Strata candidate, ownership check, reversible launch-chain selection, validation and smoke.
-- [ ] T0.2b live: qualify the downloaded UD-Q4_K_XL shards, install a separate Strata profile and use the same GGUF in a separate llama.cpp test LaunchPlan.
+- [x] T0.1 live: isolated signed Strata candidate, ownership check, reversible launch-chain selection, validation and smoke.
+- [x] Owner trial with three registered clients, production IQ3_S cutover to signed 0.1.73 and Hermes response. [Operator evidence](https://github.com/SomeSunlight/ai-workstation/pull/90#issuecomment-7641131860).
+- [x] #87 closeout: orchestrate repeatable Windows maintenance from the promoted baseline. Reuse S06, S08, vendor setup, CUDA receipts and the #41 runner. Keep local selection approval, recovery, pinned test isolation and a single comparison report.
+- [x] Exercise offline failure paths and update menu/runbook.
+- [ ] Confirm release-check and exact-head CI for guided maintenance.
+- [ ] T0.2b live: qualify the downloaded UD-Q4_K_XL shards, install a separate Strata profile and use the same GGUF in a separate llama.cpp test router preset (LaunchPlan v1 is Strata-only).
 - [ ] T0.3: live verification, rollback, client paths, owner review and exact-head merge gate.
 
 Owner reports model download completed successfully; actual installed bytes

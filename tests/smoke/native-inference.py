@@ -4,11 +4,13 @@ import zipfile
 import os
 from pathlib import Path
 import runpy
+import shutil
 import tempfile
 import unittest
 from unittest.mock import patch
 
 m = runpy.run_path(str(Path(__file__).resolve().parents[2] / "tools/aiw-inference.py"))
+guide = runpy.run_path(str(Path(__file__).resolve().parents[2] / "tools/aiw-maintain.py"))
 g = m["main"].__globals__
 
 
@@ -140,6 +142,142 @@ class Update(unittest.TestCase):
         exe.write_bytes(b"drift")
         with self.assertRaises(ValueError):
             m["check_files"](engine["files"])
+
+
+    def exercise_maintenance(self, action, cancel=None):
+        from contextlib import nullcontext
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        u = guide["u"]
+        ctx = guide["maintain"].__globals__
+        slot = self.root / "first"
+        previous = slot / "original/snapshot"
+        previous.mkdir(parents=True)
+        prod = self.root / "prod"
+        config = {"services": {"dispatcher": {"working_directory": str(prod)}}}
+        engine = slot / "engine.json"
+        exe = self.root / "exe"
+        exe.write_bytes(b"engine")
+        u.save(slot / "stage.json", {})
+        u.save(engine, dict(version="1", files={}, exe=str(exe)))
+        u.save(slot / "test.json", dict(prod=str(prod), repo="test"))
+        native = {"engine_sha256": u.digest(exe), "native_config": {"path": str(engine)}}
+        plan = {"services": {"strata": {"native_inputs": native}}}
+        self.events = []
+
+        def prompt(word, _):
+            self.events.append(word)
+            if word == cancel:
+                raise ValueError("cancel")
+
+        def prepare(folder, new, config, repo, model, *_):
+            u.save(new / model / "review.json", {})
+
+        def launch(folder, config, candidate, review, before, production, probe):
+            self.events.append("production" if production else "trial")
+            probe()
+
+        with patch.dict(u.aiw, windows_start_lock=lambda folder: nullcontext()), \
+                patch.dict(u.host, load=lambda folder: config, preflight=Mock()), \
+                patch.multiple(u, verify=Mock(), stopped=Mock(), git_head=lambda p: u.PINS["strata_commit"],
+                               check_build=Mock(), qualify=Mock(), prepare=prepare,
+                               stage=lambda new, old: u.save(new / "engine.json", dict(version="2"))), \
+                patch.dict(ctx, snapshot=lambda c: (previous, plan), owned=lambda f: 1,
+                           check_database=lambda *a: (3, 7), fresh_test=Mock(), backup=Mock(),
+                           offer=lambda *a: True, validate_offer=Mock(), consent=prompt, launch=launch,
+                           stop=lambda *a: self.events.append("down"), start=lambda f: self.events.append("up"),
+                           wait_ready=Mock(), upstream=lambda *a: self.events.append("llama"),
+                           benchmark=lambda *a: {"counts": {"unscored_prose": 1}}):
+            guide["maintain"](self.root, SimpleNamespace(action=action, gguf=None, build=None, count=1))
+
+    def test_compare_never_promotes(self):
+        self.exercise_maintenance("compare")
+        self.assertEqual(self.events, ["MAINTAIN", "down", "llama", "trial", "up"])
+
+    def test_update_cancel_at_production_returns_to_baseline(self):
+        with self.assertRaisesRegex(ValueError, "cancel"):
+            self.exercise_maintenance("update", "PRODUCTION")
+        self.assertEqual(self.events, ["MAINTAIN", "down", "trial", "TESTED", "PRODUCTION", "up"])
+
+    def test_update_orders_trial_before_production(self):
+        self.exercise_maintenance("update")
+        self.assertEqual(self.events, ["MAINTAIN", "down", "trial", "TESTED", "PRODUCTION", "production"])
+
+    def test_offer_changes_are_not_implicitly_accepted(self):
+        feed = dict(sequence=7, source="vendor", key_id="key", channel="stable")
+        preview = dict(package={"version": "0.1.74"}, feed=feed)
+        guide["validate_offer"](dict(version="0.1.74", feed=feed), preview)
+        for change in (dict(version="0.1.73", feed=feed),
+                       dict(version="0.1.74", feed=dict(feed, sequence=8))):
+            with self.assertRaises(ValueError):
+                guide["validate_offer"](change, preview)
+
+    def guided_launch(self, outcome, production=False):
+        from contextlib import nullcontext
+        from unittest.mock import Mock
+        u = guide["u"]
+        ctx = guide["launch"].__globals__
+        before = guide["fingerprints"](self.root)
+        candidate = self.root / "candidate"
+        candidate.mkdir()
+        directory = candidate / ("production" if production else "trial")
+        engine = self.root / "exe"
+        engine.write_bytes(b"binary")
+        config = {"services": {"strata": {"executable": str(engine), "integrity_files": []}}}
+
+        def select(*args, **kw):
+            with patch.dict(g, integrity=Mock()), patch.dict(m["host"], render=Mock()):
+                m["transaction"](self.root, directory, config)
+
+        def prompt(*args):
+            if outcome == "cancel":
+                raise ValueError("cancel")
+            if outcome == "drift":
+                engine.write_bytes(b"changed")
+
+        def probe():
+            if outcome == "failure":
+                raise ValueError("failure")
+            if outcome == "edit":
+                (self.root / u.HOST).write_bytes(b"independent")
+
+        self.start = Mock(return_value=1)
+        self.stop = Mock()
+        with patch.dict(u.aiw, windows_start_lock=lambda folder: nullcontext()), \
+                patch.dict(u.host, load=lambda folder: config, preflight=Mock()), \
+                patch.multiple(u, stopped=Mock(), select=select, verify=Mock(),
+                               integrity=lambda folder, flag: (folder / u.APPROVAL).write_bytes(b"approved")), \
+                patch.dict(ctx, consent=prompt, start=self.start, stop=self.stop,
+                           owned=lambda folder: 1, wait_ready=Mock()):
+            guide["launch"](self.root, config, candidate, "review", before, production, probe)
+
+    def test_guided_return(self):
+        self.guided_launch("ok")
+        self.stop.assert_called_once_with(self.root, 1)
+        for name, raw in self.before.items():
+            self.assertEqual((self.root / name).read_bytes(), raw)
+
+    def test_cancel_or_drift_never_starts(self):
+        for result in ("cancel", "drift"):
+            with self.subTest(result=result), self.assertRaises(ValueError):
+                self.guided_launch(result)
+            self.start.assert_not_called()
+            for name, raw in self.before.items():
+                self.assertEqual((self.root / name).read_bytes(), raw)
+            shutil.rmtree(self.root / "candidate")
+
+    def test_failed_production_probe_restores_previous(self):
+        with self.assertRaisesRegex(ValueError, "failure"):
+            self.guided_launch("failure", True)
+        self.stop.assert_called_once_with(self.root, 1)
+        for name, raw in self.before.items():
+            self.assertEqual((self.root / name).read_bytes(), raw)
+
+    def test_changed_host_is_never_overwritten(self):
+        with self.assertRaisesRegex(ValueError, "Independent"):
+            self.guided_launch("edit")
+        self.assertEqual((self.root / m["HOST"]).read_bytes(), b"independent")
+        self.stop.assert_not_called()
 
 
 if __name__ == "__main__":

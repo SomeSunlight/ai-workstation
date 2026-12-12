@@ -7,7 +7,70 @@ approval, private configuration and a recovery window before stopping.
 Never publish contents of the private directories. Use a new short, local,
 user-private slot outside all installations. Keep it after activation.
 
-## Inspect without stopping
+## Repeat maintenance after a promoted original-model trial
+
+Use the AIW checkout referenced by the running S08 project. Keep the active
+slot, its pinned updater and test checkout. Each maintenance run takes its
+rollback baseline from the **currently running** production selection. Never
+use the first promotion's rollback files for a later comparison.
+
+| Windows setup | Operation |
+| --- | --- |
+| 15 | Preview and stage a numbered official llama.cpp build. Keep previous versions. |
+| 16 | Inspect the current native host. |
+| 17 | Check the signed Strata engine feed. No newer version ends the run before downtime. |
+| 18 | Check a staged CUDA build, test one shared Q4 completion on loopback, return to Strata. |
+
+For the three-way comparison, start with production running. Pause other
+traffic, including agents. Use the existing build and directory containing
+all four shards. The run prints its private working directory and progress.
+
+```powershell
+uv run --no-project --with PyYAML==6.0.3 python .\tools\aiw-maintain.py compare --build $Build --gguf $GGUF
+```
+
+1. Check ownership, receipt, signed component file hashes and current intent.
+   Clone the pinned test code locally, compile against production read-only
+   and run S06 online backup with a restore drill. Review the paths.
+2. Type **MAINTAIN** to authorize probes, downtime, temporary selection
+   and automatic return. Comparison measures the original first, then
+   llama.cpp Q4 in a dedicated Windows job, then Strata Q4 on the test
+   Dispatcher. The legacy compiler emits a preset. No public legacy API runs.
+3. Review the stopped launch chain. Type **APPROVE** only for the expected
+   paths and hashes. Enter cancels and requests return to the previous host.
+   The comparison cannot promote Q4. Allow the terminal to finish recovery.
+4. Check **verified_production** in the printed result.json and compare it
+   with **baseline**. A missing verification needs local inspection. Each
+   backend gets ten railway requests by default (override with --count 1
+   for a smoke test). Two identical inputs precede eight variations.
+   Temperature zero and seed 42 are requested, reasoning none on Strata.
+   Effective settings are unverified. Compare counts, first-pair equality,
+   words, elapsed time and reported usage. A completed probe can include
+   truncation or script alerts. Prose still needs factual review. Keep raw
+   responses, router.log and metrics.json private.
+
+Option 17 uses the pinned vendor check in a new private directory. Review
+the signed package and space requirements. MAINTAIN permits staging and the
+vendor's full-model smoke. The tested server remains at Terminal 0.2.24.
+At **TESTED**, exercise the client checks below while the trial runs.
+The tool restores the old selection before asking **PRODUCTION**. Review
+the production launch separately before APPROVE. Failed checks attempt
+recovery only under verified ownership with unchanged private files.
+After success, repeat the client checks in production. Merge is separate.
+
+After power loss or hard interruption, inspect status and the printed
+run directory. Stop only the AIW-owned supervisor. If a trial selection
+was made, use the rollback commands below with the **new run's** slot
+subdirectory and model q4 (compare) or original (update). Use --production
+only for a production selection from that same run. If still on the
+unchanged baseline, check and start it directly. Resolve independent edits
+or foreign processes before continuing. Keep all previous slots referenced
+by host approvals. After merge, switch the same AIW checkout to the
+reviewed main revision during a stopped window, retaining its absolute path.
+
+## First installation and manual recovery
+
+### Inspect without stopping
 
 Set the following variables once. The test repo must be a clean, separate
 checkout of the commit in config/versions.json (Dispatcher PR #46).
