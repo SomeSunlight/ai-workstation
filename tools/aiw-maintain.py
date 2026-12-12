@@ -1,6 +1,7 @@
 """Guided Windows S08 maintenance. No invocation from ordinary startup."""
 import argparse
 from contextlib import contextmanager
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -58,13 +59,26 @@ def snapshot(config):
     return path, plan
 
 
-def check_database(prod, plan):
+def check_database(prod, plan, through=None):
     path = u.instance_path(prod, plan) / "data/metrics.db"
     con = sqlite3.connect(u.ordinary(path).as_uri() + "?mode=ro", uri=True)
     try:
-        rows = con.execute("SELECT count(*), max(request_id) FROM v_engine_requests").fetchone()
-        print("Production history (requests, last ID):", rows, flush=True)
-        return rows
+        con.execute("BEGIN")
+        if through is None:
+            through = con.execute("SELECT coalesce(max(request_id), 0) FROM v_engine_requests").fetchone()[0]
+        rows = con.execute("""SELECT request_id, client_id, client_model, target_model, policy_mode, status_code
+                             FROM v_engine_requests WHERE request_id <= ? ORDER BY request_id""", (through,))
+        digest = hashlib.sha256()
+        clients = set()
+        count = 0
+        for row in rows:
+            count += 1
+            digest.update(json.dumps(row).encode() + b"\n")
+            if row[1] and row[-1] == 200:
+                clients.add((row[1], row[2]))
+        print("Production history:", count, "requests through", through,
+              "successful client/role pairs:", len(clients), flush=True)
+        return through, count, digest.hexdigest()
     finally:
         con.close()
 
@@ -292,6 +306,7 @@ def maintain(folder, args):
     require(previous.name == "snapshot" and current.name == "original", "Expected promoted original slot.")
     owner = owned(folder)
     before = fingerprints(folder)
+    aiw["check_production_security_gate"](folder, folder / "process-compose.yaml", "up", None)
     u.verify(folder, current, True)
     u.check_files(u.read(origin / "stage.json"))
     engine = u.read(origin / "engine.json")
@@ -326,7 +341,11 @@ def maintain(folder, args):
     consent("MAINTAIN", "Pause traffic. Allow AIW downtime, " +
             ("signed download and staging, " if update else "local model tests, ") +
             "temporary test selection and automatic return?")
-    report = {"action": args.action, "baseline": engine["version"], "status": "incomplete"}
+    report = {"action": args.action, "baseline": engine["version"], "status": "incomplete",
+              "prior_requests": history[1]}
+    if not update:
+        report["llama_slot"] = args.build.name
+        report["q4_revision"] = u.PINS["q4_revision"]
     if args.action == "compare":
         report["strata-original"] = benchmark(repo, work, "strata-original", args.count, folder)
     require(fingerprints(folder) == before, "Host changed during preparation.")
@@ -393,6 +412,7 @@ def maintain(folder, args):
                 start(folder)
                 wait_ready(folder, current, True)
                 continuity(prod, plan, history)
+            report["history_preserved"] = True
             report["verified_production"] = report["candidate"] if promoted else engine["version"]
         finally:
             u.save(work / "result.json", report)
@@ -401,8 +421,8 @@ def maintain(folder, args):
 
 
 def continuity(prod, plan, history):
-    rows = check_database(prod, plan)
-    require(rows[0] >= history[0] and (rows[1] or 0) >= (history[1] or 0), "Production history regressed.")
+    require(check_database(prod, plan, history[0]) == history, "Production client history changed.")
+    print("[OK] Existing client, role, model, policy and status rows preserved.")
 
 
 def main():

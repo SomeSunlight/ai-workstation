@@ -40,7 +40,9 @@ uv run --no-project --with PyYAML==6.0.3 python .\tools\aiw-maintain.py compare 
    paths and hashes. Enter cancels and requests return to the previous host.
    The comparison cannot promote Q4. Allow the terminal to finish recovery.
 4. Check **verified_production** in the printed result.json and compare it
-   with **baseline**. A missing verification needs local inspection. Each
+   with **baseline**. Require **history_preserved** as well. The tool compares
+   prior request IDs and their client, role, target, policy and status fields,
+   allowing new rows. A missing verification needs local inspection. Each
    backend gets ten railway requests by default (override with --count 1
    for a smoke test). Two identical inputs precede eight variations.
    Temperature zero and seed 42 are requested, reasoning none on Strata.

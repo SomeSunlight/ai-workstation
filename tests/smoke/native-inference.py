@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import runpy
 import shutil
+import sqlite3
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -144,6 +145,24 @@ class Update(unittest.TestCase):
             m["check_files"](engine["files"])
 
 
+    def test_existing_client_rows_survive_new_requests(self):
+        plan = dict(instance="example")
+        data = self.root / "instances/example/data"
+        data.mkdir(parents=True)
+        db = sqlite3.connect(data / "metrics.db")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE v_engine_requests(request_id,client_id,client_model,target_model,policy_mode,status_code)")
+        db.execute("INSERT INTO v_engine_requests VALUES (1,'a','role','model','default',200)")
+        db.commit()
+        history = guide["check_database"](self.root, plan)
+        db.execute("INSERT INTO v_engine_requests VALUES (2,'b','role','model','default',200)")
+        db.commit()
+        guide["continuity"](self.root, plan, history)
+        db.execute("UPDATE v_engine_requests SET client_id='b' WHERE request_id=1")
+        db.commit()
+        with self.assertRaisesRegex(ValueError, "history changed"):
+            guide["continuity"](self.root, plan, history)
+
     def exercise_maintenance(self, action, cancel=None):
         from contextlib import nullcontext
         from types import SimpleNamespace
@@ -177,7 +196,7 @@ class Update(unittest.TestCase):
             self.events.append("production" if production else "trial")
             probe()
 
-        with patch.dict(u.aiw, windows_start_lock=lambda folder: nullcontext()), \
+        with patch.dict(u.aiw, check_production_security_gate=Mock(), windows_start_lock=lambda folder: nullcontext()), \
                 patch.dict(u.host, load=lambda folder: config, preflight=Mock()), \
                 patch.multiple(u, verify=Mock(), stopped=Mock(), git_head=lambda p: u.PINS["strata_commit"],
                                check_build=Mock(), qualify=Mock(), prepare=prepare,
@@ -188,7 +207,7 @@ class Update(unittest.TestCase):
                            stop=lambda *a: self.events.append("down"), start=lambda f: self.events.append("up"),
                            wait_ready=Mock(), upstream=lambda *a: self.events.append("llama"),
                            benchmark=lambda *a: {"counts": {"unscored_prose": 1}}):
-            guide["maintain"](self.root, SimpleNamespace(action=action, gguf=None, build=None, count=1))
+            guide["maintain"](self.root, SimpleNamespace(action=action, gguf=self.root, build=self.root, count=1))
 
     def test_compare_never_promotes(self):
         self.exercise_maintenance("compare")
@@ -243,7 +262,7 @@ class Update(unittest.TestCase):
 
         self.start = Mock(return_value=1)
         self.stop = Mock()
-        with patch.dict(u.aiw, windows_start_lock=lambda folder: nullcontext()), \
+        with patch.dict(u.aiw, check_production_security_gate=Mock(), windows_start_lock=lambda folder: nullcontext()), \
                 patch.dict(u.host, load=lambda folder: config, preflight=Mock()), \
                 patch.multiple(u, stopped=Mock(), select=select, verify=Mock(),
                                integrity=lambda folder, flag: (folder / u.APPROVAL).write_bytes(b"approved")), \
