@@ -1,3 +1,41 @@
+## 2026-12-11 — Native inference updates (#87; active)
+
+Accepted baseline: Windows PR #86 squash-merged at `f5cf787482002dfa0e8361b94f3374021d686464`.
+The Linux pin is the accepted #7 squash commit; a pending local handoff
+does not reinstall Hermes. No new live runtime is implied.
+
+Fast-run status — CLOSED at the offline review candidate (2026-12-12). Scope: #87 Strata and llama.cpp staging and
+reversible activation, shared higher-precision Qwen3.8-Flash-Next GGUF,
+operator acceptance pending. Live and merge decisions are separate.
+
+- [x] T0.0: native Strata baseline recorded in [Dispatcher #41](https://github.com/SomeSunlight/Llama_Dispatcher/issues/41#issuecomment-7617701402).
+- [x] Inspect upstream update mechanisms and recover successful operator script.
+- [x] T0.2a: numbered digest-verified llama.cpp staging, stable-to-build resolution, menu and offline regression. Exact head `d5cb035` passed [Validate 48838938441](https://github.com/SomeSunlight/ai-workstation/actions/runs/48838938441); real CUDA download/probe remains operator qualification.
+- [x] Implement engine-only signed feed staging with the pinned upstream updater, retaining the S08-qualified server and explicit executable binding.
+- [x] Add Q4 no-start registration, test checkout compilation, stopped selection, live receipt and recovery tests.
+- [x] #87 operator follow-up: isolate nested uv calls and inspect both installer receipt formats before downtime. Cover warning isolation and binary drift.
+- [x] T0.1 live: isolated signed Strata candidate, ownership check, reversible launch-chain selection, validation and smoke.
+- [x] Owner trial with three registered clients, production IQ3_S cutover to signed 0.1.73 and Hermes response. [Operator evidence](https://github.com/SomeSunlight/ai-workstation/pull/90#issuecomment-7641131860).
+- [x] #87 closeout: orchestrate repeatable Windows maintenance from the promoted baseline. Reuse S06, S08, vendor setup, CUDA receipts and the #41 runner. Keep local selection approval, recovery, pinned test isolation and a single comparison report.
+- [x] Exercise offline failure paths and update menu/runbook.
+- [x] Check the restart gate before stopping and verify existing client history across maintenance.
+- [ ] Confirm final exact-head CI and live comparison report.
+- [ ] T0.2b live: qualify the downloaded UD-Q4_K_XL shards, install a separate Strata profile and use the same GGUF in a separate llama.cpp test router preset (LaunchPlan v1 is Strata-only).
+- [ ] T0.3: live verification, rollback, client paths, owner review and exact-head merge gate.
+
+Owner reports model download completed successfully; actual installed bytes
+and runtime compatibility still require verification. Dispatcher test checkout
+is at `1416f14`, PR #46; production checkout stays independent. Private paths
+remain operator configuration. Never acquire at ordinary service startup.
+
+**Historical verification exception:** Git access recovered at 4563ef5. Run local release-check again. During DNS failure only, GitHub connector writes to this review branch are
+allowed before the normally mandatory local release-check; execute the
+release-check and Windows regression through Actions instead. No merge
+without explicit owner approval and complete exact-head green CI. Do not
+modify the Context rule or distribute additional ZIP/patch variants.
+
+---
+
 ## 2026-11-23 — Post-merge SHA reconciliation (reversed release order)
 
 **Observed:** Owner squash-merged [Windows PR #85](https://github.com/SomeSunlight/ai-workstation/pull/85)

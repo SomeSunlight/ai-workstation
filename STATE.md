@@ -1,6 +1,43 @@
 # AI Workstation Current State
 
-## Current #64 operator UX branch (2026-11-12)
+## Accepted Windows source handoff and active native update work (#87; 2026-12-11)
+
+Windows [PR #86](https://github.com/SomeSunlight/ai-workstation/pull/86) was
+squash-merged at `f5cf787482002dfa0e8361b94f3374021d686464`. Its accepted
+Linux pin is `d4020aa2da26597c8c1eb2a81f9346cccc47a723` with the single
+clean predecessor `7c858a6daac83af01bed727c6c4c437f5f5d81f5` allowlisted.
+This records source identity, not a newly verified live host; the separate
+one-time non-reinstalling handoff may still be pending on individual hosts.
+
+Native inference update work is tracked in #87 and the active PLAN block.
+The owner supplied a native Strata UI reference and runtime evidence to
+Dispatcher #41; the owner reports the side-by-side UD-Q4_K_XL GGUF download completed.
+The first review-branch slice adds a staged llama.cpp installation action,
+not activation. Offline qualification passed at `d5cb035` and the subsequent
+PLAN-only checkpoint `b86203a` passed all three jobs in
+[Validate 48878936687](https://github.com/SomeSunlight/ai-workstation/actions/runs/48878936687).
+The offline candidate now includes the [operator sequence](docs/native-inference-updates.md).
+Git access recovered. Both review heads (AIW 4563ef5, Dispatcher 1416f14) passed
+Actions before this block. Dispatcher #46 explicitly accepts only Terminal 0.2.24.
+Keep that server and use v0.2.29 as an isolated updater and setup tool.
+The vendor resolves and tests the signed engine. S08 must recompile the
+candidate with the actual executable and new config. The legacy llama.cpp
+compiler emits a router preset, not a Strata LaunchPlan. Local fixture checks
+covered both compilers and S08 snapshot acceptance.
+The [operator checkpoint](https://github.com/SomeSunlight/ai-workstation/pull/90#issuecomment-7641131860)
+records the original-model trial, client checks, previous selection restore
+and production move to signed engine 0.1.73. The owner confirmed a Hermes reply.
+Keep this promoted IQ3_S host as the recovery baseline. Guided maintenance
+starts from its current receipt and uses a fresh test clone. Existing CUDA
+b13171 and shared shards are available. Next run the three-way comparison,
+verify the return to IQ3_S and review live evidence before any further cutover.
+The owner authorized CI instead of the local pre-commit check during the DNS outage.
+Canonical delivery is [draft PR #90](https://github.com/SomeSunlight/ai-workstation/pull/90),
+not standalone archives. The recovery index in its conversation links the
+implementation references and remaining direct path.
+No native runtime version is changed by this review branch.
+
+## Historical #64 operator UX branch (2026-11-12)
 
 PR #60 has been squash-merged to `main`; #64 is being implemented in independent
 reviewable slices. First branch `feat/64-sandbox-operator-ux` now adds a **single operator cockpit**
