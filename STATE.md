@@ -9,6 +9,11 @@ clean predecessor `7c858a6daac83af01bed727c6c4c437f5f5d81f5` allowlisted.
 This records source identity, not a newly verified live host; the separate
 one-time non-reinstalling handoff may still be pending on individual hosts.
 
+The first comparison was interrupted during original-model probing. A later
+run cancelled at MAINTAIN before shutdown when a line-based logger delayed
+the prompt. Consent now prints a complete line before reading. Retry the
+comparison from the running promoted baseline. No Q4 result is implied.
+
 Native inference update work is tracked in #87 and the active PLAN block.
 The owner supplied a native Strata UI reference and runtime evidence to
 Dispatcher #41; the owner reports the side-by-side UD-Q4_K_XL GGUF download completed.

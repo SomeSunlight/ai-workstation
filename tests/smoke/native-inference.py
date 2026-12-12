@@ -1,5 +1,6 @@
 """Offline fixtures. No external process, real services, network or model needed."""
 import hashlib
+import io
 import zipfile
 import os
 from pathlib import Path
@@ -23,6 +24,26 @@ class Update(unittest.TestCase):
         self.before = {name: ("before " + name).encode() for name in m["FILES"]}
         for name, content in self.before.items():
             (self.root / name).write_bytes(content)
+
+    def test_consent_prints_complete_prompt_before_each_read(self):
+        for word in ("MAINTAIN", "APPROVE", "TESTED", "PRODUCTION"):
+            answers = iter(["y", word])
+            output = io.StringIO()
+
+            def respond():
+                self.assertTrue(output.getvalue().endswith(
+                    f"Type {word} to continue, or press Enter to cancel.\n"))
+                return next(answers)
+
+            with patch("sys.stdout", output), patch("builtins.input", side_effect=respond):
+                guide["consent"](word, "Review")
+            self.assertEqual(output.getvalue().count("Type " + word), 2)
+
+    def test_consent_fails_closed_on_blank_or_eof(self):
+        for data in ("\n", "", "y\n\n"):
+            with patch("sys.stdin", io.StringIO(data)), patch("sys.stdout", io.StringIO()):
+                with self.assertRaisesRegex(SystemExit, "cancelled"):
+                    guide["consent"]("MAINTAIN", "Review")
 
     def test_nested_uv(self):
         with patch.dict(os.environ, VIRTUAL_ENV="outer", UV_PROJECT_ENVIRONMENT="other", UV_OFFLINE="1"):

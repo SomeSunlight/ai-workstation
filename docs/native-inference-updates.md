@@ -29,6 +29,22 @@ all four shards. The run prints its private working directory and progress.
 uv run --no-project --with PyYAML==6.0.3 python .\tools\aiw-maintain.py compare --build $Build --gguf $GGUF
 ```
 
+For simultaneous console and timestamped file output, run this alternative
+from the same directory. Keep the terminal interactive. Prompts appear on
+their own lines. A typo repeats the prompt. Blank input or closed input
+cancels the operation. Keep logs private.
+
+```powershell
+$Log = Join-Path $env:LOCALAPPDATA ("aiw-maintenance-{0:yyyyMMdd-HHmmss}.log" -f (Get-Date))
+Write-Host "Log file: $Log"
+uv run --no-project --with PyYAML==6.0.3 python -u .\tools\aiw-maintain.py compare --build $Build --gguf $GGUF 2>&1 |
+    ForEach-Object {
+        $line = "{0:yyyy-MM-dd HH:mm:ss.fff} | {1}" -f (Get-Date), $_
+        Write-Host $line
+        Add-Content -LiteralPath $Log -Value $line -Encoding utf8
+    }
+```
+
 1. Check ownership, receipt, signed component file hashes and current intent.
    Clone the pinned test code locally, compile against production read-only
    and run S06 online backup with a restore drill. Review the paths.

@@ -43,8 +43,19 @@ def progress(label):
 
 
 def consent(word, text):
-    if input(f"{text}\nType {word} to continue, Enter to cancel: ").strip() != word:
-        raise ValueError("Cancelled by operator.")
+    # PowerShell line consumers only forward complete lines. Flush before reading.
+    print(text, flush=True)
+    while True:
+        print(f"Type {word} to continue, or press Enter to cancel.", flush=True)
+        try:
+            answer = input().strip()
+        except EOFError:
+            raise SystemExit("Input closed. Maintenance cancelled.") from None
+        if not answer:
+            raise SystemExit("Maintenance cancelled by operator.")
+        if answer == word:
+            return
+        print("No approval recorded. Please enter the exact word shown.", flush=True)
 
 
 def fingerprints(folder):

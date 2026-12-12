@@ -19,6 +19,7 @@ operator acceptance pending. Live and merge decisions are separate.
 - [x] #87 closeout: orchestrate repeatable Windows maintenance from the promoted baseline. Reuse S06, S08, vendor setup, CUDA receipts and the #41 runner. Keep local selection approval, recovery, pinned test isolation and a single comparison report.
 - [x] Exercise offline failure paths and update menu/runbook.
 - [x] Check the restart gate before stopping and verify existing client history across maintenance.
+- [x] #87 operator follow-up: keep consent visible under line-based logging, retry typos safely and test cancellation.
 - [ ] Confirm final exact-head CI and live comparison report.
 - [ ] T0.2b live: qualify the downloaded UD-Q4_K_XL shards, install a separate Strata profile and use the same GGUF in a separate llama.cpp test router preset (LaunchPlan v1 is Strata-only).
 - [ ] T0.3: live verification, rollback, client paths, owner review and exact-head merge gate.
