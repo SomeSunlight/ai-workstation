@@ -1,6 +1,9 @@
 """Explicit Windows native update operations. Never called during startup."""
 import argparse
 import uuid
+import zipfile
+import hashlib
+import re
 from copy import deepcopy
 from hashlib import sha256
 import json
@@ -222,6 +225,15 @@ def q4_intent(instance, plan, cfg):
             write(target, data, replace=False)
 
 
+def dispatcher_env():
+    # Outer uv run --no-project uses a temporary environment. Let the inner
+    # frozen project select its own .venv without touching the calling shell.
+    env = os.environ.copy()
+    for key in ("VIRTUAL_ENV", "UV_PROJECT_ENVIRONMENT"):
+        env.pop(key, None)
+    return env
+
+
 def compile_plan(repo, plan, data, snapshot, checking):
     args = ["uv", "run", "--frozen", "python", "src/dispatcher.py", "plan",
             "--instance", plan["instance"], "--ensemble", plan["ensemble"],
@@ -231,7 +243,7 @@ def compile_plan(repo, plan, data, snapshot, checking):
         args.extend(["--model-root", plan["services"]["strata"]["roots"]["model"]])
     if "legacy_ensemble" in plan:
         args.extend(["--legacy-ensemble", plan["legacy_ensemble"]["name"]])
-    subprocess.run(args, cwd=repo, check=True, stdout=subprocess.DEVNULL, timeout=300)
+    subprocess.run(args, cwd=repo, env=dispatcher_env(), check=True, stdout=subprocess.DEVNULL, timeout=300)
     return read(snapshot / "plan.json")
 
 
@@ -413,14 +425,54 @@ def verify(folder, candidate, production):
     print("Verified supervised services and S08 receipt.")
 
 
-def llama(repo, build, gguf):
-    manifest = read(ordinary(build) / "installation.json")
-    expected = {str(ordinary(build / item["path"])): item["sha256"] for item in manifest["files"]}
-    require(str(build / "llama-server.exe") in expected and
-            all(Path(p).is_relative_to(build) for p in expected), "Invalid llama.cpp slot.")
+def dispatcher_files(build, manifest):
+    # PR #46 stores the official ZIP hashes and keeps both archives in place.
+    # Reconstruct the expected payload without extracting or executing it.
+    expected = {}
+    assets = manifest["assets"]
+    require(len(assets) == 2 and re.fullmatch(r"b[0-9]+", manifest["release"]),
+            "Expected a Dispatcher CUDA release receipt.")
+    for item in assets:
+        name = item["name"]
+        require(Path(name).name == name and name.endswith(".zip") and ":" not in name,
+                "Invalid retained archive name.")
+        archive = ordinary(build / "_downloads" / name)
+        print("Checking retained archive", name, flush=True)
+        require(digest(archive, True) == item["sha256"], "Retained archive drift: " + name)
+        expected[archive] = item["sha256"]
+        with zipfile.ZipFile(archive) as z:
+            for entry in z.infolist():
+                if entry.is_dir():
+                    continue
+                rel = Path(entry.filename)
+                require(not rel.anchor and ".." not in rel.parts and ":" not in entry.filename
+                        and rel.parts[0].lower() != "_downloads" and rel.name.lower() != "installation.json",
+                        "Invalid archive member.")
+                target = ordinary(build / rel)
+                with z.open(entry) as stream:
+                    value = hashlib.file_digest(stream, "sha256").hexdigest()
+                require(expected.get(target, value) == value, "Conflicting archive members.")
+                expected[target] = value
+    return expected
+
+
+def check_build(build):
+    print("Verifying llama.cpp installation against local receipt", flush=True)
+    manifest = read(ordinary(build / "installation.json"))
+    if "files" in manifest:
+        expected = {ordinary(build / item["path"]): item["sha256"] for item in manifest["files"]}
+    else:
+        expected = dispatcher_files(build, manifest)
+    require(build / "llama-server.exe" in expected and
+            all(p.is_relative_to(build) for p in expected), "Invalid llama.cpp slot.")
     require({p for p in build.rglob("*") if p.is_file()} ==
-            {Path(p) for p in expected} | {build / "installation.json"}, "Unexpected slot contents.")
-    check_files(expected)
+            set(expected) | {build / "installation.json"}, "Unexpected slot contents.")
+    check_files({str(p): h for p, h in expected.items() if p.parent != build / "_downloads" or "files" in manifest})
+    print("[OK] llama.cpp files match", build, flush=True)
+
+
+def llama(repo, build, gguf):
+    check_build(build)
     first = qualify(gguf)
     instance = ordinary(repo / "instances/AIW_Q4")
     instance.mkdir(exist_ok=True)
@@ -440,7 +492,7 @@ def llama(repo, build, gguf):
             write(target, data, replace=False)
     # Dispatcher #46 binds its legacy API to all interfaces. Only compile the preset.
     subprocess.run(["uv", "run", "--frozen", "python", "src/dispatcher.py", "serve", "--instance",
-                    instance.name, "--ensemble", "q4", "--compile-only"], cwd=repo, check=True, timeout=300)
+                    instance.name, "--ensemble", "q4", "--compile-only"], cwd=repo, env=dispatcher_env(), check=True, timeout=300)
     preset = ordinary(instance / "data/q4_models.ini")
     require(first in preset.read_text(encoding="utf8"), "Preset does not use the reviewed GGUF.")
     print("Starting loopback router on 18041. Ctrl+C to stop.", flush=True)
@@ -499,11 +551,13 @@ def main():
             print("Test instance exists:", exists)
             print("Checking test dependencies and offline integrity suite", flush=True)
             subprocess.run(["uv", "run", "--frozen", "python", "scripts/integrity/run.py", "--list"],
-                           cwd=a.test, check=True, stdout=subprocess.DEVNULL, timeout=300)
+                           cwd=a.test, env=dispatcher_env(), check=True, stdout=subprocess.DEVNULL, timeout=300)
             # Compile the original intent with test code only. The production instance is read-only.
             compile_plan(a.test, {**plan, "instance": str(instance_path(prod, plan))},
                          Path(plan["services"]["strata"]["roots"]["data"]), previous, True)
             print("Test Dispatcher recompiled the original snapshot byte-for-byte.")
+        if a.build:
+            check_build(a.build)
         if a.gguf:
             print("Shared Q4:", qualify(a.gguf))
         print("Inspection passed. No services changed.")

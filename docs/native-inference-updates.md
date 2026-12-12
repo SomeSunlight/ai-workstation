@@ -26,6 +26,8 @@ function Invoke-InferenceUpdate {
 Invoke-InferenceUpdate inspect --test $TestRepo --gguf $GGUF
 ```
 
+With an existing numbered CUDA slot, add `--build $Build` to inspect. This checks the local installation receipt and payload without launching the server. For Dispatcher #46 installations keep both ZIPs under `_downloads`. Their stored digests and decompressed entries are checked locally. Nested uv calls use the Dispatcher project environment.
+
 An existing same-name instance in the test repo must stay intact. In that
 case use a fresh detached worktree and inspect it again.
 

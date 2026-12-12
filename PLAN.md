@@ -13,6 +13,7 @@ operator acceptance pending. Live and merge decisions are separate.
 - [x] T0.2a: numbered digest-verified llama.cpp staging, stable-to-build resolution, menu and offline regression. Exact head `d5cb035` passed [Validate 48838938441](https://github.com/SomeSunlight/ai-workstation/actions/runs/48838938441); real CUDA download/probe remains operator qualification.
 - [x] Implement engine-only signed feed staging with the pinned upstream updater, retaining the S08-qualified server and explicit executable binding.
 - [x] Add Q4 no-start registration, test checkout compilation, stopped selection, live receipt and recovery tests.
+- [x] #87 operator follow-up: isolate nested uv calls and inspect both installer receipt formats before downtime. Cover warning isolation and binary drift.
 - [ ] T0.1 live: isolated signed Strata candidate, ownership check, reversible launch-chain selection, validation and smoke.
 - [ ] T0.2b live: qualify the downloaded UD-Q4_K_XL shards, install a separate Strata profile and use the same GGUF in a separate llama.cpp test LaunchPlan.
 - [ ] T0.3: live verification, rollback, client paths, owner review and exact-head merge gate.

@@ -25,7 +25,7 @@ candidate with the actual executable and new config. The legacy llama.cpp
 compiler emits a router preset, not a Strata LaunchPlan. Local fixture checks
 covered both compilers and S08 snapshot acceptance. Live staging, actual
 model compatibility, rollback and client verification are still open.
-Start with inspect against the separate test checkout while production runs. Owner reports both model downloads complete;
+Owner verified the original snapshot byte-for-byte in a fresh detached Dispatcher worktree. The existing test instance is preserved. Next inspect the four shards and installed CUDA build against their digests before downtime.
 verify actual paths and bytes, and reuse the files rather than downloading again.
 The owner authorized CI instead of the local pre-commit check during the DNS outage.
 Canonical delivery is [draft PR #90](https://github.com/SomeSunlight/ai-workstation/pull/90),

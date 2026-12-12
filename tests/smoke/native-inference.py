@@ -1,5 +1,6 @@
 """Offline fixtures. No external process, real services, network or model needed."""
 import hashlib
+import zipfile
 import os
 from pathlib import Path
 import runpy
@@ -19,6 +20,45 @@ class Update(unittest.TestCase):
         self.before = {name: ("before " + name).encode() for name in m["FILES"]}
         for name, content in self.before.items():
             (self.root / name).write_bytes(content)
+
+    def test_nested_uv(self):
+        with patch.dict(os.environ, VIRTUAL_ENV="outer", UV_PROJECT_ENVIRONMENT="other", UV_OFFLINE="1"):
+            env = m["dispatcher_env"]()
+            self.assertNotIn("VIRTUAL_ENV", env)
+            self.assertNotIn("UV_PROJECT_ENVIRONMENT", env)
+            self.assertEqual(env["UV_OFFLINE"], "1")
+            self.assertEqual(os.environ["VIRTUAL_ENV"], "outer")
+
+    def test_both_llama_receipts(self):
+        build = self.root / "build"
+        downloads = build / "_downloads"
+        downloads.mkdir(parents=True)
+        assets, files = [], []
+        for name in ("llama-server.exe", "cuda.dll"):
+            archive = downloads / (name + ".zip")
+            with zipfile.ZipFile(archive, "w") as z:
+                z.writestr(name, b"tested")
+            assets.append(dict(name=archive.name, sha256=m["digest"](archive)))
+            (build / name).write_bytes(b"tested")
+            files.append(dict(path=name, sha256=m["digest"](build / name)))
+        receipt = build / "installation.json"
+        m["save"](receipt, dict(release="b123", assets=assets))
+        m["check_build"](build)
+        (build / name).write_bytes(b"drift")
+        with self.assertRaises(ValueError):
+            m["check_build"](build)
+        (build / name).write_bytes(b"tested")
+        archive.write_bytes(b"tampered")
+        with self.assertRaises(ValueError):
+            m["check_build"](build)
+        for path in downloads.iterdir():
+            path.unlink()
+        receipt.unlink()
+        m["save"](receipt, dict(files=files))
+        m["check_build"](build)
+        (build / "extra.dll").touch()
+        with self.assertRaises(ValueError):
+            m["check_build"](build)
 
     def test_rollback(self):
         backup = self.root / "trial"
