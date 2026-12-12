@@ -2,6 +2,7 @@
 import argparse
 from contextlib import contextmanager
 import hashlib
+import http.client
 import json
 import os
 from pathlib import Path
@@ -174,14 +175,15 @@ def benchmark(repo, work, name, count, folder=None):
     fixture.write_text(yaml.safe_dump(suite, allow_unicode=True), encoding="utf8")
     with progress("Dispatcher #41 railway probe " + name):
         result = subprocess.run([sys.executable, "-B", "scripts/integrity/run.py", target,
-                                 "--config", fixture, "--out", out, "--stop-after", "0"],
+                                 "--config", fixture, "--out", out, "--stop-after", "1" if not folder else "0"],
                                 cwd=repo, env=env, timeout=count * 620 + 90)
     logs = list(out.glob("*/results.jsonl"))
     require(len(logs) == 1, f"{name}: no unique probe log (exit {result.returncode}).")
     rows = [json.loads(line) for line in logs[0].read_text(encoding="utf8").splitlines()]
     summary = u.read(logs[0].with_name("summary.json"))
     summary["distinct_answers"] = len({r.get("actual") for r in rows if r.get("actual")})
-    summary["first_pair_equal"] = (rows[0].get("actual") == rows[1].get("actual") if len(rows) >= 2 else None)
+    summary["first_pair_equal"] = (rows[0]["actual"] == rows[1]["actual"] if len(rows) >= 2 and
+                                   all((r.get("actual") or "").strip() for r in rows[:2]) else None)
     summary["model"] = settings["model"]
     summary["reasoning_responses"] = sum(bool(r.get("reasoning")) for r in rows)
     report = {k: summary[k] for k in ("model", "counts", "distinct_answers", "first_pair_equal", "reasoning_responses",
@@ -190,9 +192,29 @@ def benchmark(repo, work, name, count, folder=None):
     print(name, json.dumps(report), flush=True)
     u.save(out / "result.json", report)
     require(len(rows) == count and summary["status"] == "completed" and
-            all(r["outcome"] in {"unscored_prose", "script_alert", "truncated"} for r in rows),
-            f"{name}: incomplete or failed requests.")
+            not report["reasoning_responses"] and all(report["output_words"]) and
+            all(r["outcome"] in {"unscored_prose", "script_alert"} for r in rows),
+            f"{name}: incomplete, empty or reasoning response. See {out / 'result.json'}")
     return report
+
+
+def unload_router(proc):
+    # Let the upstream router release its model worker before the job is closed.
+    sockets, _ = aiw["windows_tcp_process_inventory"]({18041})
+    if proc.poll() is not None or not sockets or not all(
+            s["pid"] == proc.pid and s["address"] == "127.0.0.1" for s in sockets):
+        return
+    conn = http.client.HTTPConnection("127.0.0.1", 18041, timeout=60)
+    try:
+        conn.request("POST", "/models/unload", json.dumps({"model": "issue41"}),
+                     {"Content-Type": "application/json"})
+        reply = conn.getresponse()
+        if reply.status != 200 or json.loads(reply.read()).get("success") is not True:
+            print("Router did not confirm unload. Closing contained job.", flush=True)
+    except (OSError, http.client.HTTPException, ValueError):
+        print("Router unload unavailable. Closing contained job.", flush=True)
+    finally:
+        conn.close()
 
 
 def upstream(folder, config, repo, work, origin, build, gguf, count):
@@ -221,7 +243,11 @@ def upstream(folder, config, repo, work, origin, build, gguf, count):
                         time.sleep(2)
                     else:
                         raise TimeoutError("Router readiness timeout.")
-                return benchmark(repo, work, "llama-q4", count)
+                try:
+                    return benchmark(repo, work, "llama-q4", count)
+                finally:
+                    with progress("Unloading Q4 from the owned llama.cpp router"):
+                        unload_router(proc)
             finally:
                 if not job["terminate"]() and proc.poll() is None:
                     proc.terminate()
@@ -373,7 +399,7 @@ def maintain(folder, args):
                 new = u.read(slot / "engine.json")
                 validate_offer(new, preview)
                 report["candidate"] = new["version"]
-            elif args.action == "compare":
+            elif args.action in ("compare", "q4"):
                 (slot / "private").mkdir(parents=True)
                 u.save(slot / "baseline.json", old)
                 u.save(slot / "engine.json", engine)
@@ -387,7 +413,13 @@ def maintain(folder, args):
                     raise
                 print("llama.cpp probe failed:", exc, flush=True)
                 report["llama_error"] = type(exc).__name__
+                partial = work / "llama-q4/result.json"
+                if partial.is_file():
+                    report["llama-q4"] = u.read(partial)
                 # The next phase independently requires a stopped host and free ports.
+            # Windows may release the model worker and its sockets after the router exits.
+            with aiw["windows_start_lock"](folder), progress("Checking router and model worker shutdown"):
+                u.stopped(folder, config, grace=120)
             if args.action == "llama":
                 report["status"] = "probed"
                 return
@@ -417,8 +449,8 @@ def maintain(folder, args):
         try:
             if not promoted:
                 require(fingerprints(folder) == before, "Host changed. Inspect rollback files in " + str(slot))
-                with aiw["windows_start_lock"](folder):
-                    u.stopped(folder, config)
+                with aiw["windows_start_lock"](folder), progress("Checking original host before return"):
+                    u.stopped(folder, config, grace=30)
                     u.host["preflight"](folder)
                 start(folder)
                 wait_ready(folder, current, True)
@@ -436,18 +468,42 @@ def continuity(prod, plan, history):
     print("[OK] Existing client, role, model, policy and status rows preserved.")
 
 
+def resume_original(folder):
+    # No selection, rollback or new approval. Only the already promoted host is eligible.
+    config = u.host["load"](folder)
+    previous, plan = snapshot(config)
+    current = previous.parent
+    require(previous.name == "snapshot" and current.name == "original" and
+            u.digest(folder / u.HOST) == u.digest(current / "production/selected.json"),
+            "Expected unchanged promoted original host. Inspect selection before starting.")
+    if aiw["verified_windows_supervisor_pid"](folder):
+        u.verify(folder, current, True)
+        return
+    with aiw["windows_start_lock"](folder):
+        u.stopped(folder, config)
+        u.check_files(u.read(current / "review.json"))
+        u.host["preflight"](folder)
+        require(config == u.host["load"](folder), "Selection changed during recovery.")
+    print("Starting approved original model:", plan["services"]["strata"]["readiness"]["model"], flush=True)
+    start(folder)
+    wait_ready(folder, current, True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["update", "compare", "llama"])
+    parser.add_argument("action", choices=["update", "compare", "llama", "q4", "resume-original"])
     parser.add_argument("--build", type=Path)
     parser.add_argument("--gguf", type=Path)
     parser.add_argument("--count", type=int, choices=range(1, 11))
     args = parser.parse_args()
+    require(os.name == "nt", "Windows only.")
+    folder = u.ordinary(aiw["default_dir"]())
+    if args.action == "resume-original":
+        return resume_original(folder)
     if args.action != "update" and not (args.build and args.gguf):
         parser.error("Specify --build and --gguf for Q4.")
     args.count = args.count or (10 if args.action == "compare" else 1)
-    require(os.name == "nt", "Windows only.")
-    maintain(u.ordinary(aiw["default_dir"]()), args)
+    maintain(folder, args)
 
 
 if __name__ == "__main__":

@@ -91,14 +91,27 @@ def option(args, flag):
     return args[args.index(flag) + 1]
 
 
-def stopped(folder, config):
-    require(not os.path.lexists(aiw["windows_supervisor_state_path"](folder)),
-            "Supervisor record present. Stop AIW first.")
+def stopped(folder, config, grace=0):
     ports = {p for s in config["services"].values() if s["enabled"] for p in s["listen_ports"]}
-    sockets, processes = aiw["windows_tcp_process_inventory"](ports | {18041})
-    require(not sockets and processes and not any(
-        p["name"].lower() in {"strata.exe", "strata-hip.exe", "llama-server.exe"}
-        for p in processes.values()), "Listener or inference process present. Inspect ownership first.")
+    deadline = time.monotonic() + grace
+    last = None
+    while True:
+        require(not os.path.lexists(aiw["windows_supervisor_state_path"](folder)),
+                "Supervisor record present. Stop AIW first.")
+        sockets, processes = aiw["windows_tcp_process_inventory"](ports | {18041})
+        require(processes, "Empty Windows process inventory. Cannot establish ownership.")
+        busy = [f"port {s['port']} PID {s['pid']} ({processes.get(s['pid'], {}).get('name', 'unknown')})"
+                for s in sockets]
+        busy.extend(f"{p['name']} PID {pid}" for pid, p in processes.items()
+                    if p["name"].lower() in {"strata.exe", "strata-hip.exe", "llama-server.exe"})
+        if not busy:
+            return
+        detail = ", ".join(sorted(busy))
+        require(time.monotonic() < deadline, "Still active: " + detail + ". Inspect ownership before restart.")
+        if detail != last:
+            print("[..] Waiting for exit:", detail, flush=True)
+            last = detail
+        time.sleep(2)
 
 
 def git_head(repo):
@@ -487,7 +500,7 @@ def llama_command(repo, build, gguf):
     ordinary(instance / "data").mkdir(exist_ok=True)
     if not ordinary(instance / "instance.yaml").exists():
         write(instance / "instance.yaml", yaml.safe_dump({"machine_guid": str(uuid.uuid4())}).encode(), replace=False)
-    profile = {"common": {"model": first, "ctx-size": 8192, "parallel": 1}}
+    profile = {"common": {"model": first, "ctx-size": 8192, "parallel": 1, "reasoning": "off"}}
     ensemble = {"engine": {"bin-dir": str(build), "server-bin": "llama-server.exe",
                            "host": "127.0.0.1", "port": 18041, "models-max": 1},
                 "models": [{"alias": "issue41", "profile": "q4"}]}
@@ -502,7 +515,9 @@ def llama_command(repo, build, gguf):
     subprocess.run(["uv", "run", "--frozen", "python", "src/dispatcher.py", "serve", "--instance",
                     instance.name, "--ensemble", "q4", "--compile-only"], cwd=repo, env=dispatcher_env(), check=True, timeout=300)
     preset = ordinary(instance / "data/q4_models.ini")
-    require(first in preset.read_text(encoding="utf8"), "Preset does not use the reviewed GGUF.")
+    ini = preset.read_text(encoding="utf8")
+    require(first in ini, "Preset does not use the reviewed GGUF.")
+    require(re.search(r"(?m)^reasoning[ \t]*=[ \t]*off[ \t]*$", ini), "Preset lost reasoning off.")
     return [build / "llama-server.exe", "--models-preset", preset, "--models-max", "1",
             "--host", "127.0.0.1", "--port", "18041"]
 

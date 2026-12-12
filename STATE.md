@@ -9,10 +9,13 @@ clean predecessor `7c858a6daac83af01bed727c6c4c437f5f5d81f5` allowlisted.
 This records source identity, not a newly verified live host; the separate
 one-time non-reinstalling handoff may still be pending on individual hosts.
 
-The first comparison was interrupted during original-model probing. A later
-run cancelled at MAINTAIN before shutdown when a line-based logger delayed
-the prompt. Consent now prints a complete line before reading. Retry the
-comparison from the running promoted baseline. No Q4 result is implied.
+The owner ran the comparison at 25cafcf. All ten original IQ3_S responses
+completed. The b13171 Q4 router returned reasoning only and hit the 4096
+token cap ten times. A busy host check blocked both Strata Q4 preparation
+and restart before any new selection. The log does not identify the PID.
+Use resume-original on the unchanged promoted selection, then the short
+Q4 retry in the runbook. Confirm both answers and verified production.
+The underlying language integrity investigation remains Dispatcher #41.
 
 Native inference update work is tracked in #87 and the active PLAN block.
 The owner supplied a native Strata UI reference and runtime evidence to
@@ -34,7 +37,7 @@ records the original-model trial, client checks, previous selection restore
 and production move to signed engine 0.1.73. The owner confirmed a Hermes reply.
 Keep this promoted IQ3_S host as the recovery baseline. Guided maintenance
 starts from its current receipt and uses a fresh test clone. Existing CUDA
-b13171 and shared shards are available. Next run the three-way comparison,
+b13171 and shared shards are available. Next retry the Q4 legs,
 verify the return to IQ3_S and review live evidence before any further cutover.
 The owner authorized CI instead of the local pre-commit check during the DNS outage.
 Canonical delivery is [draft PR #90](https://github.com/SomeSunlight/ai-workstation/pull/90),

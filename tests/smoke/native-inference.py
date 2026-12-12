@@ -9,7 +9,7 @@ import shutil
 import sqlite3
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 m = runpy.run_path(str(Path(__file__).resolve().parents[2] / "tools/aiw-inference.py"))
 guide = runpy.run_path(str(Path(__file__).resolve().parents[2] / "tools/aiw-maintain.py"))
@@ -116,6 +116,61 @@ class Update(unittest.TestCase):
         record.touch()
         with self.assertRaises(ValueError):
             m["stopped"](self.root, {"services": {}})
+
+    def test_wait_for_worker_exit_and_explain_blockers(self):
+        busy = ([dict(port=18041, pid=7)], {7: dict(name="llama-server.exe")})
+        free = ([], {1: dict(name="other.exe")})
+        probe = Mock(side_effect=[busy, free, busy])
+        with patch.dict(g["aiw"], windows_tcp_process_inventory=probe), patch("time.sleep"):
+            m["stopped"](self.root, {"services": {}}, grace=120)
+            with self.assertRaisesRegex(ValueError, "port 18041 PID 7 .*llama-server.exe"):
+                m["stopped"](self.root, {"services": {}})
+
+    def test_unload_only_the_live_owned_router(self):
+        proc = Mock(pid=8)
+        proc.poll.return_value = None
+        probe = Mock(return_value=([dict(pid=7, address="127.0.0.1")], {}))
+        with patch.dict(guide["aiw"], windows_tcp_process_inventory=probe), \
+                patch("http.client.HTTPConnection") as connect:
+            guide["unload_router"](proc)
+            connect.assert_not_called()
+            proc.pid = 7
+            reply = connect.return_value.getresponse.return_value
+            reply.status = 200
+            reply.read.return_value = b'{"success":true}'
+            guide["unload_router"](proc)
+            connect.return_value.request.assert_called_once_with(
+                "POST", "/models/unload", '{"model": "issue41"}', {"Content-Type": "application/json"})
+            connect.return_value.close.assert_called_once()
+
+    def test_empty_reasoning_is_not_a_successful_repetition(self):
+        runner = self.root / "scripts/integrity"
+        runner.mkdir(parents=True)
+        (runner / "railway.yaml").write_text(
+            "targets: {upstream: {url: 'http://127.0.0.1:18041', model: issue41}}\ncases: [{input: Test}]")
+
+        def run(cmd, **kwargs):
+            self.assertEqual(cmd[-2:], ["--stop-after", "1"])
+            dest = self.root / "probe/data"
+            dest.mkdir()
+            (dest / "results.jsonl").write_text(
+                '{"outcome":"truncated","actual":"","reasoning":"thinking"}\n' * 2)
+            m["save"](dest / "summary.json", dict(status="completed", counts={"truncated": 2},
+                                                  elapsed_s=1, observed_token_usage={}))
+            return Mock(returncode=1)
+
+        with patch("subprocess.run", run), self.assertRaisesRegex(ValueError, "incomplete"):
+            guide["benchmark"](self.root, self.root, "probe", 2)
+        self.assertIsNone(m["read"](self.root / "probe/result.json")["first_pair_equal"])
+
+    def test_resume_refuses_different_selection(self):
+        ctx = guide["resume_original"].__globals__
+        previous = self.root / "original/snapshot"
+        m["save"](previous.parent / "production/selected.json", {})
+        with patch.dict(guide["u"].host, load=lambda folder: {}), \
+                patch.dict(ctx, snapshot=lambda config: (previous, {}), start=Mock()), \
+                self.assertRaisesRegex(ValueError, "unchanged promoted"):
+            guide["resume_original"](self.root)
 
     def test_pins_and_drift(self):
         self.assertEqual(sum(n for n, _ in m["SHARDS"]), 111334654784)
@@ -227,21 +282,25 @@ class Update(unittest.TestCase):
                            offer=lambda *a: True, validate_offer=Mock(), consent=prompt, launch=launch,
                            stop=lambda *a: self.events.append("down"), start=lambda f: self.events.append("up"),
                            wait_ready=Mock(), upstream=lambda *a: self.events.append("llama"),
-                           benchmark=lambda *a: {"counts": {"unscored_prose": 1}}):
+                           benchmark=lambda *a: self.events.append(a[2]) or {"counts": {"unscored_prose": 1}}):
             guide["maintain"](self.root, SimpleNamespace(action=action, gguf=self.root, build=self.root, count=1))
+
+    def test_q4_skips_baseline_and_never_promotes(self):
+        self.exercise_maintenance("q4")
+        self.assertEqual(self.events, ["MAINTAIN", "down", "llama", "trial", "strata-q4", "up"])
 
     def test_compare_never_promotes(self):
         self.exercise_maintenance("compare")
-        self.assertEqual(self.events, ["MAINTAIN", "down", "llama", "trial", "up"])
+        self.assertEqual(self.events, ["MAINTAIN", "strata-original", "down", "llama", "trial", "strata-q4", "up"])
 
     def test_update_cancel_at_production_returns_to_baseline(self):
         with self.assertRaisesRegex(ValueError, "cancel"):
             self.exercise_maintenance("update", "PRODUCTION")
-        self.assertEqual(self.events, ["MAINTAIN", "down", "trial", "TESTED", "PRODUCTION", "up"])
+        self.assertEqual(self.events, ["MAINTAIN", "down", "trial", "strata-original", "TESTED", "PRODUCTION", "up"])
 
     def test_update_orders_trial_before_production(self):
         self.exercise_maintenance("update")
-        self.assertEqual(self.events, ["MAINTAIN", "down", "trial", "TESTED", "PRODUCTION", "production"])
+        self.assertEqual(self.events, ["MAINTAIN", "down", "trial", "strata-original", "TESTED", "PRODUCTION", "production"])
 
     def test_offer_changes_are_not_implicitly_accepted(self):
         feed = dict(sequence=7, source="vendor", key_id="key", channel="stable")

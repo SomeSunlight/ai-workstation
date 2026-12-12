@@ -21,6 +21,31 @@ use the first promotion's rollback files for a later comparison.
 | 17 | Check the signed Strata engine feed. No newer version ends the run before downtime. |
 | 18 | Check a staged CUDA build, test one shared Q4 completion on loopback, return to Strata. |
 
+### Resume the original host and retry Q4 only
+
+If an earlier run stopped before selecting a trial, use the following
+commands one at a time. The first verifies a running original or starts
+the unchanged, approved production selection after checking ownership and
+free ports. It refuses a trial or edited selection. Investigate any listed
+PID before proceeding. Never terminate an unidentified process.
+
+```powershell
+uv run --no-project --with PyYAML==6.0.3 python -u .\tools\aiw-maintain.py resume-original
+uv run --no-project --with PyYAML==6.0.3 python -u .\tools\aiw-maintain.py q4 --build $Build --gguf $GGUF
+```
+
+The second command skips the original benchmark, runs one railway prompt
+per Q4 backend by default and returns to the original. Use --count for
+additional repetitions. The compiled llama.cpp preset requests reasoning
+off. The runner stops on its first failed llama.cpp check. AIW asks the
+owned router to unload the model, terminates its isolated job and allows
+up to 120 seconds for remaining workers and listeners to exit. Empty,
+reasoning-bearing or truncated replies fail qualification. A failed
+llama.cpp probe can still be followed by a separate Strata test after
+the host is verified idle. Inspect both results and the return status.
+
+### Full comparison
+
 For the three-way comparison, start with production running. Pause other
 traffic, including agents. Use the existing build and directory containing
 all four shards. The run prints its private working directory and progress.
@@ -61,10 +86,10 @@ uv run --no-project --with PyYAML==6.0.3 python -u .\tools\aiw-maintain.py compa
    allowing new rows. A missing verification needs local inspection. Each
    backend gets ten railway requests by default (override with --count 1
    for a smoke test). Two identical inputs precede eight variations.
-   Temperature zero and seed 42 are requested, reasoning none on Strata.
+   Temperature zero and seed 42 are requested, reasoning disabled on both engines.
    Effective settings are unverified. Compare counts, first-pair equality,
    words, elapsed time and reported usage. A completed probe can include
-   truncation or script alerts. Prose still needs factual review. Keep raw
+   script alerts. Prose still needs factual review. Keep raw
    responses, router.log and metrics.json private.
 
 Option 17 uses the pinned vendor check in a new private directory. Review
