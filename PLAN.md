@@ -942,3 +942,15 @@ Purpose: close the inherited Development Workflow post-merge checkpoint after PR
 - [x] Leave the richer runtime/architecture State population and repository restructuring in their existing planned blocks.
 
 Checkpoint: Issue #3 is documentation-only baseline reconciliation after PR #2; it does not change runtime or Context semantics.
+
+
+## Issue #undefined — Greenfield AIW-Linux handoff (owner-authorized Fast Track)
+
+Fast Track ACTIVE. Scope: dedicated AIW-Linux Ubuntu 26.04 WSL bootstrap and one persistent desktop launcher; immutable Linux PR #21 candidate pin; no migration, other distro changes, global WSL update or Windows service changes. Exit: source and CI qualification with separate draft PR; practical owner acceptance outstanding.
+
+- [ ] Restrict independent bootstrap and launcher to AIW-Linux, fail closed for unknown identity and mismatched pins; reuse pinned Ubuntu image/import.
+- [ ] Delegate host setup to new Linux installer; no Windows-driven agent onboarding, credential transcription, global restart or automatic upgrade.
+- [ ] Single persistent desktop penguin and offline safety/launcher tests; retain unrelated Windows behavior.
+- [ ] Pin final verified Linux candidate, release checks and exact-head Windows CI, draft review PR.
+
+Native Git/runner unavailable in the ChatGPT execution environment; connector writes and GitHub Actions are the verification path. Run release-check in CI; do not claim local execution.
