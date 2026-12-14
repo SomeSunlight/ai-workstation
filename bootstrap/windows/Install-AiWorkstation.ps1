@@ -50,6 +50,7 @@ $script:StagedEntryPoint = Join-Path $script:StagedRoot 'install.ps1'
 $script:RunOncePath = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce'
 $script:RunOnceName = 'AiWorkstationResume'
 $script:TranscriptStarted = $false
+$script:GreenfieldLog = $null
 $script:RepositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $script:VersionsPath = Join-Path $script:RepositoryRoot 'config\versions.json'
 $script:DownloadsRoot = Join-Path $script:StateRoot 'downloads'
@@ -82,6 +83,7 @@ function Write-Step {
     }
 
     Write-Host "$prefix $Text" -ForegroundColor $color
+    if ($script:GreenfieldLog) { Add-Content -LiteralPath $script:GreenfieldLog -Value "$(Get-Date -Format o) $prefix $Text" }
 }
 
 function Test-Administrator {
@@ -331,6 +333,7 @@ function Ensure-WslPlatform {
         return
     }
 
+    if ($IndependentLinuxProject) { throw 'Existing WSL platform required; no global installation or restart attempted.' }
     Write-Step 'Installing the WSL platform without a distribution.'
     Invoke-Wsl -Arguments @('--install', '--no-distribution') | Out-Null
     Register-ResumeAndRestart
@@ -359,18 +362,15 @@ function Get-IndependentLinuxSettings {
         throw "Missing immutable Linux handoff manifest: $path"
     }
     $settings = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
-    if ($settings.schemaVersion -ne 1 -or
-        $settings.contract -cne 'linux-native-install-status-verify-v1' -or
+    if ($settings.schemaVersion -ne 2 -or $settings.distro -cne 'AIW-Linux' -or
+        $settings.contract -cne 'aiw-linux-greenfield-v1' -or
         $settings.project -cne 'ai-workstation-linux' -or
         $settings.repository -cne 'https://github.com/SomeSunlight/ai-workstation-linux.git' -or
         [string]$settings.commit -cnotmatch '^[a-f0-9]{40}$' -or
         [string]$settings.workdir -cnotmatch '^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$') {
         throw 'Invalid or unreviewed immutable Linux source manifest.'
     }
-    if ($null -ne $settings.PSObject.Properties['resumeFromCommit'] -and
-        [string]$settings.resumeFromCommit -cnotmatch '^[a-f0-9]{40}$') {
-        throw 'Invalid previous Linux candidate revision for interrupted-install resume.'
-    }
+    if ($null -ne $settings.PSObject.Properties['resumeFromCommit']) { throw 'Migration is not supported.' }
     return $settings
 }
 
@@ -378,8 +378,8 @@ function Assert-IndependentLinuxTarget {
     if ($Profile -ne 'NemoPodman') {
         throw 'Independent Linux installation requires the NemoPodman profile.'
     }
-    if ($DistroName -in @('Ubuntu-24.04','Ubuntu-26.04','AIW-Nemo')) {
-        throw "Refusing to install into protected WSL distribution '$DistroName'. Choose a new name."
+    if ($DistroName -cne 'AIW-Linux') {
+        throw "Refusing to install into protected WSL distribution '$DistroName'. Only AIW-Linux is authorized."
     }
     $null = Get-IndependentLinuxSettings
     if ($DistroName -in @(Get-Distros)) {
@@ -534,6 +534,10 @@ test "$(cat /etc/aiw-install-profile 2>/dev/null)" = "nemoclaw-podman"
 
     if ($Profile -eq 'NemoPodman') {
         Invoke-Bash -User 'root' -Script "printf '%s' nemoclaw-podman > /etc/aiw-install-profile && chmod 0644 /etc/aiw-install-profile"
+    }
+    if ($IndependentLinuxProject) {
+        Assert-IndependentLinuxGuestRelease
+        Invoke-Bash -User 'root' -Script "printf '%s' aiw-linux-greenfield-v1 > /etc/aiw-linux-project-install && chmod 0644 /etc/aiw-linux-project-install"
     }
     Write-Step "Distribution '$DistroName' is installed." Ok
 }
@@ -830,7 +834,8 @@ function Ensure-WindowsShortcuts {
     if ($Profile -eq 'NemoPodman') {
         & (Join-Path $PSScriptRoot 'Create-NemoClawShortcut.ps1') -DistroName $DistroName -LinuxUser $LinuxUser -IndependentLinuxProject:$IndependentLinuxProject
         if (-not $?) { throw 'Creating NemoClaw launcher failed.' }
-        Write-Step "NemoClaw Hermes ($DistroName) shortcut created (one per Desktop/Start)." Ok
+        if ($IndependentLinuxProject) { Write-Step "AI Workstation Linux desktop launcher created." Ok }
+        else { Write-Step "NemoClaw Hermes ($DistroName) shortcut created (one per Desktop/Start)." Ok }
         return
     }
 
@@ -853,38 +858,30 @@ function Ensure-LinuxRepository {
         $pathLiteral = ConvertTo-BashLiteral -Value $repoPath
         $urlLiteral = ConvertTo-BashLiteral -Value ([string]$settings.repository)
         $shaLiteral = ConvertTo-BashLiteral -Value ([string]$settings.commit)
-        $resumeLiteral = ConvertTo-BashLiteral -Value ([string]$settings.resumeFromCommit)
         $scriptText = @'
 set -euo pipefail
 path=__AIW_PATH__
 url=__AIW_URL__
 commit=__AIW_SHA__
-resume_from=__AIW_RESUME_FROM__
 if [[ -d "$path/.git" ]]; then
     [[ "$(git -C "$path" remote get-url origin)" == "$url" ]] || { echo 'Existing Linux checkout has wrong origin' >&2; exit 1; }
     [[ -z "$(git -C "$path" status --porcelain --untracked-files=normal)" ]] || { echo 'Linux checkout is dirty; no update attempted' >&2; exit 1; }
     current="$(git -C "$path" rev-parse HEAD)"
-    if [[ "$current" != "$commit" ]]; then
-        # Only the reviewed, explicitly recorded interrupted installer candidate
-        # may advance. Never auto-upgrade a working or unrelated checkout.
-        [[ -n "$resume_from" && "$current" == "$resume_from" ]] || {
-            echo 'Linux source revision differs from immutable pin; unreviewed upgrade refused' >&2
-            exit 1
-        }
-        printf 'Resuming interrupted AIW install: source %s -> %s (no NemoClaw runtime upgrade).\n' "$current" "$commit"
-        git -C "$path" fetch --no-tags origin "$commit"
-        git -C "$path" checkout --detach "$commit"
-    fi
+    [[ "$current" == "$commit" ]] || { echo 'Immutable pin mismatch; no migration or upgrade attempted' >&2; exit 1; }
 elif [[ -e "$path" ]]; then
     echo 'Linux checkout path is occupied by non-Git content' >&2; exit 1
 else
-    git clone "$url" "$path"
-    git -C "$path" checkout --detach "$commit"
+    stage="$(mktemp -d "$HOME/.aiw-linux-clone-XXXXXXXX")"
+    git clone --no-checkout "$url" "$stage/repo"
+    git -C "$stage/repo" fetch --no-tags origin "$commit"
+    git -C "$stage/repo" checkout --detach "$commit"
+    mv -T -- "$stage/repo" "$path"
+    rmdir -- "$stage"
 fi
 [[ "$(git -C "$path" rev-parse HEAD)" == "$commit" ]] || { echo 'Linux source revision differs from immutable pin' >&2; exit 1; }
 [[ -z "$(git -C "$path" status --porcelain --untracked-files=normal)" ]] || { echo 'Linux checkout is dirty' >&2; exit 1; }
 '@
-        $scriptText = $scriptText.Replace('__AIW_PATH__', $pathLiteral).Replace('__AIW_URL__', $urlLiteral).Replace('__AIW_SHA__', $shaLiteral).Replace('__AIW_RESUME_FROM__', $resumeLiteral)
+        $scriptText = $scriptText.Replace('__AIW_PATH__', $pathLiteral).Replace('__AIW_URL__', $urlLiteral).Replace('__AIW_SHA__', $shaLiteral)
         Invoke-Bash -User $LinuxUser -Script $scriptText
         Write-Step "Pinned Linux checkout ready: $repoPath ($($settings.commit))." Ok
         return
@@ -932,36 +929,11 @@ function Invoke-LinuxInstall {
     if ($IndependentLinuxProject) {
         $settings = Get-IndependentLinuxSettings
         $workdir = "/home/$LinuxUser/$($settings.workdir)"
-        # If a prior installer finished the vendor CLI but failed during
-        # independent read-only verification, do not repeat package installs.
-        # Resume only after the newly pinned verifier accepts the existing host.
-        $receiptPath = "/home/$LinuxUser/.config/ai-workstation/nemoclaw-installer-ref"
-        $receiptPresent = Invoke-Wsl -AllowFailure -Arguments @(
+        Write-Step "Invoking separate greenfield Linux installer at pinned commit $($settings.commit)."
+        Invoke-Wsl -Arguments @(
             '--distribution', $DistroName, '--user', $LinuxUser,
-            '--exec', '/usr/bin/test', '-f', $receiptPath
+            '--cd', $workdir, '--exec', '/bin/bash', './install.sh', 'install', '--yes'
         )
-        if ($receiptPresent -eq 0) {
-            Write-Step 'Existing NemoClaw install receipt found; checking before any reinstallation.'
-            $verifyCode = Invoke-Wsl -AllowFailure -Arguments @(
-                '--distribution', $DistroName, '--user', $LinuxUser,
-                '--cd', $workdir, '--exec', '/bin/bash', './install.sh', 'verify'
-            )
-            if ($verifyCode -ne 0) {
-                throw 'Existing NemoClaw host did not pass pinned read-only verification. No automatic reinstall or upgrade performed; review diagnostics.'
-            }
-            Write-Step 'Existing Podman/NemoClaw installation verified; completing interrupted setup without reinstall.' Ok
-            Invoke-Wsl -Arguments @(
-                '--distribution', $DistroName, '--user', $LinuxUser,
-                '--cd', $workdir, '--exec', '/bin/bash', './install.sh', 'register-cli'
-            )
-        }
-        else {
-            Write-Step "Invoking separate Linux installer at pinned commit $($settings.commit)."
-            Invoke-Wsl -Arguments @(
-                '--distribution', $DistroName, '--user', $LinuxUser,
-                '--cd', $workdir, '--exec', '/bin/bash', './install.sh', 'install'
-            )
-        }
         & (Join-Path $PSScriptRoot 'Invoke-LinuxWorkstation.ps1') -Action Verify -DistroName $DistroName -LinuxUser $LinuxUser
         if (-not $?) { throw 'Pinned Linux verification failed after install.' }
         Write-Step 'Independent Linux install and read-only verification complete.' Ok
@@ -1112,19 +1084,7 @@ function Invoke-NemoOnboarding {
         Write-Step 'Open the NemoClaw penguin shortcut and select setup or resume later.' Ok
         return
     }
-    $linuxOnboard = if ($IndependentLinuxProject) {
-        # Delegate GPU/Podman/credential setup policy to the pinned Linux
-        # project operator (aiw-nemo onboard). It already enforces --no-gpu
-        # for remote/dispatcher inference, both new and resumed sessions.
-        # Never call the vendor wizard directly from Windows: doing so loses
-        # the reviewed Linux profile and its rootless runtime safeguards.
-        $settings = Get-IndependentLinuxSettings
-        $operatorPath = "/home/$LinuxUser/$($settings.workdir)/bin/aiw-nemo"
-        $operatorLiteral = ConvertTo-BashLiteral -Value $operatorPath
-        $suffix = if ($answer -in @('r', 'R')) { ' --resume' } else { '' }
-        "exec /bin/bash $operatorLiteral onboard$suffix"
-    }
-    elseif ($answer -in @('r', 'R')) {
+    $linuxOnboard = if ($answer -in @('r', 'R')) {
         'cd ~/ai-workstation && bash ./bin/aiw-nemo onboard --resume'
     }
     else {
@@ -1143,7 +1103,7 @@ function Invoke-NemoOnboarding {
 }
 
 try {
-    if ($IndependentLinuxProject -and $Action -eq 'Install') {
+    if ($IndependentLinuxProject) {
         Assert-IndependentLinuxTarget
     }
     if ($Profile -eq 'NemoPodman' -and $DistroName -in @('Ubuntu-24.04','Ubuntu-26.04')) {
@@ -1153,7 +1113,11 @@ try {
         Restart-Elevated
     }
 
-    Start-Log
+    if ($IndependentLinuxProject) {
+        New-Item -ItemType Directory -Path $script:LogRoot -Force | Out-Null
+        $script:GreenfieldLog = Join-Path $script:LogRoot "aiw-linux-$script:RunId.log"
+        Write-Host "Private step log: $script:GreenfieldLog (no transcript)"
+    } else { Start-Log }
     Write-Section 'AI Workstation Windows installer'
     Write-Step "Action: $Action"
     Write-Step "Profile: $Profile"
@@ -1179,17 +1143,15 @@ try {
                 Write-Step 'Preserving global .wslconfig and other WSL distributions.' Ok
             }
             Ensure-Distro
-            if ($IndependentLinuxProject) {
-                Assert-IndependentLinuxGuestRelease
-                Invoke-Bash -User 'root' -Script "printf '%s' ai-workstation-linux-v1 > /etc/aiw-linux-project-install && chmod 0644 /etc/aiw-linux-project-install"
-            }
+            if ($IndependentLinuxProject) { Assert-IndependentLinuxGuestRelease }
             Ensure-LinuxPrerequisites
             Ensure-LinuxUser
             Ensure-LinuxRepository
             if (-not $IndependentLinuxProject) { Ensure-WindowsShortcuts }
             Invoke-LinuxInstall
             if ($IndependentLinuxProject) { Ensure-WindowsShortcuts }
-            if ($Profile -eq 'NemoPodman') { Invoke-NemoOnboarding }
+            if ($Profile -eq 'NemoPodman' -and -not $IndependentLinuxProject) { Invoke-NemoOnboarding }
+            if ($IndependentLinuxProject) { Write-Step 'Open the AI Workstation Linux launcher; run aiw for agent setup.' Ok }
             Write-Step 'AI Workstation installation completed successfully.' Ok
             Write-Step 'Run ".\install.ps1 -Action Status" to show the current installation state.'
         }
