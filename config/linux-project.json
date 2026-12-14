@@ -2,9 +2,9 @@
   "schemaVersion": 2,
   "project": "ai-workstation-linux",
   "repository": "https://github.com/SomeSunlight/ai-workstation-linux.git",
-  "commit": "bbe63d904b4457ed74aee7c2286dbd0b3b123673",
+  "commit": "99e30d5726dcbbdb117d40056d0e6f91a8d70baf",
   "contract": "aiw-linux-greenfield-v1",
   "workdir": "ai-workstation-linux",
-  "note": "Greenfield Linux PR #21 candidate. No migration or implicit revision update.",
+  "note": "Linux PR #21 greenfield candidate: implementation 67591d9 all five jobs green (49327925806); 99e30d5 records qualification without code changes. No migration or implicit revision update.",
   "distro": "AIW-Linux"
 }

@@ -946,13 +946,14 @@ Checkpoint: Issue #3 is documentation-only baseline reconciliation after PR #2; 
 
 ## Issue #91 — Greenfield AIW-Linux handoff (owner-authorized Fast Track)
 
-Fast Track ACTIVE. Scope: dedicated AIW-Linux Ubuntu 26.04 WSL bootstrap and one persistent desktop launcher; immutable Linux PR #21 candidate pin; no migration, other distro changes, global WSL update or Windows service changes. Exit: source and CI qualification with separate draft PR; practical owner acceptance outstanding.
+Fast Track IMPLEMENTED; owner practical acceptance pending. Scope: dedicated AIW-Linux Ubuntu 26.04 WSL bootstrap and one persistent desktop launcher; immutable Linux PR #21 candidate pin; no migration, other distro changes, global WSL update or Windows service changes. Exit: source and CI qualification with separate draft PR; practical owner acceptance outstanding.
 
-- [ ] Restrict independent bootstrap and launcher to AIW-Linux, fail closed for unknown identity and mismatched pins; reuse pinned Ubuntu image/import.
-- [ ] Delegate host setup to new Linux installer; no Windows-driven agent onboarding, credential transcription, global restart or automatic upgrade.
-- [ ] Single persistent desktop penguin and offline safety/launcher tests; retain unrelated Windows behavior.
-- [ ] Pin final verified Linux candidate, release checks and exact-head Windows CI, draft review PR.
+- [x] Restrict independent bootstrap and launcher to AIW-Linux, fail closed for unknown identity and mismatched pins; reuse pinned Ubuntu image/import.
+- [x] Delegate host setup to new Linux installer; no Windows-driven agent onboarding, credential transcription, global restart or automatic upgrade.
+- [x] Single persistent desktop penguin and offline safety/launcher tests; retain unrelated Windows behavior.
+- [x] Draft [PR #92](https://github.com/SomeSunlight/ai-workstation/pull/92), initial implementation `d844a4939fb69f65f540e8b75f339d9adeedd95b`: all three CI jobs green ([49327226958](https://github.com/SomeSunlight/ai-workstation/actions/runs/49327226958)). Pin Linux PR #21 final candidate `99e30d5726dcbbdb117d40056d0e6f91a8d70baf`; preceding implementation `67591d9` passed all five jobs. Recheck final CI on this pin checkpoint.
+- [ ] Owner practical WSL and launcher acceptance, independent Linux operator gates; no automatic merge.
 
 Native Git/runner unavailable in the ChatGPT execution environment; connector writes and GitHub Actions are the verification path. Run release-check in CI; do not claim local execution.
 
-- [x] Greenfield fixed-name bootstrap and single desktop launcher implemented; no independent onboarding or transcript. CI and final Linux pin pending.
+- [x] Greenfield fixed-name bootstrap and single desktop launcher implemented; no independent onboarding or transcript. Both repository candidates are cross-linked; check final CI in PR #92.
