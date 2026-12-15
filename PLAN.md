@@ -957,3 +957,11 @@ Fast Track IMPLEMENTED; owner practical acceptance pending. Scope: dedicated AIW
 Native Git/runner unavailable in the ChatGPT execution environment; connector writes and GitHub Actions are the verification path. Run release-check in CI; do not claim local execution.
 
 - [x] Greenfield fixed-name bootstrap and single desktop launcher implemented; no independent onboarding or transcript. Both repository candidates are cross-linked; check final CI in PR #92.
+
+
+### Owner acceptance correction — Linux sudo prompt (2026-12-15)
+
+WSL import and Linux checkout succeeded; Linux host setup timed out at sudo. Linux PR #21 corrects prompt/heartbeat separation.
+
+- [ ] Pin corrected Linux candidate; document explicit clean checkout fast-forward for the already-created test distro, retaining fail-closed pin checks.
+- [ ] CI and owner retest, preserving AIW-Linux and Ubuntu-24.04.
