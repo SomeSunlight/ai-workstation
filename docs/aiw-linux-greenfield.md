@@ -20,3 +20,29 @@ No migration, unregister, reset, or production Windows service changes.
 
 Live WSL creation, authentication, sandbox isolation and reboot/session
 persistence require owner acceptance. Do not merge automatically.
+
+## Resume the December 15 interrupted acceptance install
+
+Only for the already-created, installer-owned test distribution whose host
+installation stopped at the sudo prompt. After updating the Windows PR checkout,
+explicitly advance its clean Linux checkout to the corrected immutable pin.
+This is a development retest, not a supported installed-product migration.
+In PowerShell, open the dedicated Linux user shell:
+
+```powershell
+wsl -d AIW-Linux -u aiw --cd /home/aiw/ai-workstation-linux
+```
+
+In Linux, check the origin, cleanliness and ancestry before moving the pin:
+
+```bash
+test "$(git remote get-url origin)" = https://github.com/SomeSunlight/ai-workstation-linux.git &&
+  test -z "$(git status --porcelain)" &&
+  git fetch origin ae9bf8b8d9dc80c70e0d2004ba7d7a76e7a66caa &&
+  git merge-base --is-ancestor HEAD ae9bf8b8d9dc80c70e0d2004ba7d7a76e7a66caa &&
+  git checkout --detach ae9bf8b8d9dc80c70e0d2004ba7d7a76e7a66caa
+```
+
+Continue only on success. Exit the Linux shell and rerun the Windows installer.
+The Linux password prompt is separate from monitored package operations.
+No distro unregister, password-policy changes or reset are required.

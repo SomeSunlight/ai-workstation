@@ -2,9 +2,9 @@
   "schemaVersion": 2,
   "project": "ai-workstation-linux",
   "repository": "https://github.com/SomeSunlight/ai-workstation-linux.git",
-  "commit": "99e30d5726dcbbdb117d40056d0e6f91a8d70baf",
+  "commit": "ae9bf8b8d9dc80c70e0d2004ba7d7a76e7a66caa",
   "contract": "aiw-linux-greenfield-v1",
   "workdir": "ai-workstation-linux",
-  "note": "Linux PR #21 greenfield candidate: implementation 67591d9 all five jobs green (49327925806); 99e30d5 records qualification without code changes. No migration or implicit revision update.",
+  "note": "Linux PR #21 greenfield candidate including explicit sudo authentication before monitored host steps. Owner retest and exact-head CI pending; no implicit revision update.",
   "distro": "AIW-Linux"
 }

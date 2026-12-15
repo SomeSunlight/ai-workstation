@@ -963,5 +963,5 @@ Native Git/runner unavailable in the ChatGPT execution environment; connector wr
 
 WSL import and Linux checkout succeeded; Linux host setup timed out at sudo. Linux PR #21 corrects prompt/heartbeat separation.
 
-- [ ] Pin corrected Linux candidate; document explicit clean checkout fast-forward for the already-created test distro, retaining fail-closed pin checks.
+- [x] Pin corrected Linux candidate; document explicit clean checkout fast-forward for the already-created test distro, retaining fail-closed pin checks. Linux pin `ae9bf8b8d9dc80c70e0d2004ba7d7a76e7a66caa`.
 - [ ] CI and owner retest, preserving AIW-Linux and Ubuntu-24.04.
