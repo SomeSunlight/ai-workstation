@@ -965,3 +965,11 @@ WSL import and Linux checkout succeeded; Linux host setup timed out at sudo. Lin
 
 - [x] Pin corrected Linux candidate; document explicit clean checkout fast-forward for the already-created test distro, retaining fail-closed pin checks. Linux pin `ae9bf8b8d9dc80c70e0d2004ba7d7a76e7a66caa`.
 - [ ] CI and owner retest, preserving AIW-Linux and Ubuntu-24.04.
+
+
+### Owner retest — WSL identity mismatch (2026-12-15)
+
+Existing AIW-Linux refused before elevation: creator writes aiw-linux-greenfield-v1 but preflight expects ai-workstation-linux-v1. Retain strict identity guard.
+
+- [ ] Derive both creator and preflight identity from validated manifest contract; add executed mock for fresh, own, foreign, missing markers and protected distro.
+- [ ] Focused CI and owner resume. No changes to Linux pin, existing markers, or other distros.
