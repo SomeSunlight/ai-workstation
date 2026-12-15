@@ -381,10 +381,10 @@ function Assert-IndependentLinuxTarget {
     if ($DistroName -cne 'AIW-Linux') {
         throw "Refusing to install into protected WSL distribution '$DistroName'. Only AIW-Linux is authorized."
     }
-    $null = Get-IndependentLinuxSettings
+    $settings = Get-IndependentLinuxSettings
     if ($DistroName -in @(Get-Distros)) {
         $identity = @(& wsl.exe --distribution $DistroName --user root --exec /bin/cat /etc/aiw-linux-project-install 2>$null)
-        if ($LASTEXITCODE -ne 0 -or ($identity -join '').Trim() -cne 'ai-workstation-linux-v1') {
+        if ($LASTEXITCODE -ne 0 -or ($identity -join '').Trim() -cne $settings.contract) {
             throw "Existing WSL '$DistroName' is not an explicitly created independent AIW Linux deployment. No adoption performed."
         }
     }
@@ -537,7 +537,8 @@ test "$(cat /etc/aiw-install-profile 2>/dev/null)" = "nemoclaw-podman"
     }
     if ($IndependentLinuxProject) {
         Assert-IndependentLinuxGuestRelease
-        Invoke-Bash -User 'root' -Script "printf '%s' aiw-linux-greenfield-v1 > /etc/aiw-linux-project-install && chmod 0644 /etc/aiw-linux-project-install"
+        $settings = Get-IndependentLinuxSettings
+        Invoke-Bash -User 'root' -Script "printf '%s' $($settings.contract) > /etc/aiw-linux-project-install && chmod 0644 /etc/aiw-linux-project-install"
     }
     Write-Step "Distribution '$DistroName' is installed." Ok
 }

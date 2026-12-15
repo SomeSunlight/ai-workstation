@@ -33,6 +33,55 @@ Require ($engine.Contains('no transcript')) 'Credential-safe logging absent'
 Require ($engine.Contains('no global installation or restart attempted')) 'Missing WSL must not change host'
 Require ($engine.Contains('if ($IndependentLinuxProject) { Ensure-WindowsShortcuts }')) 'Launcher must follow verification'
 Require ($engine.Contains('Preserving global .wslconfig')) 'Global WSL config not protected'
+# Exercise the actual early identity guard with a mocked WSL, including the
+# second invocation of a previously created deployment.
+$identityGuard = [regex]::Match($engine, '(?ms)^function Assert-IndependentLinuxTarget \{\r?\n.*?^\}')
+Require ($identityGuard.Success) 'Independent identity guard missing'
+Invoke-Expression $identityGuard.Value
+Require ($engine.Contains("printf '%s' "+'$($settings.contract)'+" > /etc/aiw-linux-project-install")) 'Creator must use the validated manifest identity'
+$Profile = 'NemoPodman'
+$DistroName = 'AIW-Linux'
+$script:MockRegistered = $false
+$script:MockMarker = $pin.contract
+$script:MockMarkerExit = 0
+$script:MockMarkerReads = 0
+function Get-IndependentLinuxSettings { return $pin }
+function Get-Distros {
+    if ($script:MockRegistered) { 'AIW-Linux' }
+    'Ubuntu-24.04'
+}
+function wsl.exe {
+    param([Parameter(ValueFromRemainingArguments = $true)][string[]]$NativeArgs)
+    if (($NativeArgs -join ' ') -cne '--distribution AIW-Linux --user root --exec /bin/cat /etc/aiw-linux-project-install') {
+        throw 'Unexpected or effectful WSL invocation in identity guard'
+    }
+    $script:MockMarkerReads++
+    if ($null -ne $script:MockMarker) { Write-Output $script:MockMarker }
+    $global:LASTEXITCODE = $script:MockMarkerExit
+}
+Assert-IndependentLinuxTarget
+Require ($script:MockMarkerReads -eq 0) 'Fresh target should not probe an absent distro'
+$script:MockRegistered = $true
+Assert-IndependentLinuxTarget
+Require ($script:MockMarkerReads -eq 1) 'Own existing target should pass'
+$script:MockMarker = 'foreign-marker'
+$refused = $false
+try { Assert-IndependentLinuxTarget } catch { $refused = $_.Exception.Message.Contains('No adoption performed') }
+Require $refused 'Foreign marker accepted'
+$script:MockMarker = $null
+$script:MockMarkerExit = 1
+$refused = $false
+try { Assert-IndependentLinuxTarget } catch { $refused = $_.Exception.Message.Contains('No adoption performed') }
+Require $refused 'Missing marker accepted'
+$DistroName = 'Ubuntu-24.04'
+$before = $script:MockMarkerReads
+$refused = $false
+try { Assert-IndependentLinuxTarget } catch { $refused = $_.Exception.Message.Contains('protected WSL distribution') }
+Require ($refused -and $script:MockMarkerReads -eq $before) 'Protected distro was not refused before WSL access'
+Remove-Item Function:wsl.exe -ErrorAction SilentlyContinue
+$global:LASTEXITCODE = 0
+Write-Host '[OK] WSL identity guard: fresh and own existing targets pass; foreign, missing and protected targets refused.'
+
 # Execute just the no-side-effect WSL helper in isolation, with a PowerShell
 # mock (never call native wsl.exe in this regression).
 $functionMatch = [regex]::Match($engine, '(?ms)^function Invoke-Wsl \{\r?\n.*?^\}')

@@ -971,5 +971,5 @@ WSL import and Linux checkout succeeded; Linux host setup timed out at sudo. Lin
 
 Existing AIW-Linux refused before elevation: creator writes aiw-linux-greenfield-v1 but preflight expects ai-workstation-linux-v1. Retain strict identity guard.
 
-- [ ] Derive both creator and preflight identity from validated manifest contract; add executed mock for fresh, own, foreign, missing markers and protected distro.
+- [x] Derive both creator and preflight identity from validated manifest contract; add executed mock for fresh, own, foreign, missing markers and protected distro.
 - [ ] Focused CI and owner resume. No changes to Linux pin, existing markers, or other distros.
