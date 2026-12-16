@@ -992,3 +992,11 @@ the #93 draft. After #92 lands reconcile and retarget to main before merge.
 CI wiring checkpoint — The unpublished workflow edit was rejected for missing
 workflow scope. Run recovery fixtures from the existing Windows greenfield
 offline suite instead. No token change or workflow edit required.
+
+### #93 — Dedicated Windows check in draft #95
+
+- [x] With owner-confirmed workflow access, restore the separate offline
+      backup CI step and avoid running it twice. Standalone fixture passed.
+
+Initial integrated head 4d39a4d passed all three jobs (run 49926628470).
+Track dedicated-step qualification on draft #95 and issue #93.

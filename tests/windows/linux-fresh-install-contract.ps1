@@ -114,6 +114,3 @@ $global:LASTEXITCODE = 0
 Write-Host '[OK] Mocked WSL: native stdout visible, only numeric exit code returned; real failure rejected.'
 
 Write-Host '[OK] Windows fresh WSL installer: isolated target, immutable Linux handoff, verified install, no destructive operations.'
-
-# Exercise recovery against the same greenfield identity without live WSL.
-& (Join-Path $PSScriptRoot "aiw-linux-backup.ps1")
