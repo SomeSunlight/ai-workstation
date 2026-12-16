@@ -9,7 +9,7 @@ compiler_version: "0.8.0"
 node:
   id: "6417ee7c-a9d0-40c7-ada3-6762d4a3900b"
   name: "aiw operator interface"
-  version: "0.2.3-draft"
+  version: "0.2.4-draft"
 
 # Accepted semantic Parent packages. Locators are discovery metadata; build uses only exact pins.
 parents: []
@@ -18,11 +18,11 @@ parents: []
 sources:
   - id: "aea56adf-2a26-43f0-b712-3bbeab7a3097"
     name: "ai-workstation"
-    version: "0.2.3"
+    version: "0.2.4"
     relationship: "parent"
     locator: ".."
-    normalized_digest: "2f565077baa4f83651279d9fa31b00727443e43d8be51d3568b320f2b29e78b7"
-    package_digest: "fb084389762c54d3e940f0b8fcd8552f66e843b4a1f9f4579cdcf36f9638462e"
+    normalized_digest: "b3426ded46036e862cdf92fbaa61418b50484c03e4f85c9f8d40d5c04cf4cc6e"
+    package_digest: "8b6eb5e5ceb5f5f870e31c72de817d3b3145a2b93b4da52d1dcbded5ede3330c"
 
 # Direct informational References. Their Rules are not effective and they are not exported to Children.
 references: []
@@ -37,9 +37,9 @@ imports:
     why: "We want to use the same successful development workflow from context-canon for this project too. Feel free to use also other workflowss, if you like. Then put it here."
   - id: "aea56adf-2a26-43f0-b712-3bbeab7a3097"
     name: "ai-workstation"
-    version: "0.2.3"
-    normalized_digest: "2f565077baa4f83651279d9fa31b00727443e43d8be51d3568b320f2b29e78b7"
-    package_digest: "fb084389762c54d3e940f0b8fcd8552f66e843b4a1f9f4579cdcf36f9638462e"
+    version: "0.2.4"
+    normalized_digest: "b3426ded46036e862cdf92fbaa61418b50484c03e4f85c9f8d40d5c04cf4cc6e"
+    package_digest: "8b6eb5e5ceb5f5f870e31c72de817d3b3145a2b93b4da52d1dcbded5ede3330c"
 
 # Elements authored in this Node's CONTEXT.src.md.
 local:
@@ -73,7 +73,7 @@ official:
     - {"id": "RULE-81304E42320A", "title": "Keep shipped product behavior general and English-language", "origin_node_id": "aea56adf-2a26-43f0-b712-3bbeab7a3097", "origin_node_name": "ai-workstation", "local": false, "overrides": []}
     - {"id": "RULE-7E9AB1D9A8A0", "title": "Make operator workflows discoverable with little memorization", "origin_node_id": "aea56adf-2a26-43f0-b712-3bbeab7a3097", "origin_node_name": "ai-workstation", "local": false, "overrides": []}
   removed_rules: []
-  topic_ids: ["CCW-TOPIC-CHANGE-WORKFLOW", "ONB-FA47F00F43A9", "ONB-0513F8B51242", "ONB-716FC7DB282B"]
+  topic_ids: ["CCW-TOPIC-CHANGE-WORKFLOW", "TOPIC-39BB631F6A14", "ONB-FA47F00F43A9", "ONB-0513F8B51242", "ONB-716FC7DB282B"]
   resource_root: "CONTEXT/"
 
 # Topic edges are explicit: kind is resource or context-node; intent is required or optional.
@@ -82,6 +82,12 @@ targets:
     intent: "required"
     kind: "resource"
     locator: "CONTEXT/references/c4c94726-3cc7-4df6-b779-72bbf9c06f40/nodes/library/development-workflow/docs/change-workflow.md"
+    target_node_id: null
+    target_node_name: null
+  - topic: "TOPIC-39BB631F6A14"
+    intent: "required"
+    kind: "resource"
+    locator: "CONTEXT/references/n86fee10195c6f43/docs/aiw-linux-backup.md"
     target_node_id: null
     target_node_name: null
   - topic: "ONB-FA47F00F43A9"
@@ -108,11 +114,12 @@ resources:
   - {"source": null, "published": "CONTEXT/references/c4c94726-3cc7-4df6-b779-72bbf9c06f40/nodes/library/development-workflow/docs/change-workflow.md"}
   - {"source": null, "published": "CONTEXT/references/n86fee10195c6f43/CONTEXT.md"}
   - {"source": null, "published": "CONTEXT/references/n86fee10195c6f43/SECURITY.md"}
+  - {"source": null, "published": "CONTEXT/references/n86fee10195c6f43/docs/aiw-linux-backup.md"}
   - {"source": null, "published": "CONTEXT/references/n86fee10195c6f43/docs/native-linux.md"}
   - {"source": null, "published": "CONTEXT/references/n86fee10195c6f43/docs/repository-setup.md"}
   - {"source": null, "published": "CONTEXT/references/n86fee10195c6f43/docs/troubleshooting.md"}
 
 # Exact deterministic identities. package_digest covers CONTEXT.md plus CONTEXT/ resources.
 package:
-  normalized_digest: "629da1b24dd3d3e7979692730c8b582a77239ebf202cd10e263a2234f3969dcc"
-  package_digest: "581ab40853e59e2652fd5ebdc9bcb7b6c8ae440fad7925c085159e5a96971b1d"
+  normalized_digest: "340d28536ebac5df6bc88507e40d2da5148eab83a271f519c479469832b84a15"
+  package_digest: "eaaa0e7e21056d6fa22d0f09d724ba33044fe1a7d37a22b4fda2cc24ab979b6b"

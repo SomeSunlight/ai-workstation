@@ -1,5 +1,5 @@
 # Goose — Local Context Source
-<!-- ctx:node id="3fd2ae4e-d712-4232-917a-7059b03a3cd4" name="Goose" version="0.2.3-draft" -->
+<!-- ctx:node id="3fd2ae4e-d712-4232-917a-7059b03a3cd4" name="Goose" version="0.2.4-draft" -->
 
 <!-- contextcanon:format Node
 Format: Node metadata follows the # title: ctx:node id="..." name="..." version="...". Preserve existing identity.
@@ -21,8 +21,8 @@ Details: CONTEXT-format.md
 -->
 
 <!-- contextcanon-placement-parent:start -->
-- [Containerized application runtimes](..) — `0.2.3-draft` — `relationship=parent`
-  <!-- ctx:source id="90dd976e-8753-495b-a631-d708b13878d1" version="0.2.3-draft" normalized-digest="7dec874fd1a0de009a10e48695a2cc7e4219a61ad074b4985e6d1e13d6416262" package-digest="393aa021248f9b19629d25fb357b3ef881b7cd0630c9b9941c6c404593bc3301" -->
+- [Containerized application runtimes](..) — `0.2.4-draft` — `relationship=parent`
+  <!-- ctx:source id="90dd976e-8753-495b-a631-d708b13878d1" version="0.2.4-draft" normalized-digest="3eece20c8503e470c662579767d44b5402fa202fdcc91f3f4770267bc20697d8" package-digest="6c3c9b7b21c135c0e8fcdaa544b4690db849ff1e71e9983f135cc35941ac6219" -->
 <!-- contextcanon-placement-parent:end -->
 
 ## Local Overview

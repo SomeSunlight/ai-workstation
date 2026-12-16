@@ -2,19 +2,19 @@
   "changes": [],
   "compiler_version": "0.8.0",
   "digests": {
-    "normalized": "2f565077baa4f83651279d9fa31b00727443e43d8be51d3568b320f2b29e78b7",
-    "package": "fb084389762c54d3e940f0b8fcd8552f66e843b4a1f9f4579cdcf36f9638462e"
+    "normalized": "b3426ded46036e862cdf92fbaa61418b50484c03e4f85c9f8d40d5c04cf4cc6e",
+    "package": "8b6eb5e5ceb5f5f870e31c72de817d3b3145a2b93b4da52d1dcbded5ede3330c"
   },
   "files": [
     {
       "path": ".context/resource-origins.json",
-      "sha256": "0caa06a9a9688f40221942ddb61c4bfdaa208b45c902b6c53864a967a20e9019",
-      "size": 1260
+      "sha256": "2a257439b80bad1fbc6cb006afa48a61f5e8e5f818629bb001bd6b6ed6e8f643",
+      "size": 1454
     },
     {
       "path": "CONTEXT.md",
-      "sha256": "56f1345a9e6b19bc5aa7c23afd54e28c00c652af5c57ffb0b94276ebec2c908c",
-      "size": 10113
+      "sha256": "9572b6049b9451bf775f6cd8ec08ace56be764b8f523f2a1037a0e3e4a3daa47",
+      "size": 10400
     },
     {
       "path": "CONTEXT/README.md",
@@ -35,6 +35,11 @@
       "path": "CONTEXT/references/n86fee10195c6f43/SECURITY.md",
       "sha256": "4a014e8f0d1998e36935818522440f320dd9f64efedc3569d42eba21df263d83",
       "size": 1409
+    },
+    {
+      "path": "CONTEXT/references/n86fee10195c6f43/docs/aiw-linux-backup.md",
+      "sha256": "fd8b88669d2462dcf4be92830cc306d970c6f73df03663cf9109a1d9901e09fb",
+      "size": 5843
     },
     {
       "path": "CONTEXT/references/n86fee10195c6f43/docs/native-linux.md",
@@ -65,7 +70,7 @@
   "node": {
     "id": "aea56adf-2a26-43f0-b712-3bbeab7a3097",
     "name": "ai-workstation",
-    "version": "0.2.3"
+    "version": "0.2.4"
   },
   "parents": [],
   "removed_rules": [],
@@ -297,6 +302,21 @@
         }
       ],
       "title": "Executing a development block"
+    },
+    {
+      "condition": "When backing up, validating or recovering the AIW-Linux WSL distribution, read the Windows recovery guide.",
+      "id": "TOPIC-39BB631F6A14",
+      "origin_node_id": "aea56adf-2a26-43f0-b712-3bbeab7a3097",
+      "origin_node_name": "ai-workstation",
+      "targets": [
+        {
+          "intent": "required",
+          "kind": "resource",
+          "locator": "CONTEXT/references/n86fee10195c6f43/docs/aiw-linux-backup.md",
+          "resource_id": "RESOURCE-C31C6CA6842A"
+        }
+      ],
+      "title": "AIW-Linux backup and recovery"
     },
     {
       "condition": "When reporting a vulnerability or checking the project security-reporting procedure, read the security document.",

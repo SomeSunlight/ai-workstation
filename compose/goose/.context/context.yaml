@@ -9,7 +9,7 @@ compiler_version: "0.8.0"
 node:
   id: "3fd2ae4e-d712-4232-917a-7059b03a3cd4"
   name: "Goose"
-  version: "0.2.3-draft"
+  version: "0.2.4-draft"
 
 # Accepted semantic Parent packages. Locators are discovery metadata; build uses only exact pins.
 parents: []
@@ -18,11 +18,11 @@ parents: []
 sources:
   - id: "90dd976e-8753-495b-a631-d708b13878d1"
     name: "Containerized application runtimes"
-    version: "0.2.3-draft"
+    version: "0.2.4-draft"
     relationship: "parent"
     locator: ".."
-    normalized_digest: "7dec874fd1a0de009a10e48695a2cc7e4219a61ad074b4985e6d1e13d6416262"
-    package_digest: "393aa021248f9b19629d25fb357b3ef881b7cd0630c9b9941c6c404593bc3301"
+    normalized_digest: "3eece20c8503e470c662579767d44b5402fa202fdcc91f3f4770267bc20697d8"
+    package_digest: "6c3c9b7b21c135c0e8fcdaa544b4690db849ff1e71e9983f135cc35941ac6219"
 
 # Direct informational References. Their Rules are not effective and they are not exported to Children.
 references: []
@@ -37,14 +37,14 @@ imports:
     why: "We want to use the same successful development workflow from context-canon for this project too. Feel free to use also other workflowss, if you like. Then put it here."
   - id: "aea56adf-2a26-43f0-b712-3bbeab7a3097"
     name: "ai-workstation"
-    version: "0.2.3"
-    normalized_digest: "2f565077baa4f83651279d9fa31b00727443e43d8be51d3568b320f2b29e78b7"
-    package_digest: "fb084389762c54d3e940f0b8fcd8552f66e843b4a1f9f4579cdcf36f9638462e"
+    version: "0.2.4"
+    normalized_digest: "b3426ded46036e862cdf92fbaa61418b50484c03e4f85c9f8d40d5c04cf4cc6e"
+    package_digest: "8b6eb5e5ceb5f5f870e31c72de817d3b3145a2b93b4da52d1dcbded5ede3330c"
   - id: "90dd976e-8753-495b-a631-d708b13878d1"
     name: "Containerized application runtimes"
-    version: "0.2.3-draft"
-    normalized_digest: "7dec874fd1a0de009a10e48695a2cc7e4219a61ad074b4985e6d1e13d6416262"
-    package_digest: "393aa021248f9b19629d25fb357b3ef881b7cd0630c9b9941c6c404593bc3301"
+    version: "0.2.4-draft"
+    normalized_digest: "3eece20c8503e470c662579767d44b5402fa202fdcc91f3f4770267bc20697d8"
+    package_digest: "6c3c9b7b21c135c0e8fcdaa544b4690db849ff1e71e9983f135cc35941ac6219"
 
 # Elements authored in this Node's CONTEXT.src.md.
 local:
@@ -98,7 +98,7 @@ official:
     - {"id": "ONB-A0D929FAD90A", "title": "Review Goose changes before publishing", "origin_node_id": "3fd2ae4e-d712-4232-917a-7059b03a3cd4", "origin_node_name": "Goose", "local": true, "overrides": []}
     - {"id": "RULE-3DBB4AA55D53", "title": "Operator-selected Goose connections", "origin_node_id": "3fd2ae4e-d712-4232-917a-7059b03a3cd4", "origin_node_name": "Goose", "local": true, "overrides": []}
   removed_rules: []
-  topic_ids: ["CCW-TOPIC-CHANGE-WORKFLOW", "ONB-FA47F00F43A9", "ONB-0513F8B51242", "ONB-716FC7DB282B"]
+  topic_ids: ["CCW-TOPIC-CHANGE-WORKFLOW", "TOPIC-39BB631F6A14", "ONB-FA47F00F43A9", "ONB-0513F8B51242", "ONB-716FC7DB282B"]
   resource_root: "CONTEXT/"
 
 # Topic edges are explicit: kind is resource or context-node; intent is required or optional.
@@ -107,6 +107,12 @@ targets:
     intent: "required"
     kind: "resource"
     locator: "CONTEXT/references/c4c94726-3cc7-4df6-b779-72bbf9c06f40/nodes/library/development-workflow/docs/change-workflow.md"
+    target_node_id: null
+    target_node_name: null
+  - topic: "TOPIC-39BB631F6A14"
+    intent: "required"
+    kind: "resource"
+    locator: "CONTEXT/references/n86fee10195c6f43/docs/aiw-linux-backup.md"
     target_node_id: null
     target_node_name: null
   - topic: "ONB-FA47F00F43A9"
@@ -133,11 +139,12 @@ resources:
   - {"source": null, "published": "CONTEXT/references/c4c94726-3cc7-4df6-b779-72bbf9c06f40/nodes/library/development-workflow/docs/change-workflow.md"}
   - {"source": null, "published": "CONTEXT/references/n86fee10195c6f43/CONTEXT.md"}
   - {"source": null, "published": "CONTEXT/references/n86fee10195c6f43/SECURITY.md"}
+  - {"source": null, "published": "CONTEXT/references/n86fee10195c6f43/docs/aiw-linux-backup.md"}
   - {"source": null, "published": "CONTEXT/references/n86fee10195c6f43/docs/native-linux.md"}
   - {"source": null, "published": "CONTEXT/references/n86fee10195c6f43/docs/repository-setup.md"}
   - {"source": null, "published": "CONTEXT/references/n86fee10195c6f43/docs/troubleshooting.md"}
 
 # Exact deterministic identities. package_digest covers CONTEXT.md plus CONTEXT/ resources.
 package:
-  normalized_digest: "ba44fdb177ac2723d24100c2322764ddb0f7700172862f8fd2232570363f186b"
-  package_digest: "19be847e7d0b81deef6b6921ec7c0bf0f864509bdbd59d8b9a6080fa37ee737f"
+  normalized_digest: "456094771109e5de0a9a8a2ad8dc383a4a63ee116929881e41eb5284b8fb7a6b"
+  package_digest: "460850e7b1695d8dc3d834a6058bc86c8e70972861d19e0e2633e7db15da3595"

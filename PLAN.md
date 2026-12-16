@@ -973,3 +973,22 @@ Existing AIW-Linux refused before elevation: creator writes aiw-linux-greenfield
 
 - [x] Derive both creator and preflight identity from validated manifest contract; add executed mock for fresh, own, foreign, missing markers and protected distro.
 - [ ] Focused CI and owner resume. No changes to Linux pin, existing markers, or other distros.
+
+## #93 — Full AIW-Linux recovery (stacked on #92 at 5deb8cd)
+
+Fast-run status — CLOSED. Review candidate ready for draft PR and Windows CI.
+Scope ends at tested Windows recovery tooling and guide. #94 is discussion only.
+Keep #90, #92 and the Linux pin unchanged. No live guest or owner host operations.
+
+- [x] Implement native VHDX backup, independent validation and isolated copy import.
+- [x] Exercise deterministic failure and safety fixtures and wire Windows CI.
+- [x] Publish the guide, README and ContextCanon topic, regenerate and check release.
+- [ ] Owner live backup, isolated recovery acceptance and review before merge.
+
+Local PowerShell 7.4.6 fixtures, pinned ContextCanon check across nine nodes
+and release-check passed (Compose rendering skipped locally). Track CI on
+the #93 draft. After #92 lands reconcile and retarget to main before merge.
+
+CI wiring checkpoint — The unpublished workflow edit was rejected for missing
+workflow scope. Run recovery fixtures from the existing Windows greenfield
+offline suite instead. No token change or workflow edit required.

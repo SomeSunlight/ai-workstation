@@ -1,5 +1,7 @@
 # AI Workstation
 
+**[Back up, verify or recover AIW-Linux (Windows PowerShell)](docs/aiw-linux-backup.md)**
+
 > **Repository separation in progress — Issue #78.** This repository is becoming
 > the **Windows host** of AI Workstation: native inference services and Dispatcher,
 > DPAPI-managed secrets, Windows process supervision, WSL bootstrap and launchers.
