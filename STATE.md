@@ -18,7 +18,15 @@ e1a281a the supervisor released its ports while the Strata worker was
 still exiting. The immediate check aborted before either probe. Recovery
 verified all four services, the original 0.1.73 selection and 523 prior
 request rows. Both supervised stop paths now wait for worker exit.
-Next run only the short Q4 retry from the verified running host.
+The 2026-12-16 retry at 733593c completed one railway prompt per Q4
+backend. Both returned visible prose with no reasoning field content or
+script alerts. llama.cpp b13171 returned 2777 completion tokens in 179.906 s
+and Strata 0.1.73 returned 2978 in 60.547 s. These are request timings,
+including any lazy loading, with no factual or spelling score. The trial
+used 8192 context, text only and no MTP. The original production model,
+four services and all 523 prior request rows were verified after return.
+The approval timer continued printing during input. Progress now ends
+before interactive consent while the startup lock remains held.
 The underlying language integrity investigation remains Dispatcher #41.
 
 Native inference update work is tracked in #87 and the active PLAN block.
@@ -41,8 +49,8 @@ records the original-model trial, client checks, previous selection restore
 and production move to signed engine 0.1.73. The owner confirmed a Hermes reply.
 Keep this promoted IQ3_S host as the recovery baseline. Guided maintenance
 starts from its current receipt and uses a fresh test clone. Existing CUDA
-b13171 and shared shards are available. Next retry the Q4 legs,
-verify the return to IQ3_S and review live evidence before any further cutover.
+b13171 and shared shards are qualified for the short trial. Review the
+actual answers and long-context suitability before any further cutover.
 The owner authorized CI instead of the local pre-commit check during the DNS outage.
 Canonical delivery is [draft PR #90](https://github.com/SomeSunlight/ai-workstation/pull/90),
 not standalone archives. The recovery index in its conversation links the

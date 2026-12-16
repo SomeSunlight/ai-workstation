@@ -325,7 +325,7 @@ class Update(unittest.TestCase):
                 guide["validate_offer"](change, preview)
 
     def guided_launch(self, outcome, production=False):
-        from contextlib import nullcontext
+        from contextlib import contextmanager
         from unittest.mock import Mock
         u = guide["u"]
         ctx = guide["launch"].__globals__
@@ -341,7 +341,18 @@ class Update(unittest.TestCase):
             with patch.dict(g, integrity=Mock()), patch.dict(m["host"], render=Mock()):
                 m["transaction"](self.root, directory, config)
 
+        active = set()
+
+        @contextmanager
+        def track(label):
+            active.add(label)
+            try:
+                yield
+            finally:
+                active.remove(label)
+
         def prompt(*args):
+            self.assertEqual(active, {"startup lock"})
             if outcome == "cancel":
                 raise ValueError("cancel")
             if outcome == "drift":
@@ -356,11 +367,11 @@ class Update(unittest.TestCase):
         self.start = Mock(return_value=1)
         self.stop = Mock()
         self.trial_check = Mock()
-        with patch.dict(u.aiw, check_production_security_gate=Mock(), windows_start_lock=lambda folder: nullcontext()), \
+        with patch.dict(u.aiw, check_production_security_gate=Mock(), windows_start_lock=lambda folder: track("startup lock")), \
                 patch.dict(u.host, load=lambda folder: config, preflight=Mock()), \
                 patch.multiple(u, stopped=self.trial_check, select=select, verify=Mock(),
                                integrity=lambda folder, flag: (folder / u.APPROVAL).write_bytes(b"approved")), \
-                patch.dict(ctx, consent=prompt, start=self.start, stop=self.stop,
+                patch.dict(ctx, progress=track, consent=prompt, start=self.start, stop=self.stop,
                            owned=lambda folder: 1, wait_ready=Mock()):
             guide["launch"](self.root, config, candidate, "review", before, production, probe)
 

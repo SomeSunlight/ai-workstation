@@ -298,21 +298,24 @@ def launch(folder, config, candidate, review, before, production, probe):
     selection = identity = None
     keep = False
     try:
-        with aiw["windows_start_lock"](folder), progress("Validating stopped selection"):
-            u.stopped(folder, config)
-            require(fingerprints(folder) == before, "Host changed before selection.")
-            u.select(folder, candidate.parent, config, candidate, production, review, guided=True)
-            selection = fingerprints(folder)
-            require(u.read(backup_dir / "hashes.json") == before, "Rollback set changed.")
-            native = u.host["load"](folder)["services"]["strata"]
-            chain = {p: u.digest(Path(p)) for p in [native["executable"], *native["integrity_files"]]}
+        with aiw["windows_start_lock"](folder):
+            with progress("Validating stopped selection"):
+                u.stopped(folder, config)
+                require(fingerprints(folder) == before, "Host changed before selection.")
+                u.select(folder, candidate.parent, config, candidate, production, review, guided=True)
+                selection = fingerprints(folder)
+                require(u.read(backup_dir / "hashes.json") == before, "Rollback set changed.")
+                native = u.host["load"](folder)["services"]["strata"]
+                chain = {p: u.digest(Path(p)) for p in [native["executable"], *native["integrity_files"]]}
+            # Join the progress thread before reading input, retaining the startup lock.
             consent("APPROVE", "Trust the displayed launch and hashes for " + backup_dir.name + "?")
-            require(fingerprints(folder) == selection, "Host changed during approval.")
-            u.check_files(chain)
-            u.stopped(folder, config)
-            u.integrity(folder, "-Approve")
-            selection[u.APPROVAL] = u.digest(folder / u.APPROVAL)
-            u.host["preflight"](folder)
+            with progress("Rechecking and approving the reviewed launch"):
+                require(fingerprints(folder) == selection, "Host changed during approval.")
+                u.check_files(chain)
+                u.stopped(folder, config)
+                u.integrity(folder, "-Approve")
+                selection[u.APPROVAL] = u.digest(folder / u.APPROVAL)
+                u.host["preflight"](folder)
         try:
             identity = start(folder)
         except BaseException:

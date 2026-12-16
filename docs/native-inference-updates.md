@@ -82,7 +82,8 @@ uv run --no-project --with PyYAML==6.0.3 python -u .\tools\aiw-maintain.py compa
    and automatic return. Comparison measures the original first, then
    llama.cpp Q4 in a dedicated Windows job, then Strata Q4 on the test
    Dispatcher. The legacy compiler emits a preset. No public legacy API runs.
-3. Review the stopped launch chain. Type **APPROVE** only for the expected
+3. The progress timer pauses for input. Services remain stopped while you
+   review the launch chain. Type **APPROVE** only for the expected
    paths and hashes. Enter cancels and requests return to the previous host.
    The comparison cannot promote Q4. Allow the terminal to finish recovery.
 4. Check **verified_production** in the printed result.json and compare it
