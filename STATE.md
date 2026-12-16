@@ -13,8 +13,12 @@ The owner ran the comparison at 25cafcf. All ten original IQ3_S responses
 completed. The b13171 Q4 router returned reasoning only and hit the 4096
 token cap ten times. A busy host check blocked both Strata Q4 preparation
 and restart before any new selection. The log does not identify the PID.
-Use resume-original on the unchanged promoted selection, then the short
-Q4 retry in the runbook. Confirm both answers and verified production.
+On 2026-12-16 resume-original succeeded. In the following Q4 retry at
+e1a281a the supervisor released its ports while the Strata worker was
+still exiting. The immediate check aborted before either probe. Recovery
+verified all four services, the original 0.1.73 selection and 523 prior
+request rows. Both supervised stop paths now wait for worker exit.
+Next run only the short Q4 retry from the verified running host.
 The underlying language integrity investigation remains Dispatcher #41.
 
 Native inference update work is tracked in #87 and the active PLAN block.

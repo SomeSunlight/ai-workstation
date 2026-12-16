@@ -34,6 +34,11 @@ uv run --no-project --with PyYAML==6.0.3 python -u .\tools\aiw-maintain.py resum
 uv run --no-project --with PyYAML==6.0.3 python -u .\tools\aiw-maintain.py q4 --build $Build --gguf $GGUF
 ```
 
+After either supervised shutdown, the tool allows up to 120 seconds
+for native workers to exit even if the service ports are already free.
+A persistent blocker prevents the next selection. The report distinguishes
+an incomplete trial from successful production recovery.
+
 The second command skips the original benchmark, runs one railway prompt
 per Q4 backend by default and returns to the original. Use --count for
 additional repetitions. The compiled llama.cpp preset requests reasoning

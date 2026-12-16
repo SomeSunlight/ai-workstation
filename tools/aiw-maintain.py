@@ -22,6 +22,7 @@ tools = Path(__file__).resolve().parent
 u = SimpleNamespace(**runpy.run_path(str(tools / "aiw-inference.py")))
 require = u.require
 aiw = u.aiw
+ENGINE_EXIT_GRACE = 120
 
 
 @contextmanager
@@ -328,8 +329,8 @@ def launch(folder, config, candidate, review, before, production, probe):
             require(fingerprints(folder) == selection, "Independent host edits. Inspect " + str(backup_dir))
             if identity:
                 stop(folder, identity)
-            with aiw["windows_start_lock"](folder):
-                u.stopped(folder, config)
+            with aiw["windows_start_lock"](folder), progress("Checking trial shutdown before restoring selection"):
+                u.stopped(folder, config, grace=ENGINE_EXIT_GRACE if identity else 0)
                 require(fingerprints(folder) == selection and u.read(backup_dir / "hashes.json") == before,
                         "Selection or backup changed. Manual recovery required.")
                 u.restore(folder, backup_dir)
@@ -390,7 +391,9 @@ def maintain(folder, args):
     promoted = False
     try:
         with aiw["windows_start_lock"](folder):
-            u.stopped(folder, config)
+            # The supervisor can release all listeners before the native worker exits.
+            with progress("Checking production engine shutdown"):
+                u.stopped(folder, config, grace=ENGINE_EXIT_GRACE)
             u.host["preflight"](folder)
             require(fingerprints(folder) == before, "Host changed during shutdown.")
             if update:
@@ -419,7 +422,7 @@ def maintain(folder, args):
                 # The next phase independently requires a stopped host and free ports.
             # Windows may release the model worker and its sockets after the router exits.
             with aiw["windows_start_lock"](folder), progress("Checking router and model worker shutdown"):
-                u.stopped(folder, config, grace=120)
+                u.stopped(folder, config, grace=ENGINE_EXIT_GRACE)
             if args.action == "llama":
                 report["status"] = "probed"
                 return
@@ -445,6 +448,9 @@ def maintain(folder, args):
             promoted = True
         require("llama_error" not in report, "Incomplete comparison. Inspect router.log and probe results.")
         report["status"] = "probed"
+    except Exception as exc:
+        print(f"[FAIL] Maintenance interrupted before return check: {exc}", flush=True)
+        raise
     finally:
         try:
             if not promoted:

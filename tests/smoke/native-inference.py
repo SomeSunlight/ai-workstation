@@ -126,6 +126,17 @@ class Update(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "port 18041 PID 7 .*llama-server.exe"):
                 m["stopped"](self.root, {"services": {}})
 
+    def test_free_ports_do_not_imply_strata_exit(self):
+        busy = ([], {18752: dict(name="strata.exe")})
+        free = ([], {1: dict(name="other.exe")})
+        probe = Mock(side_effect=[busy, free, busy])
+        with patch.dict(g["aiw"], windows_tcp_process_inventory=probe), \
+                patch("time.sleep") as sleep, patch("time.monotonic", side_effect=[0, 3, 10, 131]):
+            m["stopped"](self.root, {"services": {}}, grace=120)
+            sleep.assert_called_once_with(2)
+            with self.assertRaisesRegex(ValueError, "strata.exe PID 18752"):
+                m["stopped"](self.root, {"services": {}}, grace=120)
+
     def test_unload_only_the_live_owned_router(self):
         proc = Mock(pid=8)
         proc.poll.return_value = None
@@ -259,6 +270,7 @@ class Update(unittest.TestCase):
         native = {"engine_sha256": u.digest(exe), "native_config": {"path": str(engine)}}
         plan = {"services": {"strata": {"native_inputs": native}}}
         self.events = []
+        self.shutdown = Mock()
 
         def prompt(word, _):
             self.events.append(word)
@@ -274,7 +286,7 @@ class Update(unittest.TestCase):
 
         with patch.dict(u.aiw, check_production_security_gate=Mock(), windows_start_lock=lambda folder: nullcontext()), \
                 patch.dict(u.host, load=lambda folder: config, preflight=Mock()), \
-                patch.multiple(u, verify=Mock(), stopped=Mock(), git_head=lambda p: u.PINS["strata_commit"],
+                patch.multiple(u, verify=Mock(), stopped=self.shutdown, git_head=lambda p: u.PINS["strata_commit"],
                                check_build=Mock(), qualify=Mock(), prepare=prepare,
                                stage=lambda new, old: u.save(new / "engine.json", dict(version="2"))), \
                 patch.dict(ctx, snapshot=lambda c: (previous, plan), owned=lambda f: 1,
@@ -287,6 +299,7 @@ class Update(unittest.TestCase):
 
     def test_q4_skips_baseline_and_never_promotes(self):
         self.exercise_maintenance("q4")
+        self.assertEqual(self.shutdown.call_args_list[0].kwargs, {"grace": 120})
         self.assertEqual(self.events, ["MAINTAIN", "down", "llama", "trial", "strata-q4", "up"])
 
     def test_compare_never_promotes(self):
@@ -342,9 +355,10 @@ class Update(unittest.TestCase):
 
         self.start = Mock(return_value=1)
         self.stop = Mock()
+        self.trial_check = Mock()
         with patch.dict(u.aiw, check_production_security_gate=Mock(), windows_start_lock=lambda folder: nullcontext()), \
                 patch.dict(u.host, load=lambda folder: config, preflight=Mock()), \
-                patch.multiple(u, stopped=Mock(), select=select, verify=Mock(),
+                patch.multiple(u, stopped=self.trial_check, select=select, verify=Mock(),
                                integrity=lambda folder, flag: (folder / u.APPROVAL).write_bytes(b"approved")), \
                 patch.dict(ctx, consent=prompt, start=self.start, stop=self.stop,
                            owned=lambda folder: 1, wait_ready=Mock()):
@@ -353,6 +367,7 @@ class Update(unittest.TestCase):
     def test_guided_return(self):
         self.guided_launch("ok")
         self.stop.assert_called_once_with(self.root, 1)
+        self.assertEqual(self.trial_check.call_args.kwargs, {"grace": 120})
         for name, raw in self.before.items():
             self.assertEqual((self.root / name).read_bytes(), raw)
 
@@ -369,6 +384,7 @@ class Update(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "failure"):
             self.guided_launch("failure", True)
         self.stop.assert_called_once_with(self.root, 1)
+        self.assertEqual(self.trial_check.call_args.kwargs, {"grace": 120})
         for name, raw in self.before.items():
             self.assertEqual((self.root / name).read_bytes(), raw)
 
