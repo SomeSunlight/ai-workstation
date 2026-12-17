@@ -1,5 +1,17 @@
 # AI Workstation Current State
 
+## Accepted AIW-Linux backup and recovery (#93)
+
+The owner squash-merged [PR #95](https://github.com/SomeSunlight/ai-workstation/pull/95)
+as `c39b9a39e8a0963d8275200ec30bae90614fbd0c`. The owner created a live
+backup of the stopped distribution and verified its integrity. See the
+[Windows guide](docs/aiw-linux-backup.md) for storage and recovery steps.
+
+A live restore and boot remain untested. The current tool refuses an existing
+AIW-Linux registration. [Issue #97](https://github.com/SomeSunlight/ai-workstation/issues/97)
+tracks same-PC rehearsal with mandatory mutual exclusion and a read-only
+menu. Configuration export (#96) and repository separation (#94) remain separate.
+
 ## Accepted AIW-Linux bootstrap (#91)
 
 The owner squash-merged [PR #92](https://github.com/SomeSunlight/ai-workstation/pull/92)
