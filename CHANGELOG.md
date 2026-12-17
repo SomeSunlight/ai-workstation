@@ -2,19 +2,18 @@
 
 ## Unreleased
 
-- Guide repeat Strata engine updates and llama.cpp Q4 trials from the
-  current approved S08 selection. Check the vendor feed before downtime,
-  run a verified metrics backup and report the restored production version.
+### Native inference updates (#87)
 
-- Record the accepted #86 Windows pin to the actual Linux #7 squash commit;
-  the one-time clean source handoff is not a vendor reinstall or runtime update.
-- Native update work (#87, review candidate): explicit Windows llama.cpp
-  staging resolves stable releases to verified build tags and retains previous
-  numbered installations. Staging never activates a service or a model.
+- Stage verified llama.cpp builds and signed Strata engine updates explicitly.
+- Exercise shared Q4 weights in isolated trials with reviewed activation,
+  S08 verification, backup and rollback. The optional client window records
+  routes and returns to the original model. See the [runbook](docs/native-inference-updates.md).
 
-- Add an opt-in signed Strata engine trial, stopped-host rollback, S08
-  receipt checks and shared Q4 qualification for both native backends.
-  See the [operator sequence](docs/native-inference-updates.md).
+### AIW-Linux on Windows ([PR #92](https://github.com/SomeSunlight/ai-workstation/pull/92))
+
+- Added a dedicated WSL2 installer and desktop launcher for AIW-Linux.
+  The installer checks the distribution identity and pinned Linux revision
+  before handing off to the Linux project.
 
 ### Accepted ContextCanon and Windows installer checkpoint (PR #42; 2026-11-03)
 

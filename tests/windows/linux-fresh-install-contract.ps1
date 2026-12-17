@@ -11,40 +11,77 @@ $pin = Get-Content -LiteralPath (Join-Path $root 'config/linux-project.json') -R
 function Require([bool]$ok, [string]$message) {
     if (-not $ok) { throw $message }
 }
-Require ($pin.commit -ceq 'd4020aa2da26597c8c1eb2a81f9346cccc47a723') 'Windows must pin the actual squash-merged Linux main commit'
-Require ($pin.resumeFromCommit -ceq '7c858a6daac83af01bed727c6c4c437f5f5d81f5') 'Only the clean, known installed Linux PR #7 candidate may migrate after reversed merges'
-Require ($pin.commit -cne $pin.resumeFromCommit) 'Pin transition must not be a no-op'
-Require (-not ($pin.resumeFromCommit -ceq '6dc45a81d8f5a305ec9f159584db3e181df83985')) 'Do not allow earlier unverified install candidate to skip directly to production'
-Require ($entry.Contains("DistroName = 'AIW-Nemo-New'")) 'Fresh distro default missing'
-Require ($entry.Contains('-IndependentLinuxProject')) 'New entrypoint does not select pinned Linux'
+Require ($pin.commit -cmatch '^[a-f0-9]{40}$') 'Immutable Linux candidate missing'
+Require ($pin.schemaVersion -eq 2 -and $pin.distro -ceq 'AIW-Linux') 'Greenfield target missing'
+Require ($null -eq $pin.PSObject.Properties['resumeFromCommit']) 'No migration pin allowed'
+Require ($entry.Contains("DistroName = 'AIW-Linux'")) 'Fixed greenfield distro missing'
+Require ($entry.Contains('-IndependentLinuxProject')) 'Independent mode missing'
+Require ($entry.Contains('-SkipOnboarding')) 'Windows must not onboard agents'
 Require ($public.Contains('IndependentLinuxProject = $IndependentLinuxProject')) 'Nemo wrapper did not forward mode'
-Require ($elevated.Contains('[switch]$IndependentLinuxProject')) 'Elevation/resume entrypoint drops install mode'
-Require ($engine.Contains('if ($IndependentLinuxProject -and $Action -eq ''Install'')')) 'Early pre-mutation guard absent'
-Require ($engine.Contains('if ($DistroName -in @(''Ubuntu-24.04'',''Ubuntu-26.04'',''AIW-Nemo''))')) 'Protected distro name guard absent'
-Require ($engine.Contains('/etc/aiw-linux-project-install')) 'Foreign existing WSL marker rejection absent'
-Require ($engine.Contains('Assert-IndependentLinuxGuestRelease')) 'Guest Ubuntu version preflight absent'
-Require ($engine.Contains('26[.]04')) 'Guest Ubuntu 26.04 required version missing'
-Require ($engine.Contains('git clone "$url" "$path"')) 'Independent checkout not cloned from pinned authority'
-Require ($engine.Contains('git -C "$path" checkout --detach "$commit"')) 'Immutable checked-out commit missing'
-Require ($engine.Contains('Linux source revision differs from immutable pin')) 'Wrong-pin refusal absent'
-Require ($engine.Contains('git -C "$path" fetch --no-tags origin "$commit"')) 'Explicit, pinned Git fetch for interrupted install is missing'
-Require ($engine.Contains('"$current" == "$resume_from"')) 'Automatic upgrade of unreviewed checkouts must be refused'
-Require ($engine.Contains('Linux checkout is dirty; no update attempted')) 'Dirty source migration is not refused'
-Require ($engine.Contains('Existing NemoClaw install receipt found')) 'Already installed NemoClaw is not detected for resume'
-Require ($engine.Contains("'./install.sh', 'register-cli'")) 'Missing idempotent CLI finish without reinstall'
-Require ($engine.Contains('No automatic reinstall or upgrade performed')) 'Failed verification must not trigger installer mutations'
-Require ($engine.Contains("'./install.sh', 'install'")) 'Linux-owned install command not delegated'
-Require ($engine.Contains('$operatorPath = "/home/$LinuxUser/$($settings.workdir)/bin/aiw-nemo"')) 'Windows onboarding must route to the pinned Linux-owned operator'
-Require ($engine.Contains('$operatorLiteral = ConvertTo-BashLiteral -Value $operatorPath')) 'Linux onboarding path must be Bash-escaped'
-Require ($engine.Contains('"exec /bin/bash $operatorLiteral onboard$suffix"')) 'New and resumed onboarding must delegate to reviewed Linux operator'
-Require (-not $engine.Contains('exec ~/.local/bin/nemohermes onboard')) 'Do not bypass Linux-owned CPU-only Podman onboarding policy'
-Require ($engine.Contains('$suffix = if ($answer -in @(''r'', ''R'')) { '' --resume'' } else { '''' }')) 'Resumed upstream onboarding must still be possible'
-Require ($engine.Contains('Remote-model test: NVIDIA GPU passthrough is disabled (--no-gpu).')) 'CPU-only promise must be visible to the operator'
-Require ($engine.Contains("Invoke-LinuxWorkstation.ps1') -Action Verify")) 'Linux read-only verifier not called after installation'
-Require ($engine.Contains('if (-not $IndependentLinuxProject) { Ensure-WindowsShortcuts }')) 'Shortcut order must preserve original legacy path'
-Require ($engine.Contains('if ($IndependentLinuxProject) { Ensure-WindowsShortcuts }')) 'New shortcut creation must follow successful installer'
-Require (-not $entry.Contains('wsl --unregister')) 'Entrypoint must not unregister WSL'
-Require ($engine.Contains('Preserving global .wslconfig')) 'Global WSL configuration must be preserved'
+Require ($elevated.Contains('[switch]$IndependentLinuxProject')) 'Elevation entrypoint drops mode'
+Require ($engine.Contains('if ($DistroName -cne ''AIW-Linux'')')) 'Fixed target guard absent'
+Require ($engine.Contains('aiw-linux-greenfield-v1')) 'Identity guard absent'
+Require ($engine.Contains('Assert-IndependentLinuxGuestRelease')) 'Guest release check absent'
+Require ($engine.Contains('git clone --no-checkout "$url" "$stage/repo"')) 'Staged clone absent'
+Require ($engine.Contains('git -C "$stage/repo" checkout --detach "$commit"')) 'Immutable pin missing'
+Require ($engine.Contains('Immutable pin mismatch; no migration or upgrade attempted')) 'Migration refusal absent'
+Require ($engine.Contains('Linux checkout is dirty; no update attempted')) 'Dirty checkout refusal absent'
+Require ($engine.Contains("'./install.sh', 'install', '--yes'")) 'Linux installer not delegated'
+Require ($engine.Contains("Invoke-LinuxWorkstation.ps1') -Action Verify")) 'Read-only verification absent'
+Require ($engine.Contains('if ($Profile -eq ''NemoPodman'' -and -not $IndependentLinuxProject) { Invoke-NemoOnboarding }')) 'Windows onboarding guard absent'
+Require ($engine.Contains('no transcript')) 'Credential-safe logging absent'
+Require ($engine.Contains('no global installation or restart attempted')) 'Missing WSL must not change host'
+Require ($engine.Contains('if ($IndependentLinuxProject) { Ensure-WindowsShortcuts }')) 'Launcher must follow verification'
+Require ($engine.Contains('Preserving global .wslconfig')) 'Global WSL config not protected'
+# Exercise the actual early identity guard with a mocked WSL, including the
+# second invocation of a previously created deployment.
+$identityGuard = [regex]::Match($engine, '(?ms)^function Assert-IndependentLinuxTarget \{\r?\n.*?^\}')
+Require ($identityGuard.Success) 'Independent identity guard missing'
+Invoke-Expression $identityGuard.Value
+Require ($engine.Contains("printf '%s' "+'$($settings.contract)'+" > /etc/aiw-linux-project-install")) 'Creator must use the validated manifest identity'
+$Profile = 'NemoPodman'
+$DistroName = 'AIW-Linux'
+$script:MockRegistered = $false
+$script:MockMarker = $pin.contract
+$script:MockMarkerExit = 0
+$script:MockMarkerReads = 0
+function Get-IndependentLinuxSettings { return $pin }
+function Get-Distros {
+    if ($script:MockRegistered) { 'AIW-Linux' }
+    'Ubuntu-24.04'
+}
+function wsl.exe {
+    param([Parameter(ValueFromRemainingArguments = $true)][string[]]$NativeArgs)
+    if (($NativeArgs -join ' ') -cne '--distribution AIW-Linux --user root --exec /bin/cat /etc/aiw-linux-project-install') {
+        throw 'Unexpected or effectful WSL invocation in identity guard'
+    }
+    $script:MockMarkerReads++
+    if ($null -ne $script:MockMarker) { Write-Output $script:MockMarker }
+    $global:LASTEXITCODE = $script:MockMarkerExit
+}
+Assert-IndependentLinuxTarget
+Require ($script:MockMarkerReads -eq 0) 'Fresh target should not probe an absent distro'
+$script:MockRegistered = $true
+Assert-IndependentLinuxTarget
+Require ($script:MockMarkerReads -eq 1) 'Own existing target should pass'
+$script:MockMarker = 'foreign-marker'
+$refused = $false
+try { Assert-IndependentLinuxTarget } catch { $refused = $_.Exception.Message.Contains('No adoption performed') }
+Require $refused 'Foreign marker accepted'
+$script:MockMarker = $null
+$script:MockMarkerExit = 1
+$refused = $false
+try { Assert-IndependentLinuxTarget } catch { $refused = $_.Exception.Message.Contains('No adoption performed') }
+Require $refused 'Missing marker accepted'
+$DistroName = 'Ubuntu-24.04'
+$before = $script:MockMarkerReads
+$refused = $false
+try { Assert-IndependentLinuxTarget } catch { $refused = $_.Exception.Message.Contains('protected WSL distribution') }
+Require ($refused -and $script:MockMarkerReads -eq $before) 'Protected distro was not refused before WSL access'
+Remove-Item Function:wsl.exe -ErrorAction SilentlyContinue
+$global:LASTEXITCODE = 0
+Write-Host '[OK] WSL identity guard: fresh and own existing targets pass; foreign, missing and protected targets refused.'
+
 # Execute just the no-side-effect WSL helper in isolation, with a PowerShell
 # mock (never call native wsl.exe in this regression).
 $functionMatch = [regex]::Match($engine, '(?ms)^function Invoke-Wsl \{\r?\n.*?^\}')

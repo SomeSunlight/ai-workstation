@@ -9,7 +9,7 @@ compiler_version: "0.8.0"
 node:
   id: "dbf13d04-e686-4cda-9434-c439e23bb400"
   name: "Open WebUI"
-  version: "0.2.3-draft"
+  version: "0.2.8-draft"
 
 # Accepted semantic Parent packages. Locators are discovery metadata; build uses only exact pins.
 parents: []
@@ -18,11 +18,11 @@ parents: []
 sources:
   - id: "90dd976e-8753-495b-a631-d708b13878d1"
     name: "Containerized application runtimes"
-    version: "0.2.3-draft"
+    version: "0.2.8-draft"
     relationship: "parent"
     locator: ".."
-    normalized_digest: "7dec874fd1a0de009a10e48695a2cc7e4219a61ad074b4985e6d1e13d6416262"
-    package_digest: "393aa021248f9b19629d25fb357b3ef881b7cd0630c9b9941c6c404593bc3301"
+    normalized_digest: "0848fc29cd679190c49a8bad17b96a3ac595d4a05f0fad91d4be316c21ace609"
+    package_digest: "8cc540b80b5e4f44a9aa1b738369dcb467a3accc68e4cd41b00a5f4bc22fc44f"
 
 # Direct informational References. Their Rules are not effective and they are not exported to Children.
 references: []
@@ -37,14 +37,14 @@ imports:
     why: "We want to use the same successful development workflow from context-canon for this project too. Feel free to use also other workflowss, if you like. Then put it here."
   - id: "aea56adf-2a26-43f0-b712-3bbeab7a3097"
     name: "ai-workstation"
-    version: "0.2.3"
-    normalized_digest: "2f565077baa4f83651279d9fa31b00727443e43d8be51d3568b320f2b29e78b7"
-    package_digest: "fb084389762c54d3e940f0b8fcd8552f66e843b4a1f9f4579cdcf36f9638462e"
+    version: "0.2.8"
+    normalized_digest: "74f69f7f435974c9a29396934c0c97996e1cd547361e33c8aba6d3f8c176beda"
+    package_digest: "8a83b9149abf33d5420ab4faba41f691d50c968dbf071d9968d5286ae524963c"
   - id: "90dd976e-8753-495b-a631-d708b13878d1"
     name: "Containerized application runtimes"
-    version: "0.2.3-draft"
-    normalized_digest: "7dec874fd1a0de009a10e48695a2cc7e4219a61ad074b4985e6d1e13d6416262"
-    package_digest: "393aa021248f9b19629d25fb357b3ef881b7cd0630c9b9941c6c404593bc3301"
+    version: "0.2.8-draft"
+    normalized_digest: "0848fc29cd679190c49a8bad17b96a3ac595d4a05f0fad91d4be316c21ace609"
+    package_digest: "8cc540b80b5e4f44a9aa1b738369dcb467a3accc68e4cd41b00a5f4bc22fc44f"
 
 # Elements authored in this Node's CONTEXT.src.md.
 local:
@@ -92,7 +92,7 @@ official:
     - {"id": "ONB-EAAB7BB9AD74", "title": "Use a strong Open WebUI administrator password", "origin_node_id": "dbf13d04-e686-4cda-9434-c439e23bb400", "origin_node_name": "Open WebUI", "local": true, "overrides": []}
     - {"id": "ONB-4D2A3FDC8A51", "title": "Do not expose Open WebUI without added controls", "origin_node_id": "dbf13d04-e686-4cda-9434-c439e23bb400", "origin_node_name": "Open WebUI", "local": true, "overrides": []}
   removed_rules: []
-  topic_ids: ["CCW-TOPIC-CHANGE-WORKFLOW", "ONB-FA47F00F43A9", "ONB-0513F8B51242", "ONB-716FC7DB282B"]
+  topic_ids: ["CCW-TOPIC-CHANGE-WORKFLOW", "TOPIC-39BB631F6A14", "ONB-FA47F00F43A9", "ONB-0513F8B51242", "ONB-716FC7DB282B"]
   resource_root: "CONTEXT/"
 
 # Topic edges are explicit: kind is resource or context-node; intent is required or optional.
@@ -101,6 +101,12 @@ targets:
     intent: "required"
     kind: "resource"
     locator: "CONTEXT/references/c4c94726-3cc7-4df6-b779-72bbf9c06f40/nodes/library/development-workflow/docs/change-workflow.md"
+    target_node_id: null
+    target_node_name: null
+  - topic: "TOPIC-39BB631F6A14"
+    intent: "required"
+    kind: "resource"
+    locator: "CONTEXT/references/n86fee10195c6f43/docs/aiw-linux-backup.md"
     target_node_id: null
     target_node_name: null
   - topic: "ONB-FA47F00F43A9"
@@ -127,11 +133,12 @@ resources:
   - {"source": null, "published": "CONTEXT/references/c4c94726-3cc7-4df6-b779-72bbf9c06f40/nodes/library/development-workflow/docs/change-workflow.md"}
   - {"source": null, "published": "CONTEXT/references/n86fee10195c6f43/CONTEXT.md"}
   - {"source": null, "published": "CONTEXT/references/n86fee10195c6f43/SECURITY.md"}
+  - {"source": null, "published": "CONTEXT/references/n86fee10195c6f43/docs/aiw-linux-backup.md"}
   - {"source": null, "published": "CONTEXT/references/n86fee10195c6f43/docs/native-linux.md"}
   - {"source": null, "published": "CONTEXT/references/n86fee10195c6f43/docs/repository-setup.md"}
   - {"source": null, "published": "CONTEXT/references/n86fee10195c6f43/docs/troubleshooting.md"}
 
 # Exact deterministic identities. package_digest covers CONTEXT.md plus CONTEXT/ resources.
 package:
-  normalized_digest: "2804dfd5752dfa119196fe5e8c45f2e03e9a82feabce07cfe75db8468727cb04"
-  package_digest: "4f7f684044778e5666581f4facbec9ed0b3a4a907794011e13caddf2a4c08660"
+  normalized_digest: "fa037d9fe281a6979fe9e5366f8e0cb7a5dce34f9f500fe3d45a41cce56e0a32"
+  package_digest: "215afaa1b2adb564bf51aa57211c281b2faf8944a18b7a5d12b0b1fd609acfa4"

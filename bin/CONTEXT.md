@@ -8,12 +8,12 @@
 > Edit [CONTEXT.src.md](CONTEXT.src.md) instead.
 
 **Node:** aiw operator interface  
-**Context version:** `0.2.3-draft`
+**Context version:** `0.2.8-draft`
 
 **Resulting imported Contexts:**
 
-- **Development Workflow** — `0.3.0-draft` — via Parent Context **ai-workstation** — Why: We want to use the same successful development workflow from context-canon for this project too. Feel free to use also other workflowss, if you like. Then put it here. — [inspect accepted carrier](../.context/versions/54ebf8b9099e6abf/CONTEXT.md)
-- **ai-workstation** — `0.2.3` — direct Parent Context — [inspect accepted carrier](../.context/versions/54ebf8b9099e6abf/CONTEXT.md)
+- **Development Workflow** — `0.3.0-draft` — via Parent Context **ai-workstation** — Why: We want to use the same successful development workflow from context-canon for this project too. Feel free to use also other workflowss, if you like. Then put it here. — [inspect accepted carrier](../.context/versions/793d1d79e4ac6951/CONTEXT.md)
+- **ai-workstation** — `0.2.8` — direct Parent Context — [inspect accepted carrier](../.context/versions/793d1d79e4ac6951/CONTEXT.md)
 
 ## Local Overview
 
@@ -135,6 +135,14 @@ When planning, resuming, checkpointing, reviewing, testing, finalizing, merging,
 - [`CONTEXT/references/c4c94726-3cc7-4df6-b779-72bbf9c06f40/nodes/library/development-workflow/docs/change-workflow.md`](CONTEXT/references/c4c94726-3cc7-4df6-b779-72bbf9c06f40/nodes/library/development-workflow/docs/change-workflow.md)
 
 ## Topics from ai-workstation
+
+### AIW-Linux backup and recovery
+
+When backing up, validating or recovering the AIW-Linux WSL distribution, read the Windows recovery guide.
+
+**Required**
+
+- [`CONTEXT/references/n86fee10195c6f43/docs/aiw-linux-backup.md`](CONTEXT/references/n86fee10195c6f43/docs/aiw-linux-backup.md)
 
 ### Security reporting resource
 

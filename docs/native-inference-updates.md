@@ -43,6 +43,20 @@ Review result.json routes for both clients, aliases, Q4 target and status.
 An empty list or missing client leaves the test inconclusive. HTTP success cannot
 establish output integrity or usable context length. No promotion is offered.
 
+### Finish a client trial
+
+At the RETURN prompt, finish client traffic, type RETURN once and leave the
+console open through the report. No production approval is needed for return.
+For the #87 baseline expect a successful exit, `history_preserved: true` and
+`verified_production: 0.1.73`. The latter is an engine version. The script
+checks the original host fingerprints, supervised listeners and matching
+model receipt before recording recovery. The Q4 model and routes in the
+report describe the trial. `review-required` leaves quality judgment to the
+operator and is expected even if the original was restored successfully.
+If recovery failed, retain the private run directory and follow the
+interruption procedure below before changing checkouts. Never roll back
+the original production engine to exit a client trial.
+
 ### Resume the original host and retry Q4 only
 
 If an earlier run stopped before selecting a trial, use the following
@@ -132,7 +146,7 @@ After success, repeat the client checks in production. Merge is separate.
 After power loss or hard interruption, inspect status and the printed
 run directory. Stop only the AIW-owned supervisor. If a trial selection
 was made, use the rollback commands below with the **new run's** slot
-subdirectory and model q4 (compare) or original (update). Use --production
+subdirectory and model q4 (clients, q4 or compare) or original (update). Use --production
 only for a production selection from that same run. If still on the
 unchanged baseline, check and start it directly. Resolve independent edits
 or foreign processes before continuing. Keep all previous slots referenced

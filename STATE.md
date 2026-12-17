@@ -1,21 +1,26 @@
 # AI Workstation Current State
 
-## 2026-12-17 — #87 laptop trial ready for live verification
+## 2026-12-18 — Native inference updates (#87, PR #90)
 
-The clients action requests 131072 tokens with the existing Strata engine and shared Q4,
-holds a temporary test Dispatcher selection, then restores the original. Offline checks
-covered cancellation, route filtering and the pinned Dispatcher compiler with simulated
-setup. Live capacity, Hermes and WebUI output remain unknown. Review before any
-production decision. Interactive selection is deferred to SomeSunlight/Llama_Dispatcher#47.
+The owner chose the existing IQ3_S selection with signed Strata engine 0.1.73
+and Terminal 0.2.24. Q4 showed no clear quality gain. The owner observed
+memory pressure and sluggish scrolling. No measured attribution to GPU or
+host memory is available. No change to sampling defaults or client aliases.
 
-## Accepted Windows source handoff and active native update work (#87; 2026-12-11)
+The laptop Open WebUI trial requested 131072 tokens, text only, MTP off,
+one slot. A German answer switched languages. Native Strata chat also showed
+this symptom. One temperature-zero response contained no Han characters
+but retained a factor-of-ten error. See [observations and limits](https://github.com/SomeSunlight/Llama_Dispatcher/issues/41#issuecomment-7824913083).
+No Q4 Hermes test after the WSL rebuild. No claim of full context utilization.
+The owner deferred further experiments and [interactive Dispatcher design](https://github.com/SomeSunlight/Llama_Dispatcher/issues/47).
 
-Windows [PR #86](https://github.com/SomeSunlight/ai-workstation/pull/86) was
-squash-merged at `f5cf787482002dfa0e8361b94f3374021d686464`. Its accepted
-Linux pin is `d4020aa2da26597c8c1eb2a81f9346cccc47a723` with the single
-clean predecessor `7c858a6daac83af01bed727c6c4c437f5f5d81f5` allowlisted.
-This records source identity, not a newly verified live host; the separate
-one-time non-reinstalling handoff may still be pending on individual hosts.
+The final client window is temporary. Finish with RETURN and check the
+[recovery report](docs/native-inference-updates.md#finish-a-client-trial).
+The final return and routes await local confirmation. Earlier verified
+returns are separate evidence. Keep the AIW checkout path and referenced
+private slots. A Git merge alone does not switch models or update a host.
+
+### Earlier qualification
 
 The owner ran the comparison at 25cafcf. All ten original IQ3_S responses
 completed. The b13171 Q4 router returned reasoning only and hit the 4096
@@ -37,21 +42,6 @@ The approval timer continued printing during input. Progress now ends
 before interactive consent while the startup lock remains held.
 The underlying language integrity investigation remains Dispatcher #41.
 
-Native inference update work is tracked in #87 and the active PLAN block.
-The owner supplied a native Strata UI reference and runtime evidence to
-Dispatcher #41; the owner reports the side-by-side UD-Q4_K_XL GGUF download completed.
-The first review-branch slice adds a staged llama.cpp installation action,
-not activation. Offline qualification passed at `d5cb035` and the subsequent
-PLAN-only checkpoint `b86203a` passed all three jobs in
-[Validate 48878936687](https://github.com/SomeSunlight/ai-workstation/actions/runs/48878936687).
-The offline candidate now includes the [operator sequence](docs/native-inference-updates.md).
-Git access recovered. Both review heads (AIW 4563ef5, Dispatcher 1416f14) passed
-Actions before this block. Dispatcher #46 explicitly accepts only Terminal 0.2.24.
-Keep that server and use v0.2.29 as an isolated updater and setup tool.
-The vendor resolves and tests the signed engine. S08 must recompile the
-candidate with the actual executable and new config. The legacy llama.cpp
-compiler emits a router preset, not a Strata LaunchPlan. Local fixture checks
-covered both compilers and S08 snapshot acceptance.
 The [operator checkpoint](https://github.com/SomeSunlight/ai-workstation/pull/90#issuecomment-7641131860)
 records the original-model trial, client checks, previous selection restore
 and production move to signed engine 0.1.73. The owner confirmed a Hermes reply.
@@ -59,11 +49,20 @@ Keep this promoted IQ3_S host as the recovery baseline. Guided maintenance
 starts from its current receipt and uses a fresh test clone. Existing CUDA
 b13171 and shared shards are qualified for the short trial. Review the
 actual answers and long-context suitability before any further cutover.
-The owner authorized CI instead of the local pre-commit check during the DNS outage.
-Canonical delivery is [draft PR #90](https://github.com/SomeSunlight/ai-workstation/pull/90),
-not standalone archives. The recovery index in its conversation links the
-implementation references and remaining direct path.
-No native runtime version is changed by this review branch.
+
+The pinned test Dispatcher was 1416f14 (PR #46). Keep the production checkout
+independent. The isolated v0.2.29 updater does not replace Terminal 0.2.24.
+
+## Accepted AIW-Linux bootstrap (#91)
+
+The owner squash-merged [PR #92](https://github.com/SomeSunlight/ai-workstation/pull/92)
+as `f5b5819bfd74ed3791a0c3e25e06b8ec305e129d` after successful workstation use.
+The [Windows bootstrap](docs/aiw-linux-greenfield.md) installs the dedicated
+AIW-Linux WSL2 distribution and a single desktop launcher. The installer
+checks the greenfield identity and the exact Linux revision in
+[config/linux-project.json](config/linux-project.json). The accepted pin
+remains `ae9bf8b8d9dc80c70e0d2004ba7d7a76e7a66caa`. Linux PR #21 landed
+at a different revision. Changing the pin requires separate review.
 
 ## Historical #64 operator UX branch (2026-11-12)
 

@@ -1,16 +1,11 @@
-## 2026-12-11 — Native inference updates (#87; active)
+## 2026-12-18 — Native inference updates (#87, owner squash pending)
 
-Accepted baseline: Windows PR #86 squash-merged at `f5cf787482002dfa0e8361b94f3374021d686464`.
-The Linux pin is the accepted #7 squash commit; a pending local handoff
-does not reinstall Hermes. No new live runtime is implied.
-
-Fast-run status — CLOSED at the offline review candidate (2026-12-12). Scope: #87 Strata and llama.cpp staging and
-reversible activation, shared higher-precision Qwen3.8-Flash-Next GGUF,
-operator acceptance pending. Live and merge decisions are separate.
+- [ ] Reconcile current main through #95, record the IQ3_S decision and verify the final PR head.
+- [x] Retain signed Strata 0.1.73 with IQ3_S. No Q4 promotion or global sampling change.
 
 - [x] T0.0: native Strata baseline recorded in [Dispatcher #41](https://github.com/SomeSunlight/Llama_Dispatcher/issues/41#issuecomment-7617701402).
 - [x] Inspect upstream update mechanisms and recover successful operator script.
-- [x] T0.2a: numbered digest-verified llama.cpp staging, stable-to-build resolution, menu and offline regression. Exact head `d5cb035` passed [Validate 48838938441](https://github.com/SomeSunlight/ai-workstation/actions/runs/48838938441); real CUDA download/probe remains operator qualification.
+- [x] T0.2a: numbered digest-verified llama.cpp staging, stable-to-build resolution, menu and offline regression. Exact head `d5cb035` passed [Validate 48838938441](https://github.com/SomeSunlight/ai-workstation/actions/runs/48838938441); the subsequent live probe used the existing b13171 installation.
 - [x] Implement engine-only signed feed staging with the pinned upstream updater, retaining the S08-qualified server and explicit executable binding.
 - [x] Add Q4 no-start registration, test checkout compilation, stopped selection, live receipt and recovery tests.
 - [x] #87 operator follow-up: isolate nested uv calls and inspect both installer receipt formats before downtime. Cover warning isolation and binary drift.
@@ -23,24 +18,111 @@ operator acceptance pending. Live and merge decisions are separate.
 - [x] #87 live follow-up: wait for router cleanup, identify blockers, verify no-thinking output and support short separate Q4 retries.
 - [x] #87 operator retry: wait for delayed Strata exit after production and trial stops, then verify both paths and persistent blocker refusal.
 - [x] #87 approval follow-up: stop progress output during interactive review and record the successful Q4 probes and return.
-- [x] #87 implement and offline-test the client window. Live laptop acceptance pending.
-- [ ] #87 live trial: match the original 128K context for a temporary Strata Q4 client session, report routing and restore IQ3. Defer interactive selection to Dispatcher #47.
-- [ ] Confirm final exact-head CI and live comparison report.
-- [x] T0.2b live: qualify the downloaded UD-Q4_K_XL shards, install a separate Strata profile and use the same GGUF in a separate llama.cpp test router preset (LaunchPlan v1 is Strata-only).
-- [x] T0.3 live: original client paths, Q4 probes, rollback, four services and production request history verified.
-- [ ] T0.3: owner review and explicit merge approval.
-
-Both Q4 backends returned visible prose at 733593c. Production remains IQ3_S. Dispatcher test checkout
-is at `1416f14`, PR #46; production checkout stays independent. Private paths
-remain operator configuration. Never acquire at ordinary service startup.
-
-**Historical verification exception:** Git access recovered at 4563ef5. Run local release-check again. During DNS failure only, GitHub connector writes to this review branch are
-allowed before the normally mandatory local release-check; execute the
-release-check and Windows regression through Actions instead. No merge
-without explicit owner approval and complete exact-head green CI. Do not
-modify the Context rule or distribute additional ZIP/patch variants.
+- [x] Exercise the 128K-requested Q4 client window with laptop Open WebUI. Stop further quality trials. The owner skipped Q4 Hermes after the language switch.
+- [x] Record observations in [Dispatcher #41](https://github.com/SomeSunlight/Llama_Dispatcher/issues/41#issuecomment-7824913083). Defer interactive selection to [#47](https://github.com/SomeSunlight/Llama_Dispatcher/issues/47).
+- [x] T0.2b: qualify shared Q4 via separate native Strata and llama.cpp b13171 probes.
+- [x] T0.3: original client paths, earlier rollback, four services and production history verified.
+- [ ] Operator closeout for the final client session. Enter RETURN once and verify original recovery locally.
+- [ ] Owner squash after green [PR #90](https://github.com/SomeSunlight/ai-workstation/pull/90) checks. Record the resulting SHA at the next baseline checkpoint.
 
 ---
+
+## #93 — Full AIW-Linux recovery (PR #95 against main)
+
+### #91 / #93 — Reconcile the owner squash of #92
+
+- [x] Verify that main at f5b5819 matches the reviewed #92 tree at 5deb8cd.
+      GitHub retargeted #95 to main. The owner confirmed backup and verification.
+- [x] Record the accepted bootstrap in STATE, README, CHANGELOG and the
+      greenfield guide. Reconcile the #95 branch with main and verify its diff.
+- [x] Run release and ContextCanon checks. Track final CI and owner squash in #95.
+
+### Earlier preparation on the stacked branch
+
+Fast-run status — CLOSED. Review candidate ready for draft PR and Windows CI.
+Scope ends at tested Windows recovery tooling and guide. #94 is discussion only.
+Keep #90, #92 and the Linux pin unchanged. No live guest or owner host operations.
+
+- [x] Implement native VHDX backup, independent validation and isolated copy import.
+- [x] Exercise deterministic failure and safety fixtures and wire Windows CI.
+- [x] Publish the guide, README and ContextCanon topic, regenerate and check release.
+- [x] Owner confirmed live backup and integrity verification. Recovery rehearsal deferred to #97.
+
+Local PowerShell 7.4.6 fixtures, pinned ContextCanon check across nine nodes
+and release-check passed (Compose rendering skipped locally). Track CI on
+the #93 draft. After #92 lands reconcile and retarget to main before merge.
+
+CI wiring checkpoint — The unpublished workflow edit was rejected for missing
+workflow scope. Run recovery fixtures from the existing Windows greenfield
+offline suite instead. No token change or workflow edit required.
+
+### #93 — Dedicated Windows check in draft #95
+
+- [x] With owner-confirmed workflow access, restore the separate offline
+      backup CI step and avoid running it twice. Standalone fixture passed.
+
+Initial integrated head 4d39a4d passed all three jobs (run 49926628470).
+Track dedicated-step qualification on draft #95 and issue #93.
+
+### #93 / #95 — Owner reported two sharing violations at 0 MB
+
+Fast-run ACTIVE through offline regression and guide refresh. The old live probe
+forced a restart on retry and the stopped list alone did not establish disk release.
+
+- [x] Require a stopped registration, wait for disk release without guest execution,
+      distinguish host identity from legacy marker verification and test both.
+- [x] Simplify operator steps, refresh ContextCanon and run local qualification.
+
+Fast-run CLOSED. Offline tests, ContextCanon and release checks passed.
+CI and Windows lock fixture tracked in #95. Owner retest pending with guest
+already stopped. A successful live export and recovery remain unproven.
+
+### #93 / #95 — Operator guide after first live export
+
+Owner reports successful Windows backup (9,645,850,624-byte disk and manifest).
+Independent verification of a stored copy and recovery remain separate gates.
+Fast-run ACTIVE for guide and discoverability until the checked documentation candidate.
+
+- [x] Separate backup, copy verification, isolated rehearsal and replacement instructions.
+      Explain where the two files and encryption key belong, and account restrictions.
+- [x] Check examples against the tool, regenerate ContextCanon and run release checks.
+
+Cross-repository follow-up for ai-workstation-linux maintainers: link the
+Windows guide from operator/recovery docs and identify external storage.
+Selective OpenShell portability stays with #66. No Linux edits or pin changes.
+
+Fast-run CLOSED. Five PowerShell examples parsed, offline recovery fixtures,
+ContextCanon and release checks passed locally. Track CI in #95. No live restore.
+
+### #93 / #95 — Backup verification and portable encryption
+
+Owner confirms successful live backup and integrity verification. This meets
+the present acceptance goal. No boot or recovery claim. #96 tracks settings
+export and #97 defers same-PC recovery tests with mandatory mutual exclusion.
+Fast-run ACTIVE for documentation only through checked guide and CI handoff.
+
+- [x] Explain encrypted archives, Windows drive encryption and checking extracted copies.
+- [x] Rebuild and check ContextCanon and run release checks.
+
+Fast-run CLOSED. All five examples parse. Mocked recovery, ContextCanon and
+release checks passed. Track CI on #95. No code changes or live restore.
+
+### #93 / #95 — Make planned recovery mode discoverable
+
+- [x] Link a dedicated #97 chapter from the guide overview, distinguish menu-only
+      protection from current restore options, and check generated packages.
+
+### Prepare #92 then #95 for owner squash merges
+
+- [x] Move only the #93 planning block away from the #92 append point to avoid
+      the PLAN conflict found in a local squash preview. Rehearse both trees.
+- [x] Run local release and ContextCanon checks. Track exact-head CI on #95.
+
+Owner handoff: #92 landed as f5b5819bfd74ed3791a0c3e25e06b8ec305e129d.
+Only #95 remains for owner squash after CI against main.
+Keep Linux ae9bf8b pinned. It is fetchable and differs from the Linux #21
+squash cc53d0e. Any upgrade requires a separate compatibility decision.
+After each merge reconcile the accepted baseline per Development Workflow.
 
 ## 2026-11-23 — Post-merge SHA reconciliation (reversed release order)
 
@@ -986,3 +1068,29 @@ Purpose: close the inherited Development Workflow post-merge checkpoint after PR
 - [x] Leave the richer runtime/architecture State population and repository restructuring in their existing planned blocks.
 
 Checkpoint: Issue #3 is documentation-only baseline reconciliation after PR #2; it does not change runtime or Context semantics.
+
+
+## Issue #91 — Greenfield AIW-Linux handoff (owner-authorized Fast Track)
+
+Fast Track CLOSED. Owner confirmed productive use and squash-merged
+[PR #92](https://github.com/SomeSunlight/ai-workstation/pull/92) as `f5b5819`.
+[Final CI](https://github.com/SomeSunlight/ai-workstation/actions/runs/49509878193)
+passed on `5deb8cd`. Linux-native acceptance remains independent.
+
+- [x] Restrict independent bootstrap and launcher to AIW-Linux, fail closed for unknown identity and mismatched pins; reuse pinned Ubuntu image/import.
+- [x] Delegate host setup to new Linux installer; no Windows-driven agent onboarding, credential transcription, global restart or automatic upgrade.
+- [x] Single persistent desktop penguin and offline safety/launcher tests; retain unrelated Windows behavior.
+### Owner acceptance correction — Linux sudo prompt (2026-12-15)
+
+WSL import and Linux checkout succeeded; Linux host setup timed out at sudo. Linux PR #21 corrects prompt/heartbeat separation.
+
+- [x] Pin corrected Linux candidate; document explicit clean checkout fast-forward for the already-created test distro, retaining fail-closed pin checks. Linux pin `ae9bf8b8d9dc80c70e0d2004ba7d7a76e7a66caa`.
+- [x] CI and owner retest continued through the identity correction below.
+
+
+### Owner retest — WSL identity mismatch (2026-12-15)
+
+Existing AIW-Linux refused before elevation: creator writes aiw-linux-greenfield-v1 but preflight expects ai-workstation-linux-v1. Retain strict identity guard.
+
+- [x] Derive both creator and preflight identity from validated manifest contract; add executed mock for fresh, own, foreign, missing markers and protected distro.
+- [x] Focused CI and owner resume. No changes to Linux pin, existing markers, or other distros.

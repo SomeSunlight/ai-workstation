@@ -18,7 +18,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $line = $Arguments -join ' '
 Add-Content -LiteralPath $env:MOCK_WSL_TRACE -Value $line
-if ($line -match '/etc/aiw-install-profile') { 'nemoclaw-podman'; exit 0 }
+if ($line -match '/etc/aiw-linux-project-install') { 'aiw-linux-greenfield-v1'; exit 0 }
 if ($line -match 'rev-parse HEAD') { $env:MOCK_LINUX_SHA; exit 0 }
 if ($line -match 'status --porcelain') { exit 0 }
 if ($line -match './install.sh --version') { 'ai-workstation-linux 0.1.0 (detached@abcdef0)'; exit 0 }
@@ -37,6 +37,9 @@ try {
     $output = @(& $entry -WslExecutable $mock -Action Verify)
     if (-not (($output -join ' ') -match 'Linux verify')) { throw 'Verify not delegated' }
     $before = (Get-Content -LiteralPath $env:MOCK_WSL_TRACE).Count
+    $refused = $false
+    try { & $entry -WslExecutable $mock -DistroName 'Ubuntu-24.04' -Action Status | Out-Null } catch { $refused = $true }
+    if (-not $refused -or (Get-Content -LiteralPath $env:MOCK_WSL_TRACE).Count -ne $before) { throw 'Protected distro reached WSL' }
     $env:MOCK_LINUX_SHA = '0000000000000000000000000000000000000000'
     $refused = $false
     try { & $entry -WslExecutable $mock -Action Status | Out-Null }

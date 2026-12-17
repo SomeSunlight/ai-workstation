@@ -9,7 +9,7 @@ compiler_version: "0.8.0"
 node:
   id: "ad9cbb59-ae04-4290-9c53-5d70cfefe434"
   name: "Ansible host configuration"
-  version: "0.2.3-draft"
+  version: "0.2.8-draft"
 
 # Accepted semantic Parent packages. Locators are discovery metadata; build uses only exact pins.
 parents: []
@@ -18,11 +18,11 @@ parents: []
 sources:
   - id: "f78265e4-e023-4d7a-9b26-9a917ef68a4a"
     name: "Bootstrap"
-    version: "0.2.3-draft"
+    version: "0.2.8-draft"
     relationship: "parent"
     locator: ".."
-    normalized_digest: "1fd35cc81897721bf02a5ae1a3483284129bbe5b04f89d70ea7c17beb0870049"
-    package_digest: "2c52c0490ea31a15d0f7954df0dee39fdbb7b7739bf754b8d5b2e9d10cb8d922"
+    normalized_digest: "1f5fa774da9beda845e080c39f7ec2ef2c55efef3c78b436e9b709ba9f6f049c"
+    package_digest: "ca491140d1a024886947df0cbda402ece7d271c8c2f13e679a4dab003b137feb"
 
 # Direct informational References. Their Rules are not effective and they are not exported to Children.
 references: []
@@ -37,14 +37,14 @@ imports:
     why: "We want to use the same successful development workflow from context-canon for this project too. Feel free to use also other workflowss, if you like. Then put it here."
   - id: "aea56adf-2a26-43f0-b712-3bbeab7a3097"
     name: "ai-workstation"
-    version: "0.2.3"
-    normalized_digest: "2f565077baa4f83651279d9fa31b00727443e43d8be51d3568b320f2b29e78b7"
-    package_digest: "fb084389762c54d3e940f0b8fcd8552f66e843b4a1f9f4579cdcf36f9638462e"
+    version: "0.2.8"
+    normalized_digest: "74f69f7f435974c9a29396934c0c97996e1cd547361e33c8aba6d3f8c176beda"
+    package_digest: "8a83b9149abf33d5420ab4faba41f691d50c968dbf071d9968d5286ae524963c"
   - id: "f78265e4-e023-4d7a-9b26-9a917ef68a4a"
     name: "Bootstrap"
-    version: "0.2.3-draft"
-    normalized_digest: "1fd35cc81897721bf02a5ae1a3483284129bbe5b04f89d70ea7c17beb0870049"
-    package_digest: "2c52c0490ea31a15d0f7954df0dee39fdbb7b7739bf754b8d5b2e9d10cb8d922"
+    version: "0.2.8-draft"
+    normalized_digest: "1f5fa774da9beda845e080c39f7ec2ef2c55efef3c78b436e9b709ba9f6f049c"
+    package_digest: "ca491140d1a024886947df0cbda402ece7d271c8c2f13e679a4dab003b137feb"
 
 # Elements authored in this Node's CONTEXT.src.md.
 local:
@@ -87,7 +87,7 @@ official:
     - {"id": "ONB-4D9D0588DD63", "title": "Docker daemon stays on the local Unix socket", "origin_node_id": "ad9cbb59-ae04-4290-9c53-5d70cfefe434", "origin_node_name": "Ansible host configuration", "local": true, "overrides": []}
     - {"id": "ONB-FE26E55B301A", "title": "Only the interactive user joins the docker group", "origin_node_id": "ad9cbb59-ae04-4290-9c53-5d70cfefe434", "origin_node_name": "Ansible host configuration", "local": true, "overrides": []}
   removed_rules: []
-  topic_ids: ["CCW-TOPIC-CHANGE-WORKFLOW", "ONB-FA47F00F43A9", "ONB-0513F8B51242", "ONB-716FC7DB282B"]
+  topic_ids: ["CCW-TOPIC-CHANGE-WORKFLOW", "TOPIC-39BB631F6A14", "ONB-FA47F00F43A9", "ONB-0513F8B51242", "ONB-716FC7DB282B"]
   resource_root: "CONTEXT/"
 
 # Topic edges are explicit: kind is resource or context-node; intent is required or optional.
@@ -96,6 +96,12 @@ targets:
     intent: "required"
     kind: "resource"
     locator: "CONTEXT/references/c4c94726-3cc7-4df6-b779-72bbf9c06f40/nodes/library/development-workflow/docs/change-workflow.md"
+    target_node_id: null
+    target_node_name: null
+  - topic: "TOPIC-39BB631F6A14"
+    intent: "required"
+    kind: "resource"
+    locator: "CONTEXT/references/n86fee10195c6f43/docs/aiw-linux-backup.md"
     target_node_id: null
     target_node_name: null
   - topic: "ONB-FA47F00F43A9"
@@ -122,11 +128,12 @@ resources:
   - {"source": null, "published": "CONTEXT/references/c4c94726-3cc7-4df6-b779-72bbf9c06f40/nodes/library/development-workflow/docs/change-workflow.md"}
   - {"source": null, "published": "CONTEXT/references/n86fee10195c6f43/CONTEXT.md"}
   - {"source": null, "published": "CONTEXT/references/n86fee10195c6f43/SECURITY.md"}
+  - {"source": null, "published": "CONTEXT/references/n86fee10195c6f43/docs/aiw-linux-backup.md"}
   - {"source": null, "published": "CONTEXT/references/n86fee10195c6f43/docs/native-linux.md"}
   - {"source": null, "published": "CONTEXT/references/n86fee10195c6f43/docs/repository-setup.md"}
   - {"source": null, "published": "CONTEXT/references/n86fee10195c6f43/docs/troubleshooting.md"}
 
 # Exact deterministic identities. package_digest covers CONTEXT.md plus CONTEXT/ resources.
 package:
-  normalized_digest: "a9181d0a1f6b102444aa3256904f7c585d52942ec4ae757fbdf8e09c07ae8c1e"
-  package_digest: "7d661cbba80f9ce7abcd39a2206a4f66d2fb2a361cdba46ad6270226c7fc5433"
+  normalized_digest: "783c934f48d3c57f6d2a4347e16cccc76762fdfb850779b5848b28b1407359cd"
+  package_digest: "3a91a2479ece552e1e5f22540e9452183aa864950abfe8d6c6a65350add0266a"

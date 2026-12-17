@@ -2,19 +2,19 @@
   "changes": [],
   "compiler_version": "0.8.0",
   "digests": {
-    "normalized": "629da1b24dd3d3e7979692730c8b582a77239ebf202cd10e263a2234f3969dcc",
-    "package": "581ab40853e59e2652fd5ebdc9bcb7b6c8ae440fad7925c085159e5a96971b1d"
+    "normalized": "54e78dc0c8955f6975a5fa2a9deeaca95d6195fde5d73f4702bc98f49cecb030",
+    "package": "27e826f721bd4a3cf11f99c6e30179809e1fb8ff779d07dd90d71e8e32798c49"
   },
   "files": [
     {
       "path": ".context/resource-origins.json",
-      "sha256": "0caa06a9a9688f40221942ddb61c4bfdaa208b45c902b6c53864a967a20e9019",
-      "size": 1260
+      "sha256": "2a257439b80bad1fbc6cb006afa48a61f5e8e5f818629bb001bd6b6ed6e8f643",
+      "size": 1454
     },
     {
       "path": "CONTEXT.md",
-      "sha256": "722bd4909913171dd32a6d574ab64a98d6d0892972389ae802d9a148cb58387f",
-      "size": 9521
+      "sha256": "86b1ed160686161837c7b99a78011d7d912b79a9e6aaf7011423c2340899f1ca",
+      "size": 9808
     },
     {
       "path": "CONTEXT/README.md",
@@ -35,6 +35,11 @@
       "path": "CONTEXT/references/n86fee10195c6f43/SECURITY.md",
       "sha256": "4a014e8f0d1998e36935818522440f320dd9f64efedc3569d42eba21df263d83",
       "size": 1409
+    },
+    {
+      "path": "CONTEXT/references/n86fee10195c6f43/docs/aiw-linux-backup.md",
+      "sha256": "71a202c101429b59258874ceb2c1c6a9da13e75a60573d18094b47b5c4dc9f9e",
+      "size": 12531
     },
     {
       "path": "CONTEXT/references/n86fee10195c6f43/docs/native-linux.md",
@@ -64,16 +69,16 @@
     {
       "id": "aea56adf-2a26-43f0-b712-3bbeab7a3097",
       "name": "ai-workstation",
-      "normalized_digest": "2f565077baa4f83651279d9fa31b00727443e43d8be51d3568b320f2b29e78b7",
-      "package_digest": "fb084389762c54d3e940f0b8fcd8552f66e843b4a1f9f4579cdcf36f9638462e",
-      "version": "0.2.3",
+      "normalized_digest": "74f69f7f435974c9a29396934c0c97996e1cd547361e33c8aba6d3f8c176beda",
+      "package_digest": "8a83b9149abf33d5420ab4faba41f691d50c968dbf071d9968d5286ae524963c",
+      "version": "0.2.8",
       "why": null
     }
   ],
   "node": {
     "id": "6417ee7c-a9d0-40c7-ada3-6762d4a3900b",
     "name": "aiw operator interface",
-    "version": "0.2.3-draft"
+    "version": "0.2.8-draft"
   },
   "parents": [],
   "removed_rules": [],
@@ -284,10 +289,10 @@
     {
       "id": "aea56adf-2a26-43f0-b712-3bbeab7a3097",
       "name": "ai-workstation",
-      "normalized_digest": "2f565077baa4f83651279d9fa31b00727443e43d8be51d3568b320f2b29e78b7",
-      "package_digest": "fb084389762c54d3e940f0b8fcd8552f66e843b4a1f9f4579cdcf36f9638462e",
+      "normalized_digest": "74f69f7f435974c9a29396934c0c97996e1cd547361e33c8aba6d3f8c176beda",
+      "package_digest": "8a83b9149abf33d5420ab4faba41f691d50c968dbf071d9968d5286ae524963c",
       "relationship": "parent",
-      "version": "0.2.3",
+      "version": "0.2.8",
       "why": null
     }
   ],
@@ -305,6 +310,21 @@
         }
       ],
       "title": "Executing a development block"
+    },
+    {
+      "condition": "When backing up, validating or recovering the AIW-Linux WSL distribution, read the Windows recovery guide.",
+      "id": "TOPIC-39BB631F6A14",
+      "origin_node_id": "aea56adf-2a26-43f0-b712-3bbeab7a3097",
+      "origin_node_name": "ai-workstation",
+      "targets": [
+        {
+          "intent": "required",
+          "kind": "resource",
+          "locator": "CONTEXT/references/n86fee10195c6f43/docs/aiw-linux-backup.md",
+          "resource_id": "RESOURCE-C31C6CA6842A"
+        }
+      ],
+      "title": "AIW-Linux backup and recovery"
     },
     {
       "condition": "When reporting a vulnerability or checking the project security-reporting procedure, read the security document.",

@@ -1,5 +1,5 @@
 # Containerized application runtimes — Local Context Source
-<!-- ctx:node id="90dd976e-8753-495b-a631-d708b13878d1" name="Containerized application runtimes" version="0.2.3-draft" -->
+<!-- ctx:node id="90dd976e-8753-495b-a631-d708b13878d1" name="Containerized application runtimes" version="0.2.8-draft" -->
 
 <!-- contextcanon:format Node
 Format: Node metadata follows the # title: ctx:node id="..." name="..." version="...". Preserve existing identity.
@@ -21,8 +21,8 @@ Details: CONTEXT-format.md
 -->
 
 <!-- contextcanon-placement-parent:start -->
-- [ai-workstation](..) — `0.2.3` — `relationship=parent`
-  <!-- ctx:source id="aea56adf-2a26-43f0-b712-3bbeab7a3097" version="0.2.3" normalized-digest="2f565077baa4f83651279d9fa31b00727443e43d8be51d3568b320f2b29e78b7" package-digest="fb084389762c54d3e940f0b8fcd8552f66e843b4a1f9f4579cdcf36f9638462e" -->
+- [ai-workstation](..) — `0.2.8` — `relationship=parent`
+  <!-- ctx:source id="aea56adf-2a26-43f0-b712-3bbeab7a3097" version="0.2.8" normalized-digest="74f69f7f435974c9a29396934c0c97996e1cd547361e33c8aba6d3f8c176beda" package-digest="8a83b9149abf33d5420ab4faba41f691d50c968dbf071d9968d5286ae524963c" -->
 <!-- contextcanon-placement-parent:end -->
 
 ## Local Overview

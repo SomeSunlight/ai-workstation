@@ -104,45 +104,36 @@ try {
     try { & $creator @arguments }
     catch { $refused = $true }
     Assert-True $refused 'Unowned shortcut was overwritten'
-    # New independent WSL: both current main-branch shell penguins must be
-    # preserved, but their workbench path comes from the immutable Linux pin.
-    # No WSL process is started: only offline .lnk and copied .ps1 inspected.
+    # Greenfield mode adds precisely one independent desktop link.
     $independent = $arguments.Clone()
-    $independent['DistroName'] = 'AIW-Nemo-New'
+    $independent['DistroName'] = 'AIW-Linux'
+    $independent['LinuxUser'] = 'aiw'
     $independent['IndependentLinuxProject'] = $true
-    1..2 | ForEach-Object {
-        & $creator @independent
-        Assert-True ($?) 'Independent Linux penguin generation failed'
-    }
-    foreach ($folder in @($desktop, $start)) {
-        foreach ($pair in @(
-            @{ Name = 'NemoClaw Hermes (AIW-Nemo-New)'; Mode = 'Workbench' },
-            @{ Name = 'NemoClaw Linux Home (AIW-Nemo-New)'; Mode = 'Home' }
-        )) {
-            $link = $shell.CreateShortcut((Join-Path $folder "$($pair.Name).lnk"))
-            Assert-True ($link.Arguments.Contains('-LinuxWorkdir "ai-workstation-linux"')) 'Independent Linux workdir is stale'
-            Assert-True ($link.Arguments.Contains("-Mode `"$($pair.Mode)`"")) 'New penguin lost workbench/home semantics'
-            Assert-True ($link.Arguments.Contains('-DistroName "AIW-Nemo-New"')) 'New penguin chose an old distro'
-            Assert-True (-not $link.Arguments.Contains('-NoExit')) 'New penguin must not leave a stray PowerShell shell'
-        }
-    }
-    Assert-True ($markerCheck.Contains('$workdir = if ($Mode -eq ''Home'')')) 'Launcher must retain both interactive shell modes'
-    Assert-True ($markerCheck.Contains('else { "/home/$LinuxUser/$LinuxWorkdir" }')) 'Workbench launcher must use explicitly selected Linux workdir'
-    Assert-True ($markerCheck.Contains('--exec /bin/bash -il')) 'Independent WSL launcher must enter a real shell, not auto-run a menu'
-    Assert-True ((Test-Path -LiteralPath (Join-Path $launchers 'NemoClaw-AIW-Nemo.ps1'))) 'Legacy launcher was deleted'
-    $legacyPenguin = $shell.CreateShortcut((Join-Path $desktop 'NemoClaw Linux Home (AIW-Nemo).lnk'))
-    Assert-True ($legacyPenguin.Arguments.Contains('-DistroName "AIW-Nemo"')) 'Legacy WSL penguin was repointed'
-    $refusal = $false
-    try {
-        $protected = $independent.Clone()
-        $protected['DistroName'] = 'AIW-Nemo'
-        & $creator @protected
-    }
-    catch { $refusal = $true }
-    Assert-True $refusal 'Independent mode must reject adoption of historical AIW-Nemo'
-
-    Write-Host '[OK] Two NemoClaw penguins: workbench/home shell, idempotence, ownership and WSL identity.'
+    1..2 | ForEach-Object { & $creator @independent }
+    $path = Join-Path $desktop 'AI Workstation Linux.lnk'
+    Assert-True (Test-Path -LiteralPath $path) 'Missing greenfield desktop launcher'
+    Assert-True ((@(Get-ChildItem $desktop -Filter '*.lnk')).Count -eq 4) 'Wrong desktop link count'
+    Assert-True ((@(Get-ChildItem $start -Filter '*.lnk')).Count -eq 2) 'Greenfield added Start menu link'
+    $link = $shell.CreateShortcut($path)
+    Assert-True ($link.Description -ceq 'AIW greenfield Linux: AIW-Linux') 'Wrong owner'
+    Assert-True ($link.Arguments.Contains('Launchers\AIW-Linux.ps1')) 'Launcher is not persistent'
+    $launch = Get-Content -LiteralPath (Join-Path $launchers 'AIW-Linux.ps1') -Raw
+    Assert-True ($launch.Contains('--distribution AIW-Linux')) 'Wrong distro'
+    Assert-True ($launch.Contains('aiw-linux-greenfield-v1')) 'Missing identity guard'
+    Assert-True ($launch.Contains('--exec /bin/bash -il')) 'No interactive shell'
+    Assert-True (-not ($launch -match 'git (fetch|pull)|--shutdown|--unregister')) 'Unsafe launcher'
+    Assert-True (Test-Path (Join-Path $launchers 'NemoClaw-AIW-Nemo.ps1')) 'Historical launcher deleted'
+    $refused = $false
+    try { $protected = $independent.Clone(); $protected['DistroName'] = 'Ubuntu-24.04'; & $creator @protected }
+    catch { $refused = $true }
+    Assert-True $refused 'Protected distro accepted'
+    $link.Description = 'Unrelated personal link'
+    $link.Save()
+    $refused = $false
+    try { & $creator @independent } catch { $refused = $true }
+    Assert-True $refused 'Customized greenfield link overwritten'
+    Write-Host '[OK] Historical shortcuts preserved; one isolated greenfield desktop launcher.'
 }
 finally {
-    Remove-Item -LiteralPath $fixture -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath $fixture -Recurse -Force
 }
