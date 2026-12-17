@@ -21,6 +21,28 @@ use the first promotion's rollback files for a later comparison.
 | 17 | Check the signed Strata engine feed. No newer version ends the run before downtime. |
 | 18 | Check a staged CUDA build, test one shared Q4 completion on loopback, return to Strata. |
 
+### Temporary laptop client trial
+
+Pause regular traffic. From the reviewed AIW checkout, resume the approved original
+if stopped. Keep this console open throughout the trial.
+
+```powershell
+uv run --no-project --with PyYAML==6.0.3 python -u .\tools\aiw-maintain.py resume-original
+if ($LASTEXITCODE) { throw 'Original host verification failed' }
+uv run --no-project --with PyYAML==6.0.3 python -u .\tools\aiw-maintain.py clients --gguf 'C:\Strata-data\models\UD-Q4_K_XL'
+```
+
+Review MAINTAIN and APPROVE separately. This skips llama.cpp and railway probes.
+The test requests 131072 tokens, one slot, text only and MTP off. Wait for READY.
+Use the normal laptop gateway and aliases in fresh Open WebUI and Hermes sessions.
+Repeat a previously problematic German task, check verbatim passages and a follow-up
+with a read-only tool on disposable data. Finish all requests, then type RETURN on
+the host. Enter cancels and invokes cleanup. Wait for verified original recovery.
+If interrupted externally, follow the stopped trial recovery instructions below.
+Review result.json routes for both clients, aliases, Q4 target and status.
+An empty list or missing client leaves the test inconclusive. HTTP success cannot
+establish output integrity or usable context length. No promotion is offered.
+
 ### Resume the original host and retry Q4 only
 
 If an earlier run stopped before selecting a trial, use the following

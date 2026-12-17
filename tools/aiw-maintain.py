@@ -339,6 +339,30 @@ def launch(folder, config, candidate, review, before, production, probe):
                 u.restore(folder, backup_dir)
 
 
+def client_trial(repo, candidate, report):
+    plan = u.read(candidate / "snapshot/plan.json")
+    service = plan["services"]["strata"]
+    report["model"] = service["readiness"]["model"]
+    report["configured_context"] = service["declared"]["context"]
+    print("[READY] Test Dispatcher:", report["model"], "configured context:", report["configured_context"],
+          flush=True)
+    consent("RETURN", "Test Hermes and Open WebUI now. Finish all requests before returning to the original.")
+    path = u.instance_path(repo, plan) / "data/metrics.db"
+    con = sqlite3.connect(u.ordinary(path).as_uri() + "?mode=ro", uri=True)
+    try:
+        con.row_factory = sqlite3.Row
+        report["routes"] = [dict(row) for row in con.execute("""
+            SELECT client_id, client_model, target_model, status_code, count(*) AS requests
+            FROM v_engine_requests WHERE session_id IN (
+                SELECT session_id FROM backend_config_snapshots WHERE source='aiw_process_receipt'
+                AND json_extract(config_json, '$.plan_digest') = ?)
+            GROUP BY client_id, client_model, target_model, status_code
+        """, (plan["plan_digest"],))]
+    finally:
+        con.close()
+    print("Review client routes and output quality separately. No automatic acceptance.", flush=True)
+
+
 def maintain(folder, args):
     config = u.host["load"](folder)
     previous, plan = snapshot(config)
@@ -374,7 +398,11 @@ def maintain(folder, args):
             return
         print("Stage engine and pinned tools in", slot, "Keep current files for recovery:", current)
     fresh_test(Path(test["repo"]), repo, prod, plan, previous)
-    if not update:
+    clients = args.action == "clients"
+    if clients:
+        with progress("Checking shared GGUF for Strata client trial"):
+            u.qualify(args.gguf)
+    elif not update:
         with progress("Checking existing llama.cpp installation and shared GGUF before downtime"):
             u.check_build(args.build)
             u.qualify(args.gguf)
@@ -385,7 +413,8 @@ def maintain(folder, args):
     report = {"action": args.action, "baseline": engine["version"], "status": "incomplete",
               "prior_requests": history[1]}
     if not update:
-        report["llama_slot"] = args.build.name
+        if not clients:
+            report["llama_slot"] = args.build.name
         report["q4_revision"] = u.PINS["q4_revision"]
     if args.action == "compare":
         report["strata-original"] = benchmark(repo, work, "strata-original", args.count, folder)
@@ -405,13 +434,13 @@ def maintain(folder, args):
                 new = u.read(slot / "engine.json")
                 validate_offer(new, preview)
                 report["candidate"] = new["version"]
-            elif args.action in ("compare", "q4"):
+            elif args.action in ("compare", "q4", "clients"):
                 (slot / "private").mkdir(parents=True)
                 u.save(slot / "baseline.json", old)
                 u.save(slot / "engine.json", engine)
                 u.save(slot / "stage.json", {str(p): u.digest(p) for p in
                                             (slot / "baseline.json", slot / "engine.json")})
-        if not update:
+        if not update and not clients:
             try:
                 report["llama-q4"] = upstream(folder, config, repo, work, origin, args.build, args.gguf, args.count)
             except (ValueError, TimeoutError, subprocess.SubprocessError) as exc:
@@ -433,10 +462,13 @@ def maintain(folder, args):
         candidate = slot / model
         with aiw["windows_start_lock"](folder), progress("Preparing isolated Strata " + model):
             u.stopped(folder, config)
-            u.prepare(folder, slot, config, repo, model, args.gguf, None if update else origin)
+            u.prepare(folder, slot, config, repo, model, args.gguf, None if update else origin,
+                      131072 if clients else 8192)
         review = u.digest(candidate / "review.json")
 
         def probe():
+            if clients:
+                return client_trial(repo, candidate, report)
             name = "strata-" + model
             report[name] = benchmark(repo, work, name, args.count, folder)
             if update:
@@ -450,7 +482,7 @@ def maintain(folder, args):
             launch(folder, config, candidate, review, before, True, lambda: continuity(prod, plan, history))
             promoted = True
         require("llama_error" not in report, "Incomplete comparison. Inspect router.log and probe results.")
-        report["status"] = "probed"
+        report["status"] = "review-required" if clients else "probed"
     except Exception as exc:
         print(f"[FAIL] Maintenance interrupted before return check: {exc}", flush=True)
         raise
@@ -500,7 +532,7 @@ def resume_original(folder):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["update", "compare", "llama", "q4", "resume-original"])
+    parser.add_argument("action", choices=["update", "compare", "llama", "q4", "clients", "resume-original"])
     parser.add_argument("--build", type=Path)
     parser.add_argument("--gguf", type=Path)
     parser.add_argument("--count", type=int, choices=range(1, 11))
@@ -509,7 +541,10 @@ def main():
     folder = u.ordinary(aiw["default_dir"]())
     if args.action == "resume-original":
         return resume_original(folder)
-    if args.action != "update" and not (args.build and args.gguf):
+    if args.action == "clients":
+        if not args.gguf or args.build or args.count:
+            parser.error("Use clients --gguf DIRECTORY only.")
+    elif args.action != "update" and not (args.build and args.gguf):
         parser.error("Specify --build and --gguf for Q4.")
     args.count = args.count or (10 if args.action == "compare" else 1)
     maintain(folder, args)

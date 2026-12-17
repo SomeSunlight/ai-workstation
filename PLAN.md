@@ -23,6 +23,8 @@ operator acceptance pending. Live and merge decisions are separate.
 - [x] #87 live follow-up: wait for router cleanup, identify blockers, verify no-thinking output and support short separate Q4 retries.
 - [x] #87 operator retry: wait for delayed Strata exit after production and trial stops, then verify both paths and persistent blocker refusal.
 - [x] #87 approval follow-up: stop progress output during interactive review and record the successful Q4 probes and return.
+- [x] #87 implement and offline-test the client window. Live laptop acceptance pending.
+- [ ] #87 live trial: match the original 128K context for a temporary Strata Q4 client session, report routing and restore IQ3. Defer interactive selection to Dispatcher #47.
 - [ ] Confirm final exact-head CI and live comparison report.
 - [x] T0.2b live: qualify the downloaded UD-Q4_K_XL shards, install a separate Strata profile and use the same GGUF in a separate llama.cpp test router preset (LaunchPlan v1 is Strata-only).
 - [x] T0.3 live: original client paths, Q4 probes, rollback, four services and production request history verified.

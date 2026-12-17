@@ -166,7 +166,7 @@ def stage(slot, old):
                               (python, slot / "engine.json", slot / "baseline.json")})
 
 
-def setup(slot, gguf, tools_slot=None):
+def setup(slot, gguf, tools_slot=None, context=8192):
     tools_slot = tools_slot or slot
     require(git_head(tools_slot / "source") == PINS["strata_commit"], "Source drift.")
     first = qualify(gguf)
@@ -181,7 +181,7 @@ def setup(slot, gguf, tools_slot=None):
     subprocess.run([tools_slot / "venv/Scripts/python.exe", "-E", "-s", terminal / "setup.py",
                     "--setup", "--yes", "--no-start", "--family", "unsloth", "--model", "UD-Q4_K_XL",
                     "--gguf-dir", gguf, "--data-dir", slot / "data", "--vision", "none",
-                    "--mtp", "off", "--parallel", "1", "--context", "8192"],
+                    "--mtp", "off", "--parallel", "1", "--context", str(context)],
                    cwd=terminal, env=env, check=True, timeout=3600)
     configs = [read(p) for p in home.glob("strata-*.json") if "args" in read(p)]
     require(len(configs) == 1, "Expected one new Q4 profile.")
@@ -233,7 +233,7 @@ def q4_intent(instance, plan, cfg):
     entry, = [m for m in ensemble["models"] if "profile" in m]
     profile = yaml.safe_load((instance / "profiles" / (entry["profile"] + ".yaml")).read_bytes())
     profile.update(native_config="strata-q4.json", native_model=cfg["model_name"],
-                   requires={"context": 8192, "vision": False})
+                   requires={"context": int(option(cfg["args"], "--max-context")), "vision": False})
     entry["profile"] = "aiw-q4"
     for kind, doc in (("profiles", profile), ("ensembles", ensemble)):
         target = ordinary(instance / kind / "aiw-q4.yaml")
@@ -266,7 +266,7 @@ def compile_plan(repo, plan, data, snapshot, checking):
     return read(snapshot / "plan.json")
 
 
-def prepare(folder, slot, config, repo, model, gguf, tools_slot=None):
+def prepare(folder, slot, config, repo, model, gguf, tools_slot=None, context=8192):
     dispatcher = config["services"]["dispatcher"]
     prod = ordinary(Path(dispatcher["working_directory"]))
     test_root(repo, prod)
@@ -290,7 +290,8 @@ def prepare(folder, slot, config, repo, model, gguf, tools_slot=None):
     cfg = read(slot / "baseline.json")
     name = Path(original["native_inputs"]["native_config"]["path"]).name
     if model == "q4":
-        cfg = setup(slot, gguf, tools_slot)
+        cfg = setup(slot, gguf, tools_slot, context)
+        require(option(cfg["args"], "--max-context") == str(context), "Unexpected native Q4 context.")
         q4_intent(instance, plan, cfg)
         plan["ensemble"] = "aiw-q4"
         name = "strata-q4.json"

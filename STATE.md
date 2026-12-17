@@ -1,5 +1,13 @@
 # AI Workstation Current State
 
+## 2026-12-17 — #87 laptop trial ready for live verification
+
+The clients action requests 131072 tokens with the existing Strata engine and shared Q4,
+holds a temporary test Dispatcher selection, then restores the original. Offline checks
+covered cancellation, route filtering and the pinned Dispatcher compiler with simulated
+setup. Live capacity, Hermes and WebUI output remain unknown. Review before any
+production decision. Interactive selection is deferred to SomeSunlight/Llama_Dispatcher#47.
+
 ## Accepted Windows source handoff and active native update work (#87; 2026-12-11)
 
 Windows [PR #86](https://github.com/SomeSunlight/ai-workstation/pull/86) was

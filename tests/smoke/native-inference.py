@@ -278,6 +278,20 @@ class Update(unittest.TestCase):
                 raise ValueError("cancel")
 
         def prepare(folder, new, config, repo, model, *_):
+            if action == "clients":
+                self.assertEqual(_[-1], 131072)
+                u.save(new / model / "snapshot/plan.json", dict(instance="test", plan_digest="new",
+                       services={"strata": {"declared": {"context": 131072}, "readiness": {"model": "q4"}}}))
+                data = repo / "instances/test/data"
+                data.mkdir(parents=True)
+                with sqlite3.connect(data / "metrics.db") as db:
+                    db.executescript("""
+                        CREATE TABLE backend_config_snapshots(session_id, source, config_json);
+                        INSERT INTO backend_config_snapshots VALUES(1,'aiw_process_receipt','{"plan_digest":"new"}');
+                        CREATE TABLE v_engine_requests(session_id, client_id, client_model, target_model, status_code);
+                        INSERT INTO v_engine_requests VALUES(1,'web','agent','q4',200),(2,'old','agent','old',200);
+                    """)
+                db.close()
             u.save(new / model / "review.json", {})
 
         def launch(folder, config, candidate, review, before, production, probe):
@@ -296,6 +310,18 @@ class Update(unittest.TestCase):
                            wait_ready=Mock(), upstream=lambda *a: self.events.append("llama"),
                            benchmark=lambda *a: self.events.append(a[2]) or {"counts": {"unscored_prose": 1}}):
             guide["maintain"](self.root, SimpleNamespace(action=action, gguf=self.root, build=self.root, count=1))
+
+    def test_client_window_returns_without_benchmark_or_promotion(self):
+        self.exercise_maintenance("clients")
+        self.assertEqual(self.events, ["MAINTAIN", "down", "trial", "RETURN", "up"])
+        report = guide["u"].read(next(self.root.glob("aiw-*/result.json")))
+        self.assertEqual(report["status"], "review-required")
+        self.assertEqual([r["client_id"] for r in report["routes"]], ["web"])
+
+    def test_client_window_cancel_returns(self):
+        with self.assertRaisesRegex(ValueError, "cancel"):
+            self.exercise_maintenance("clients", "RETURN")
+        self.assertEqual(self.events[-2:], ["RETURN", "up"])
 
     def test_q4_skips_baseline_and_never_promotes(self):
         self.exercise_maintenance("q4")
