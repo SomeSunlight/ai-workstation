@@ -1,122 +1,196 @@
-# Back up and recover AIW-Linux
+# AIW-Linux backup and recovery
 
-Use ordinary **PowerShell 7.4+ on Windows 11** with current Store WSL.
-Keep this Windows checkout (including both Aiw*Backup*.ps1 files) outside
-the guest. Run from the repository root as the Windows account owning WSL.
-Use trusted, private, encrypted local NTFS storage with room for the current
-ext4.vhdx file plus at least 1 GiB. Leave extra room for growth and quotas.
+**Already have a backup?** Keep the whole dated folder. Copy it to an
+encrypted external drive, [check the copy](#check) and disconnect the drive.
+You can do all of this while using your usual AIW-Linux.
 
-## 1. Back up
+| I want to… | Can my original stay installed? | Can it run? |
+|---|---|---|
+| [Make a backup](#save) | Yes | Stop it first |
+| [Check a backup or a copy](#check) | Yes | Yes |
+| [Try starting a restored copy](#practice) | Yes, on the original PC | Keep it off throughout the test |
+| [Replace a lost installation](#replace) | Keep any surviving original isolated | No |
 
-**Stop AIW-Linux first.** Save work, stop agents, databases and containers
-cleanly, run `sync` and close Linux shells and connected editors. If necessary,
-check `wsl.exe --list --verbose`. Only after all work is saved and services
-are stopped, the owner can force remaining processes to exit with
-`wsl.exe --terminate AIW-Linux`. No global shutdown is needed.
+Use **PowerShell 7.4 or later on Windows**, in the ai-workstation folder
+where you see `bootstrap`. Use your normal Windows account. You do not
+need another checkout on this PC.
 
-From Windows, choose an existing backup folder and run one command.
+<a id="save"></a>
+## Make a backup
+
+1. Save your work. Finish Codex sessions and builds, stop containers and
+   databases cleanly, run `sync` in Linux and close Linux terminals and editors.
+2. In Windows, run `wsl.exe --list --verbose`. Wait for **AIW-Linux** to stop.
+   Other distributions can keep running. If it stays running, check for open
+   apps. Only after saving everything, you can force the remaining processes
+   to exit with `wsl.exe --terminate AIW-Linux`.
+3. Run these two lines. They create the backup folder if needed.
 
 ```powershell
+New-Item -ItemType Directory -Force -Path "$HOME\Backups-WSL" | Out-Null
 .\bootstrap\windows\AiwLinuxBackup.ps1 Backup "$HOME\Backups-WSL"
 ```
 
-Leave AIW-Linux stopped until **Backup complete**. The tool never boots
-the guest. It refuses a running guest, waits up to 60 seconds for Windows
-to release the disk and verifies the result automatically. If you see
-`ERROR_SHARING_VIOLATION`, keep the guest closed, check for disk tools
-holding the file and repeat the same command. Leave .incomplete folders
-alone. A stopped listing alone does not prove the disk is free.
+Wait for **Backup complete** and the folder path. The script has already
+checked the new backup. You can start AIW-Linux again.
 
-Offline backups (schema 2) identify the exact AIW-Linux WSL2 registration
-and its ext4.vhdx. They cannot inspect the Linux marker, workloads or mounts.
-Check storage when configuring the workstation and verify the marker on
-recovery. Older marker-checked backups (schema 1) remain readable.
+Use a private local NTFS drive with room for the Linux disk file plus at
+least 1 GiB. To back up directly to an unlocked encrypted drive, replace
+`$HOME\Backups-WSL` in both lines with, for example, `E:\Backups-WSL`.
 
-## 2. Verify whenever needed
+### What to keep and where
 
-Use the exact folder printed on success. Keep its name when copying.
+In File Explorer, open `%USERPROFILE%\Backups-WSL` if you used the default
+example. Each successful run creates a folder like this one.
 
-```powershell
-$tool = '.\bootstrap\windows\AiwLinuxBackup.ps1'
-$backup = 'E:\Backups\AIW-Linux-20261216-120000-1234567'
-& $tool Test $backup
+```text
+AIW-Linux-20261217-011000-1234567\
+    disk.vhdx       Your Linux disk, including private data
+    manifest.json   The size and SHA-256 fingerprint used to check that disk
 ```
 
-This checks completion, declared identity, format, size, VHDX signature
-and SHA-256 against manifest.json. It cannot authenticate an attacker-modified
-pair, inspect guest contents or prove recovery. Keep a separately protected
-copy of the manifest and an offline backup. Never publish the disk. It can
-contain tokens, private keys, code, conversations and deleted data.
+**Copy the entire folder, unchanged.** Keep both files together and keep
+the folder name. You do not need to put the manifest somewhere else.
 
-## 3. Recover on an isolated Windows host
+- A local copy is convenient. It can disappear with your PC.
+- Keep a second copy on an encrypted external drive. Check that copy
+  before disconnecting it. Keep an older working backup too.
+- Keep the Windows scripts and this guide available outside Linux. For
+  offline recovery, save a trusted copy of the Windows project alongside
+  the backup folders. Keep your drive recovery key somewhere else.
 
-Disconnect networking and shared storage before first boot. Systemd can
-start services immediately. Keep the original and all other copies offline
-throughout. The tool refuses existing AIW-Linux and AIW-Linux-* registrations
-for this Windows user. It cannot detect other accounts, names or machines.
-Use a fresh host with WSL2 ready and an existing installation parent.
-Run step 2, then choose **one** name.
+### Is it encrypted?
+
+The script adds **no password or encryption**. Anyone who can read the
+disk file may gain access to private keys, tokens, code and conversations.
+Copying from an unlocked encrypted drive to a plain drive leaves the new
+copy unprotected. The checksum detects accidental changes. Someone who
+can replace both files could also replace the checksum.
+
+On Windows Pro, Enterprise or Education, open **Manage BitLocker**. Select
+the backup drive, choose **Turn on BitLocker** and follow the prompts.
+Removable drives appear under **BitLocker To Go**. Setup requires administrator
+access. Save the recovery key somewhere safe that you can reach after losing
+the PC and the drive password. Wait for encryption to finish before copying.
+Windows Home lacks this setup option. Use storage you already know is
+encrypted. See [Microsoft’s BitLocker guide](https://support.microsoft.com/en-us/windows/security/encryption/bitlocker-drive-encryption).
+
+<a id="check"></a>
+## Check a backup without starting a copy
+
+This works on your everyday PC, even while AIW-Linux is running. In File
+Explorer, right-click the **dated folder** on the drive you want to check
+and choose **Copy as path**. Run both lines and paste the path when asked.
 
 ```powershell
-$name = 'AIW-Linux-Recovery-01'  # isolated rehearsal
-# For machine loss only, instead set $name = 'AIW-Linux' before import.
-& $tool Restore $backup -Name $name -InstallLocation "C:\WSL\$name" -OriginalOffline
+$backup = (Read-Host 'Paste the dated backup folder path').Trim('"')
+.\bootstrap\windows\AiwLinuxBackup.ps1 Test $backup
+```
+
+**Integrity verified** means the script read the disk and its fingerprint
+matches the manifest. No Linux installation was created or changed. You
+can stop here for a routine check. Only a restore test shows whether Linux
+boots and your work is usable.
+
+<a id="practice"></a>
+## Try a restore while keeping the original
+
+**Can I try it in my usual Windows account?** No. The script refuses to
+import if that account already has `AIW-Linux` or any name starting with
+`AIW-Linux-`. Stopping it or choosing a different target name does not
+remove this protection. **Never unregister your original to make room.**
+
+Use a spare Windows 11 PC with current WSL 2 or an isolated Windows VM
+where WSL 2 already works. A second physical PC is optional. A different
+login on the same Windows installation does not isolate shared drives or
+services. If you have no isolated target, use [Check](#check) for now.
+
+1. Shut down the original workstation. On the test system, have the Windows
+   project and backup available locally. Disconnect networking and shared
+   storage before booting the copy. Both copies contain the same credentials
+   and services may start automatically.
+2. Run `wsl.exe --list --verbose` on the test system. Check for conflicting
+   names. Other distributions such as Ubuntu-24.04 can stay installed.
+3. Run the following on the **test system**. Paste the dated folder path.
+   The script checks the backup again and creates a separate working disk.
+
+```powershell
+$backup = (Read-Host 'Paste the dated backup folder path').Trim('"')
+$name = 'AIW-Linux-Recovery-01'
+.\bootstrap\windows\AiwLinuxBackup.ps1 Restore $backup -Name $name -InstallLocation "$HOME\$name" -OriginalOffline
+```
+
+Continue with [Check the restored copy](#boot). When finished, **shut down
+the test PC or VM** before using your original again. Leave the test copy
+isolated. Do not use the desktop launcher for this test.
+
+<a id="replace"></a>
+## Replace a lost workstation
+
+Use this **instead of** the practice restore. On the replacement Windows 11
+PC, prepare current WSL 2, PowerShell 7.4+ and the Windows project. Unlock
+your backup drive. Keep the old PC and any test copies offline. If the PC
+was stolen, revoke exposed credentials before reconnecting the replacement.
+
+Open PowerShell in the project folder. Disconnect networking and shared
+storage. Choose the backup you want. This command uses the original name
+so the Windows launcher can find it again.
+
+```powershell
+$backup = (Read-Host 'Paste the dated backup folder path').Trim('"')
+$name = 'AIW-Linux'
+.\bootstrap\windows\AiwLinuxBackup.ps1 Restore $backup -Name $name -InstallLocation "$HOME\$name" -OriginalOffline
+```
+
+For either restore, `-OriginalOffline` is your confirmation. It cannot stop
+another machine. The new folder under your Windows home must not exist.
+Allow space for another disk copy plus at least 1 GiB and room for growth.
+Never open the backup itself as a writable working disk.
+
+<a id="boot"></a>
+## Check the restored copy
+
+After **Import returned success**, stay in the same PowerShell window.
+The first command lists registrations. The second starts the restored Linux.
+
+```powershell
 wsl.exe --list --verbose
-```
-
-The command revalidates and imports a separate working copy. Never use
-import-in-place on backup media. No launch, replacement or cleanup is automatic.
-A rehearsal retains the original Linux identity and credentials. Keep it
-isolated and powered off before returning to production. After machine loss,
-retire or isolate the lost machine, revoke exposed credentials and restore
-directly under the original name on a clean host. Reconcile keys, ports,
-mounts and service endpoints before reconnecting.
-
-## 4. Verify the restored workstation
-
-On the isolated host, confirm WSL version 2 and the expected account
-(default aiw), marker and PID 1. Substitute your installed user if needed.
-
-```powershell
 wsl.exe -d $name -- id -un
 wsl.exe -d $name -u root -- cat /etc/aiw-linux-project-install
 wsl.exe -d $name -- ps -p 1 -o comm=
-wsl.exe -d $name -u aiw -- podman info --format '{{.Store.GraphRoot}}'
-wsl.exe -d $name -u aiw -- podman ps -aq
 ```
 
-Expect `aiw-linux-greenfield-v1` and `systemd`. Stop on a marker mismatch.
-Check [imported default user and boot settings](https://learn.microsoft.com/en-us/windows/wsl/wsl-config)
-in /etc/wsl.conf if root or another init appears. Confirm [user] default
-and [boot] systemd before a controlled restart. Verify rootless volumes,
-repositories and a known persistent OpenShell workspace file through the
-Linux operator. Confirm Codex configuration without displaying credentials.
-Only the original name supports the guarded Windows launcher. With a matching
-checkout and Linux revision, use `.\install-linux-workstation.ps1 -Action Verify`
-and repair the desktop link with `.\install-linux-workstation.ps1 -Action Shortcuts`.
-Do not change pins or overwrite markers to bypass a refusal.
+Look for version **2**, your usual Linux user (normally `aiw`),
+`aiw-linux-greenfield-v1` and `systemd`. Stop if the identity differs.
+For an unexpected user or startup setting, check
+[Microsoft’s /etc/wsl.conf guide](https://learn.microsoft.com/en-us/windows/wsl/wsl-config).
+Keep the identity file intact.
 
-## Scope and failures
+Open a shell with `wsl.exe -d $name`. Check a familiar project file,
+run `podman ps -a` as your normal user and check a saved file in a persistent
+OpenShell workspace. Check Codex settings without displaying credentials.
+Type `exit` to return to PowerShell.
 
-[Microsoft WSL export and import with --vhd](https://learn.microsoft.com/en-us/windows/wsl/basic-commands#export-a-distribution)
-cover the guest disk including homes, /etc, repositories, environments,
-Podman layers and OpenShell state stored there. Before backup check
-`findmnt -rn -o TARGET,FSTYPE`, the graph root above and bind sources for
-projects and volumes. Follow symlinks to their actual storage. Back up
-/mnt/c, other mounted disks, remote services, Windows launchers, DPAPI,
-.wslconfig and native hosting separately. RAM and active sessions are lost.
-[Issue #66](https://github.com/SomeSunlight/ai-workstation/issues/66) covers
-selective portability. The ai-workstation-linux operator and recovery docs
-should link here for WSL disaster recovery and identify custom storage paths.
+**Replacement only:** Review external drives, credentials and network
+services before reconnecting. With the matching Windows project and Linux
+revision, run `.\install-linux-workstation.ps1 -Action Verify`. If successful,
+run `.\install-linux-workstation.ps1 -Action Shortcuts` to rebuild the launcher.
 
-On access or capacity errors choose a writable local disk. For missing identity
-check account, registration and the expected ext4.vhdx layout. Never promote
-an .incomplete directory. Retry with a fresh export or another verified copy
-after a mismatch. Inspect failed imports and registrations before retrying.
-Nothing is pruned automatically.
+## What needs a separate backup?
 
-**Owner acceptance** — Record three separate results. Windows CI exercises
-mock transfers only. On Windows record WSL version, export completion,
-independent verification after copying and unchanged unrelated registrations.
-Only a separate isolated import, boot and persistent workspace check proves
-recovery. Record outcomes without private data.
+The [WSL disk export](https://learn.microsoft.com/en-us/windows/wsl/basic-commands#export-a-distribution)
+includes Linux home folders, settings, projects, Podman volumes and OpenShell
+data **stored on that disk**. It cannot save running sessions. Files under
+`/mnt/c`, other disks, network shares, Windows services, Windows credentials
+and Windows settings need their own protection. Check where your projects
+and container storage actually live. A link to an external file does not
+bring that file into the backup.
+
+## If something goes wrong
+
+| What you see | What to do |
+|---|---|
+| Disk in use or `ERROR_SHARING_VIOLATION` | Leave Linux stopped. Close tools using the disk and retry the same command. The script waits up to 60 seconds for disk access. |
+| A folder ending in `.incomplete` | Ignore it. Start a fresh backup. Never rename it to make it look complete. |
+| Missing file or checksum mismatch | Copy the entire folder again from a trusted source or try an older verified backup. |
+| Existing installation or failed import | Check `wsl.exe --list --verbose` and the destination folder. Leave existing data alone. Do not unregister anything to retry. |

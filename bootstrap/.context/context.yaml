@@ -9,7 +9,7 @@ compiler_version: "0.8.0"
 node:
   id: "f78265e4-e023-4d7a-9b26-9a917ef68a4a"
   name: "Bootstrap"
-  version: "0.2.5-draft"
+  version: "0.2.6-draft"
 
 # Accepted semantic Parent packages. Locators are discovery metadata; build uses only exact pins.
 parents: []
@@ -18,11 +18,11 @@ parents: []
 sources:
   - id: "aea56adf-2a26-43f0-b712-3bbeab7a3097"
     name: "ai-workstation"
-    version: "0.2.5"
+    version: "0.2.6"
     relationship: "parent"
     locator: ".."
-    normalized_digest: "9abb463bb5b59451b069c9dfd8b207e234191693104b381cda8f04a636034762"
-    package_digest: "825c0a80a360b0feaccf4b76e8f4032a25056b9215749ad7ab9f7c68ce0ddc9d"
+    normalized_digest: "6520f05e1fc0f2a9e259156722479772e9b4ae4b57acd9daa83fe1a04408b012"
+    package_digest: "5edc0ccb98cbf6d3bb4a56d973d9ace80d479640410a8147e90c14044844f417"
 
 # Direct informational References. Their Rules are not effective and they are not exported to Children.
 references: []
@@ -37,9 +37,9 @@ imports:
     why: "We want to use the same successful development workflow from context-canon for this project too. Feel free to use also other workflowss, if you like. Then put it here."
   - id: "aea56adf-2a26-43f0-b712-3bbeab7a3097"
     name: "ai-workstation"
-    version: "0.2.5"
-    normalized_digest: "9abb463bb5b59451b069c9dfd8b207e234191693104b381cda8f04a636034762"
-    package_digest: "825c0a80a360b0feaccf4b76e8f4032a25056b9215749ad7ab9f7c68ce0ddc9d"
+    version: "0.2.6"
+    normalized_digest: "6520f05e1fc0f2a9e259156722479772e9b4ae4b57acd9daa83fe1a04408b012"
+    package_digest: "5edc0ccb98cbf6d3bb4a56d973d9ace80d479640410a8147e90c14044844f417"
 
 # Elements authored in this Node's CONTEXT.src.md.
 local:
@@ -127,5 +127,5 @@ resources:
 
 # Exact deterministic identities. package_digest covers CONTEXT.md plus CONTEXT/ resources.
 package:
-  normalized_digest: "5e82e224fa572fbc17d601927435e94261d57290921d4e660264f4f7f982994d"
-  package_digest: "42fb671da2b67df3f33d227c7e87bb6dbb7fcfd30e676b5b2e99c7440bb69314"
+  normalized_digest: "2115e520d65214aad8dee3b3ba0c2c5331b93040b6f1c3b8e2e02a449647735e"
+  package_digest: "0c1eb447ad72fc87b0d87adf740cc11c7d24305cf52b770d0b4e83c0309ee08d"

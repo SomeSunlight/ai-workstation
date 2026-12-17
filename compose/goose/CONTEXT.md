@@ -8,13 +8,13 @@
 > Edit [CONTEXT.src.md](CONTEXT.src.md) instead.
 
 **Node:** Goose  
-**Context version:** `0.2.5-draft`
+**Context version:** `0.2.6-draft`
 
 **Resulting imported Contexts:**
 
-- **Development Workflow** — `0.3.0-draft` — via Parent Context **Containerized application runtimes** — Why: We want to use the same successful development workflow from context-canon for this project too. Feel free to use also other workflowss, if you like. Then put it here. — [inspect accepted carrier](../../.context/versions/4fec7812847a67a8/CONTEXT.md)
-- **ai-workstation** — `0.2.5` — via Parent Context **Containerized application runtimes** — [inspect accepted carrier](../../.context/versions/4fec7812847a67a8/CONTEXT.md)
-- **Containerized application runtimes** — `0.2.5-draft` — direct Parent Context — [inspect accepted carrier](../../.context/versions/4fec7812847a67a8/CONTEXT.md)
+- **Development Workflow** — `0.3.0-draft` — via Parent Context **Containerized application runtimes** — Why: We want to use the same successful development workflow from context-canon for this project too. Feel free to use also other workflowss, if you like. Then put it here. — [inspect accepted carrier](../../.context/versions/41e5a68b65e2a8c2/CONTEXT.md)
+- **ai-workstation** — `0.2.6` — via Parent Context **Containerized application runtimes** — [inspect accepted carrier](../../.context/versions/41e5a68b65e2a8c2/CONTEXT.md)
+- **Containerized application runtimes** — `0.2.6-draft` — direct Parent Context — [inspect accepted carrier](../../.context/versions/41e5a68b65e2a8c2/CONTEXT.md)
 
 ## Local Overview
 

@@ -1013,3 +1013,20 @@ forced a restart on retry and the stopped list alone did not establish disk rele
 Fast-run CLOSED. Offline tests, ContextCanon and release checks passed.
 CI and Windows lock fixture tracked in #95. Owner retest pending with guest
 already stopped. A successful live export and recovery remain unproven.
+
+### #93 / #95 — Operator guide after first live export
+
+Owner reports successful Windows backup (9,645,850,624-byte disk and manifest).
+Independent verification of a stored copy and recovery remain separate gates.
+Fast-run ACTIVE for guide and discoverability until the checked documentation candidate.
+
+- [x] Separate backup, copy verification, isolated rehearsal and replacement instructions.
+      Explain where the two files and encryption key belong, and account restrictions.
+- [x] Check examples against the tool, regenerate ContextCanon and run release checks.
+
+Cross-repository follow-up for ai-workstation-linux maintainers: link the
+Windows guide from operator/recovery docs and identify external storage.
+Selective OpenShell portability stays with #66. No Linux edits or pin changes.
+
+Fast-run CLOSED. Five PowerShell examples parsed, offline recovery fixtures,
+ContextCanon and release checks passed locally. Track CI in #95. No live restore.

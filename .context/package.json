@@ -2,8 +2,8 @@
   "changes": [],
   "compiler_version": "0.8.0",
   "digests": {
-    "normalized": "9abb463bb5b59451b069c9dfd8b207e234191693104b381cda8f04a636034762",
-    "package": "825c0a80a360b0feaccf4b76e8f4032a25056b9215749ad7ab9f7c68ce0ddc9d"
+    "normalized": "6520f05e1fc0f2a9e259156722479772e9b4ae4b57acd9daa83fe1a04408b012",
+    "package": "5edc0ccb98cbf6d3bb4a56d973d9ace80d479640410a8147e90c14044844f417"
   },
   "files": [
     {
@@ -13,7 +13,7 @@
     },
     {
       "path": "CONTEXT.md",
-      "sha256": "a4352619267f327b67aa900dcb5145d143bd6485658eed446ad423588e1ba226",
+      "sha256": "6e20be5eddc4d486dc817f6cb2c3da13d969c7e57f8412396cc8e64ab9f3e7b1",
       "size": 10400
     },
     {
@@ -38,8 +38,8 @@
     },
     {
       "path": "CONTEXT/references/n86fee10195c6f43/docs/aiw-linux-backup.md",
-      "sha256": "97510d7ce9e7831fe90a9145a40a7d6a4a7183e7828e43b53d3c0e7f1fe6c4b1",
-      "size": 6214
+      "sha256": "1394df737771d0edba9c44b217a137d588cbc8c697b6f428148727569fd39ef3",
+      "size": 9510
     },
     {
       "path": "CONTEXT/references/n86fee10195c6f43/docs/native-linux.md",
@@ -70,7 +70,7 @@
   "node": {
     "id": "aea56adf-2a26-43f0-b712-3bbeab7a3097",
     "name": "ai-workstation",
-    "version": "0.2.5"
+    "version": "0.2.6"
   },
   "parents": [],
   "removed_rules": [],

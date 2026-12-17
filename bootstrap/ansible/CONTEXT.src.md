@@ -1,5 +1,5 @@
 # Ansible host configuration — Local Context Source
-<!-- ctx:node id="ad9cbb59-ae04-4290-9c53-5d70cfefe434" name="Ansible host configuration" version="0.2.5-draft" -->
+<!-- ctx:node id="ad9cbb59-ae04-4290-9c53-5d70cfefe434" name="Ansible host configuration" version="0.2.6-draft" -->
 
 <!-- contextcanon:format Node
 Format: Node metadata follows the # title: ctx:node id="..." name="..." version="...". Preserve existing identity.
@@ -21,8 +21,8 @@ Details: CONTEXT-format.md
 -->
 
 <!-- contextcanon-placement-parent:start -->
-- [Bootstrap](..) — `0.2.5-draft` — `relationship=parent`
-  <!-- ctx:source id="f78265e4-e023-4d7a-9b26-9a917ef68a4a" version="0.2.5-draft" normalized-digest="5e82e224fa572fbc17d601927435e94261d57290921d4e660264f4f7f982994d" package-digest="42fb671da2b67df3f33d227c7e87bb6dbb7fcfd30e676b5b2e99c7440bb69314" -->
+- [Bootstrap](..) — `0.2.6-draft` — `relationship=parent`
+  <!-- ctx:source id="f78265e4-e023-4d7a-9b26-9a917ef68a4a" version="0.2.6-draft" normalized-digest="2115e520d65214aad8dee3b3ba0c2c5331b93040b6f1c3b8e2e02a449647735e" package-digest="0c1eb447ad72fc87b0d87adf740cc11c7d24305cf52b770d0b4e83c0309ee08d" -->
 <!-- contextcanon-placement-parent:end -->
 
 ## Local Overview
