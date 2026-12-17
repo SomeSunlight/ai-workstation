@@ -9,7 +9,7 @@ compiler_version: "0.8.0"
 node:
   id: "aea56adf-2a26-43f0-b712-3bbeab7a3097"
   name: "ai-workstation"
-  version: "0.2.3"
+  version: "0.2.8"
 
 # Accepted semantic Parent packages. Locators are discovery metadata; build uses only exact pins.
 parents: []
@@ -52,6 +52,7 @@ local:
     - {"id": "RULE-7E9AB1D9A8A0", "title": "Make operator workflows discoverable with little memorization", "group": "Onboarding placement"}
   changes: []
   topics:
+    - {"id": "TOPIC-39BB631F6A14", "title": "AIW-Linux backup and recovery"}
     - {"id": "ONB-FA47F00F43A9", "title": "Security reporting resource"}
     - {"id": "ONB-0513F8B51242", "title": "Troubleshooting guide"}
     - {"id": "ONB-716FC7DB282B", "title": "Public repository creation procedure"}
@@ -80,7 +81,7 @@ official:
     - {"id": "RULE-81304E42320A", "title": "Keep shipped product behavior general and English-language", "origin_node_id": "aea56adf-2a26-43f0-b712-3bbeab7a3097", "origin_node_name": "ai-workstation", "local": true, "overrides": []}
     - {"id": "RULE-7E9AB1D9A8A0", "title": "Make operator workflows discoverable with little memorization", "origin_node_id": "aea56adf-2a26-43f0-b712-3bbeab7a3097", "origin_node_name": "ai-workstation", "local": true, "overrides": []}
   removed_rules: []
-  topic_ids: ["CCW-TOPIC-CHANGE-WORKFLOW", "ONB-FA47F00F43A9", "ONB-0513F8B51242", "ONB-716FC7DB282B"]
+  topic_ids: ["CCW-TOPIC-CHANGE-WORKFLOW", "TOPIC-39BB631F6A14", "ONB-FA47F00F43A9", "ONB-0513F8B51242", "ONB-716FC7DB282B"]
   resource_root: "CONTEXT/"
 
 # Topic edges are explicit: kind is resource or context-node; intent is required or optional.
@@ -89,6 +90,12 @@ targets:
     intent: "required"
     kind: "resource"
     locator: "CONTEXT/references/c4c94726-3cc7-4df6-b779-72bbf9c06f40/nodes/library/development-workflow/docs/change-workflow.md"
+    target_node_id: null
+    target_node_name: null
+  - topic: "TOPIC-39BB631F6A14"
+    intent: "required"
+    kind: "resource"
+    locator: "CONTEXT/references/n86fee10195c6f43/docs/aiw-linux-backup.md"
     target_node_id: null
     target_node_name: null
   - topic: "ONB-FA47F00F43A9"
@@ -115,11 +122,12 @@ resources:
   - {"source": null, "published": "CONTEXT/references/c4c94726-3cc7-4df6-b779-72bbf9c06f40/nodes/library/development-workflow/docs/change-workflow.md"}
   - {"source": "CONTEXT.md", "published": "CONTEXT/references/n86fee10195c6f43/CONTEXT.md"}
   - {"source": "SECURITY.md", "published": "CONTEXT/references/n86fee10195c6f43/SECURITY.md"}
+  - {"source": "docs/aiw-linux-backup.md", "published": "CONTEXT/references/n86fee10195c6f43/docs/aiw-linux-backup.md"}
   - {"source": "docs/native-linux.md", "published": "CONTEXT/references/n86fee10195c6f43/docs/native-linux.md"}
   - {"source": "docs/repository-setup.md", "published": "CONTEXT/references/n86fee10195c6f43/docs/repository-setup.md"}
   - {"source": "docs/troubleshooting.md", "published": "CONTEXT/references/n86fee10195c6f43/docs/troubleshooting.md"}
 
 # Exact deterministic identities. package_digest covers CONTEXT.md plus CONTEXT/ resources.
 package:
-  normalized_digest: "2f565077baa4f83651279d9fa31b00727443e43d8be51d3568b320f2b29e78b7"
-  package_digest: "fb084389762c54d3e940f0b8fcd8552f66e843b4a1f9f4579cdcf36f9638462e"
+  normalized_digest: "74f69f7f435974c9a29396934c0c97996e1cd547361e33c8aba6d3f8c176beda"
+  package_digest: "8a83b9149abf33d5420ab4faba41f691d50c968dbf071d9968d5286ae524963c"

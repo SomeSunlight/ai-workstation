@@ -8,7 +8,7 @@
 > Edit [CONTEXT.src.md](CONTEXT.src.md) instead.
 
 **Node:** ai-workstation  
-**Context version:** `0.2.3`
+**Context version:** `0.2.8`
 
 **Resulting imported Contexts:**
 
@@ -150,6 +150,14 @@ When planning, resuming, checkpointing, reviewing, testing, finalizing, merging,
 - [`CONTEXT/references/c4c94726-3cc7-4df6-b779-72bbf9c06f40/nodes/library/development-workflow/docs/change-workflow.md`](CONTEXT/references/c4c94726-3cc7-4df6-b779-72bbf9c06f40/nodes/library/development-workflow/docs/change-workflow.md)
 
 ## Local Topics
+
+### AIW-Linux backup and recovery
+
+When backing up, validating or recovering the AIW-Linux WSL distribution, read the Windows recovery guide.
+
+**Required**
+
+- [`CONTEXT/references/n86fee10195c6f43/docs/aiw-linux-backup.md`](CONTEXT/references/n86fee10195c6f43/docs/aiw-linux-backup.md)
 
 ### Security reporting resource
 

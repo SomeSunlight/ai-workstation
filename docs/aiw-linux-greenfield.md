@@ -1,8 +1,7 @@
 # Greenfield AI Workstation Linux
 
-Review candidate for Linux Issue #20 and Windows Issue #91. Use an existing
-supported WSL platform; no global WSL update or restart is performed.
-From the Windows repository candidate:
+Use an existing supported WSL platform. The installer leaves global WSL
+settings unchanged. Run this from the Windows project folder:
 
 ```powershell
 pwsh -File .\install-linux-workstation.ps1
@@ -18,13 +17,13 @@ Open the launcher, run `aiw` and follow the Linux operator guide.
 No migration, unregister, reset, or production Windows service changes.
 `-Action Status`, `-Action Verify` and `-Action Shortcuts` address only AIW-Linux.
 
-Live WSL creation, authentication, sandbox isolation and reboot/session
-persistence require owner acceptance. Do not merge automatically.
+The installer uses the exact revision in [the Linux project configuration](../config/linux-project.json).
+Updating Windows files alone does not upgrade an existing Linux checkout.
 
 ## Resume the December 15 interrupted acceptance install
 
 Only for the already-created, installer-owned test distribution whose host
-installation stopped at the sudo prompt. After updating the Windows PR checkout,
+installation stopped at the sudo prompt. After updating the Windows checkout,
 explicitly advance its clean Linux checkout to the corrected immutable pin.
 This is a development retest, not a supported installed-product migration.
 In PowerShell, open the dedicated Linux user shell:

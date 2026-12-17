@@ -147,6 +147,10 @@ jobs:
       - name: Verify separate NemoClaw penguin and installer profile (offline)
         shell: pwsh
         run: ./tests/windows/nemoclaw-profile.ps1
+      - name: Exercise AIW-Linux backup and recovery without WSL
+        shell: pwsh
+        run: ./tests/windows/aiw-linux-backup.ps1
+
       - name: Verify pinned Windows-to-Linux handoff without real WSL
         shell: pwsh
         run: ./tests/windows/linux-project-contract.ps1

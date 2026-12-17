@@ -1,6 +1,17 @@
 # AI Workstation Current State
 
-## Current #64 operator UX branch (2026-11-12)
+## Accepted AIW-Linux bootstrap (#91)
+
+The owner squash-merged [PR #92](https://github.com/SomeSunlight/ai-workstation/pull/92)
+as `f5b5819bfd74ed3791a0c3e25e06b8ec305e129d` after successful workstation use.
+The [Windows bootstrap](docs/aiw-linux-greenfield.md) installs the dedicated
+AIW-Linux WSL2 distribution and a single desktop launcher. The installer
+checks the greenfield identity and the exact Linux revision in
+[config/linux-project.json](config/linux-project.json). The accepted pin
+remains `ae9bf8b8d9dc80c70e0d2004ba7d7a76e7a66caa`. Linux PR #21 landed
+at a different revision. Changing the pin requires separate review.
+
+## Historical #64 operator UX branch (2026-11-12)
 
 PR #60 has been squash-merged to `main`; #64 is being implemented in independent
 reviewable slices. First branch `feat/64-sandbox-operator-ux` now adds a **single operator cockpit**

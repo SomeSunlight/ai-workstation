@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### AIW-Linux on Windows ([PR #92](https://github.com/SomeSunlight/ai-workstation/pull/92))
+
+- Added a dedicated WSL2 installer and desktop launcher for AIW-Linux.
+  The installer checks the distribution identity and pinned Linux revision
+  before handing off to the Linux project.
+
 ### Accepted ContextCanon and Windows installer checkpoint (PR #42; 2026-11-03)
 
 - Owner tested and accepted [PR #42](https://github.com/SomeSunlight/ai-workstation/pull/42), merged as `49e8d67246763b83502f58fb4f6628e0801c76fb`: generic English-language, platform-neutral project rules and concise, discoverable operator guidance.

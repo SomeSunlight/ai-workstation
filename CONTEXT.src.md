@@ -1,5 +1,5 @@
 # ai-workstation — Local Context Source
-<!-- ctx:node id="aea56adf-2a26-43f0-b712-3bbeab7a3097" name="ai-workstation" version="0.2.3" adapters="agents,goose" -->
+<!-- ctx:node id="aea56adf-2a26-43f0-b712-3bbeab7a3097" name="ai-workstation" version="0.2.8" adapters="agents,goose" -->
 
 <!-- contextcanon:format Node
 Format: Node metadata follows the # title: ctx:node id="..." name="..." version="...". Preserve existing identity.
@@ -110,6 +110,15 @@ Details: CONTEXT-format.md
 -->
 
 <!-- contextcanon-placement-topics:start -->
+### AIW-Linux backup and recovery
+
+When backing up, validating or recovering the AIW-Linux WSL distribution, read the Windows recovery guide.
+
+Required:
+- Resource: `docs/aiw-linux-backup.md`
+  <!-- ctx:resource id="RESOURCE-C31C6CA6842A" -->
+<!-- ctx:topic id="TOPIC-39BB631F6A14" -->
+
 ### Security reporting resource
 
 When reporting a vulnerability or checking the project security-reporting procedure, read the security document.
