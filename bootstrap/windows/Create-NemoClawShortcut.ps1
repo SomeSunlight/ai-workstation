@@ -13,19 +13,37 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $linuxWorkdir = 'ai-workstation-linux'
 if ($IndependentLinuxProject) {
-    # This selection only affects a new standalone WSL target, never old penguins.
-    if ($DistroName -in @('Ubuntu-24.04','Ubuntu-26.04','AIW-Nemo')) {
-        throw "Refusing independent Linux launcher for protected distro '$DistroName'."
-    }
+    if ($DistroName -cne 'AIW-Linux') { throw 'Only AIW-Linux is authorized.' }
     $manifest = Get-Content -LiteralPath (Join-Path $PSScriptRoot '../../config/linux-project.json') -Raw | ConvertFrom-Json
-    if ($manifest.schemaVersion -ne 1 -or
-        $manifest.contract -cne 'linux-native-install-status-verify-v1' -or
-        $manifest.project -cne 'ai-workstation-linux' -or
-        $manifest.repository -cne 'https://github.com/SomeSunlight/ai-workstation-linux.git' -or
-        [string]$manifest.workdir -cnotmatch '^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$') {
-        throw 'Invalid independent Linux project manifest; shortcut not created.'
+    if ($manifest.schemaVersion -ne 2 -or $manifest.distro -cne 'AIW-Linux' -or
+        $manifest.contract -cne 'aiw-linux-greenfield-v1' -or $manifest.workdir -cne 'ai-workstation-linux') {
+        throw 'Invalid greenfield manifest.'
     }
-    $linuxWorkdir = [string]$manifest.workdir
+    $shell = New-Object -ComObject WScript.Shell
+    $pwshExe = Join-Path $PSHOME 'pwsh.exe'
+    $launcher = Join-Path $LauncherDirectory 'AIW-Linux.ps1'
+    $shortcutPath = Join-Path $DesktopDirectory 'AI Workstation Linux.lnk'
+    $description = 'AIW greenfield Linux: AIW-Linux'
+    $arguments = '-NoLogo -NoProfile -File "{0}" -LinuxUser "{1}"' -f $launcher, $LinuxUser
+    if (Test-Path -LiteralPath $shortcutPath) {
+        $existing = $shell.CreateShortcut($shortcutPath)
+        if ($existing.Description -cne $description -or $existing.TargetPath -ine $pwshExe -or $existing.Arguments -cne $arguments) {
+            throw "Refusing to overwrite unrelated or customized shortcut: $shortcutPath"
+        }
+    }
+    New-Item -ItemType Directory -Path $LauncherDirectory,$DesktopDirectory -Force | Out-Null
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Launch-AiwLinux.ps1') -Destination $launcher -Force
+    $icon = Join-Path $LauncherDirectory 'aiw-linux.ico'
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'nemoclaw-hermes.ico') -Destination $icon -Force
+    $shortcut = $shell.CreateShortcut($shortcutPath)
+    $shortcut.TargetPath = $pwshExe
+    $shortcut.Arguments = $arguments
+    $shortcut.Description = $description
+    $shortcut.IconLocation = "$icon,0"
+    $shortcut.WorkingDirectory = $env:USERPROFILE
+    $shortcut.Save()
+    Write-Host "Ready: $shortcutPath"
+    return
 }
 $wslExe = Join-Path $env:WINDIR 'System32\wsl.exe'
 $pwshExe = Join-Path $PSHOME 'pwsh.exe'

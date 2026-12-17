@@ -12,11 +12,10 @@
 [CmdletBinding()]
 param(
     [ValidateSet('Install', 'Status', 'Verify', 'Shortcuts')][string]$Action = 'Install',
-    [ValidatePattern('^[A-Za-z0-9][A-Za-z0-9._-]*$')][string]$DistroName = 'AIW-Nemo-New',
-    [string]$InstallLocation = 'C:\WSL\AIW-Nemo-New',
-    [ValidatePattern('^[a-z_][a-z0-9_-]*$')][string]$LinuxUser = 'moresunlight',
+    [ValidateSet('AIW-Linux')][string]$DistroName = 'AIW-Linux',
+    [string]$InstallLocation = 'C:\WSL\AIW-Linux',
+    [ValidatePattern('^[a-z_][a-z0-9_-]*$')][string]$LinuxUser = 'aiw',
     [switch]$NoShortcuts,
-    [switch]$SkipOnboarding,
     [switch]$NoAutomaticRestart
 )
 Set-StrictMode -Version Latest
@@ -24,6 +23,6 @@ $ErrorActionPreference = 'Stop'
 & (Join-Path $PSScriptRoot 'install-nemoclaw.ps1') `
     -Action $Action -DistroName $DistroName -InstallLocation $InstallLocation `
     -LinuxUser $LinuxUser -IndependentLinuxProject `
-    -NoShortcuts:$NoShortcuts -SkipOnboarding:$SkipOnboarding `
+    -NoShortcuts:$NoShortcuts -SkipOnboarding `
     -NoAutomaticRestart:$NoAutomaticRestart
 if (-not $?) { exit 1 }
