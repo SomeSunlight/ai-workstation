@@ -8,7 +8,8 @@ You can do all of this while using your usual AIW-Linux.
 |---|---|---|
 | [Make a backup](#save) | Yes | Stop it first |
 | [Check a backup or a copy](#check) | Yes | Yes |
-| [Try starting a restored copy](#practice) | Yes, on the original PC | Keep it off throughout the test |
+| [Inspect a local restore in the read-only aiw menu](#local-recovery) | **Planned only** ([#97](https://github.com/SomeSunlight/ai-workstation/issues/97)) | Never run both copies together |
+| [Try a restore on an isolated PC or VM](#practice) | Yes, on the original PC | Keep it off throughout the test |
 | [Replace a lost installation](#replace) | Keep any surviving original isolated | No |
 
 Use **PowerShell 7.4 or later on Windows**, in the ai-workstation folder
@@ -125,15 +126,32 @@ was created or changed. You
 can stop here for a routine check. Only a restore test shows whether Linux
 boots and your work is usable.
 
+<a id="local-recovery"></a>
+## Planned: Restore on this PC and inspect the copy in a read-only aiw menu
+
+**Not available yet.** [Issue #97](https://github.com/SomeSunlight/ai-workstation/issues/97)
+tracks this feature. Until then, you can [check the backup files](#check)
+on this PC or [try a restore on an isolated PC or VM](#practice).
+
+The plan is to keep your original AIW-Linux installed and restore the backup
+under a separate name in a new folder. You could then browse old projects,
+review settings and compare installed versions. The original and the copy
+must be prevented from running at the same time.
+
+A prominent **BACKUP** warning would help you recognize the recovery terminal
+and every `aiw` menu. **Read-only would apply only to the menu.** Actions
+that change data would be disabled there. The restored disk would remain
+writable. Direct `aiw` commands, shell commands and tools such as Codex
+could still change files or contact external services.
+
 <a id="practice"></a>
-## Try a restore while keeping the original
+## Try a restore on an isolated PC or VM
 
 **Can I try it in my usual Windows account?** No. The script refuses to
 import if that account already has `AIW-Linux` or any name starting with
 `AIW-Linux-`. Stopping it or choosing a different target name does not
 remove this protection. **Never unregister your original to make room.**
-A [local rehearsal on the same Windows installation](https://github.com/SomeSunlight/ai-workstation/issues/97)
-is a future proposal. Never run the original and restored copy together.
+Never run the original and restored copy together.
 
 Use a spare Windows 11 PC with current WSL 2 or an isolated Windows VM
 where WSL 2 already works. A second physical PC is optional. A different

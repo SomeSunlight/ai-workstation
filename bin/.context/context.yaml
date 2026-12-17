@@ -9,7 +9,7 @@ compiler_version: "0.8.0"
 node:
   id: "6417ee7c-a9d0-40c7-ada3-6762d4a3900b"
   name: "aiw operator interface"
-  version: "0.2.7-draft"
+  version: "0.2.8-draft"
 
 # Accepted semantic Parent packages. Locators are discovery metadata; build uses only exact pins.
 parents: []
@@ -18,11 +18,11 @@ parents: []
 sources:
   - id: "aea56adf-2a26-43f0-b712-3bbeab7a3097"
     name: "ai-workstation"
-    version: "0.2.7"
+    version: "0.2.8"
     relationship: "parent"
     locator: ".."
-    normalized_digest: "f2671de54b5b94b905d2bc07a5f9310b3d9abb796b6ba163e24a363107863c41"
-    package_digest: "eb992aa6dcc42c737f3f32caaa688c9b1b0725a53c8a144ba5f7a82799362429"
+    normalized_digest: "74f69f7f435974c9a29396934c0c97996e1cd547361e33c8aba6d3f8c176beda"
+    package_digest: "8a83b9149abf33d5420ab4faba41f691d50c968dbf071d9968d5286ae524963c"
 
 # Direct informational References. Their Rules are not effective and they are not exported to Children.
 references: []
@@ -37,9 +37,9 @@ imports:
     why: "We want to use the same successful development workflow from context-canon for this project too. Feel free to use also other workflowss, if you like. Then put it here."
   - id: "aea56adf-2a26-43f0-b712-3bbeab7a3097"
     name: "ai-workstation"
-    version: "0.2.7"
-    normalized_digest: "f2671de54b5b94b905d2bc07a5f9310b3d9abb796b6ba163e24a363107863c41"
-    package_digest: "eb992aa6dcc42c737f3f32caaa688c9b1b0725a53c8a144ba5f7a82799362429"
+    version: "0.2.8"
+    normalized_digest: "74f69f7f435974c9a29396934c0c97996e1cd547361e33c8aba6d3f8c176beda"
+    package_digest: "8a83b9149abf33d5420ab4faba41f691d50c968dbf071d9968d5286ae524963c"
 
 # Elements authored in this Node's CONTEXT.src.md.
 local:
@@ -121,5 +121,5 @@ resources:
 
 # Exact deterministic identities. package_digest covers CONTEXT.md plus CONTEXT/ resources.
 package:
-  normalized_digest: "44670a1fe535e0142b8caf61cbd4bfa556397ea32d19c8f4f3cac79932dc8d0b"
-  package_digest: "754e8e35826463f9df9a413bdb5a9aa8167bae3c78c06bcf6594e0f7ad8033f0"
+  normalized_digest: "54e78dc0c8955f6975a5fa2a9deeaca95d6195fde5d73f4702bc98f49cecb030"
+  package_digest: "27e826f721bd4a3cf11f99c6e30179809e1fb8ff779d07dd90d71e8e32798c49"

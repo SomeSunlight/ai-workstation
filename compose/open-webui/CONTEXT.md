@@ -8,13 +8,13 @@
 > Edit [CONTEXT.src.md](CONTEXT.src.md) instead.
 
 **Node:** Open WebUI  
-**Context version:** `0.2.7-draft`
+**Context version:** `0.2.8-draft`
 
 **Resulting imported Contexts:**
 
-- **Development Workflow** — `0.3.0-draft` — via Parent Context **Containerized application runtimes** — Why: We want to use the same successful development workflow from context-canon for this project too. Feel free to use also other workflowss, if you like. Then put it here. — [inspect accepted carrier](../../.context/versions/2393cde5777a0ae5/CONTEXT.md)
-- **ai-workstation** — `0.2.7` — via Parent Context **Containerized application runtimes** — [inspect accepted carrier](../../.context/versions/2393cde5777a0ae5/CONTEXT.md)
-- **Containerized application runtimes** — `0.2.7-draft` — direct Parent Context — [inspect accepted carrier](../../.context/versions/2393cde5777a0ae5/CONTEXT.md)
+- **Development Workflow** — `0.3.0-draft` — via Parent Context **Containerized application runtimes** — Why: We want to use the same successful development workflow from context-canon for this project too. Feel free to use also other workflowss, if you like. Then put it here. — [inspect accepted carrier](../../.context/versions/b8f70a5cd9194513/CONTEXT.md)
+- **ai-workstation** — `0.2.8` — via Parent Context **Containerized application runtimes** — [inspect accepted carrier](../../.context/versions/b8f70a5cd9194513/CONTEXT.md)
+- **Containerized application runtimes** — `0.2.8-draft` — direct Parent Context — [inspect accepted carrier](../../.context/versions/b8f70a5cd9194513/CONTEXT.md)
 
 ## Local Overview
 

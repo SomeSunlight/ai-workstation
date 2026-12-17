@@ -1,5 +1,5 @@
 # Bootstrap — Local Context Source
-<!-- ctx:node id="f78265e4-e023-4d7a-9b26-9a917ef68a4a" name="Bootstrap" version="0.2.7-draft" -->
+<!-- ctx:node id="f78265e4-e023-4d7a-9b26-9a917ef68a4a" name="Bootstrap" version="0.2.8-draft" -->
 
 <!-- contextcanon:format Node
 Format: Node metadata follows the # title: ctx:node id="..." name="..." version="...". Preserve existing identity.
@@ -21,8 +21,8 @@ Details: CONTEXT-format.md
 -->
 
 <!-- contextcanon-placement-parent:start -->
-- [ai-workstation](..) — `0.2.7` — `relationship=parent`
-  <!-- ctx:source id="aea56adf-2a26-43f0-b712-3bbeab7a3097" version="0.2.7" normalized-digest="f2671de54b5b94b905d2bc07a5f9310b3d9abb796b6ba163e24a363107863c41" package-digest="eb992aa6dcc42c737f3f32caaa688c9b1b0725a53c8a144ba5f7a82799362429" -->
+- [ai-workstation](..) — `0.2.8` — `relationship=parent`
+  <!-- ctx:source id="aea56adf-2a26-43f0-b712-3bbeab7a3097" version="0.2.8" normalized-digest="74f69f7f435974c9a29396934c0c97996e1cd547361e33c8aba6d3f8c176beda" package-digest="8a83b9149abf33d5420ab4faba41f691d50c968dbf071d9968d5286ae524963c" -->
 <!-- contextcanon-placement-parent:end -->
 
 ## Local Overview

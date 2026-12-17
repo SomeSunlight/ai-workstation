@@ -1043,3 +1043,8 @@ Fast-run ACTIVE for documentation only through checked guide and CI handoff.
 
 Fast-run CLOSED. All five examples parse. Mocked recovery, ContextCanon and
 release checks passed. Track CI on #95. No code changes or live restore.
+
+### #93 / #95 — Make planned recovery mode discoverable
+
+- [x] Link a dedicated #97 chapter from the guide overview, distinguish menu-only
+      protection from current restore options, and check generated packages.

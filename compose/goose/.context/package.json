@@ -2,8 +2,8 @@
   "changes": [],
   "compiler_version": "0.8.0",
   "digests": {
-    "normalized": "d27a6a29e149feb3db0e4d14ccf3ab77eaa8f2e0d7d48ec0345878658c59ef97",
-    "package": "1b0f14283da1c93990d76882573669d3f4a60f5126222d41e0ff54ef9a585dd4"
+    "normalized": "5216262fda51b76bdef16fb8799240c3054159e1461bb4691bc1dfa8a263a70d",
+    "package": "81b8c1e98af4f96966b9ae83b96faf0d2e9ed8c7d4aecb91459550c72dda985d"
   },
   "files": [
     {
@@ -13,7 +13,7 @@
     },
     {
       "path": "CONTEXT.md",
-      "sha256": "d072bd11b1e082f83968d93a2b35206c88fca3521cf106351550082ec531479b",
+      "sha256": "e03cbf53f114547c7d1a4bbeef88dbfa6dff488af56f13e73b89f1ac4b022244",
       "size": 12568
     },
     {
@@ -38,8 +38,8 @@
     },
     {
       "path": "CONTEXT/references/n86fee10195c6f43/docs/aiw-linux-backup.md",
-      "sha256": "eefbd5cba81fa26aee81f3cd558b642c73e7ea25e4a766cedd9a78c61cc71ea5",
-      "size": 11499
+      "sha256": "71a202c101429b59258874ceb2c1c6a9da13e75a60573d18094b47b5c4dc9f9e",
+      "size": 12531
     },
     {
       "path": "CONTEXT/references/n86fee10195c6f43/docs/native-linux.md",
@@ -69,24 +69,24 @@
     {
       "id": "aea56adf-2a26-43f0-b712-3bbeab7a3097",
       "name": "ai-workstation",
-      "normalized_digest": "f2671de54b5b94b905d2bc07a5f9310b3d9abb796b6ba163e24a363107863c41",
-      "package_digest": "eb992aa6dcc42c737f3f32caaa688c9b1b0725a53c8a144ba5f7a82799362429",
-      "version": "0.2.7",
+      "normalized_digest": "74f69f7f435974c9a29396934c0c97996e1cd547361e33c8aba6d3f8c176beda",
+      "package_digest": "8a83b9149abf33d5420ab4faba41f691d50c968dbf071d9968d5286ae524963c",
+      "version": "0.2.8",
       "why": null
     },
     {
       "id": "90dd976e-8753-495b-a631-d708b13878d1",
       "name": "Containerized application runtimes",
-      "normalized_digest": "ce6693d8204b328b070868d7fd17feff9457ecb1f697466404f89db184ce07a3",
-      "package_digest": "0da2de557eda61c45f64422960491f9df2191ca134f12e4585b705b59b41ec62",
-      "version": "0.2.7-draft",
+      "normalized_digest": "0848fc29cd679190c49a8bad17b96a3ac595d4a05f0fad91d4be316c21ace609",
+      "package_digest": "8cc540b80b5e4f44a9aa1b738369dcb467a3accc68e4cd41b00a5f4bc22fc44f",
+      "version": "0.2.8-draft",
       "why": null
     }
   ],
   "node": {
     "id": "3fd2ae4e-d712-4232-917a-7059b03a3cd4",
     "name": "Goose",
-    "version": "0.2.7-draft"
+    "version": "0.2.8-draft"
   },
   "parents": [],
   "removed_rules": [],
@@ -407,10 +407,10 @@
     {
       "id": "90dd976e-8753-495b-a631-d708b13878d1",
       "name": "Containerized application runtimes",
-      "normalized_digest": "ce6693d8204b328b070868d7fd17feff9457ecb1f697466404f89db184ce07a3",
-      "package_digest": "0da2de557eda61c45f64422960491f9df2191ca134f12e4585b705b59b41ec62",
+      "normalized_digest": "0848fc29cd679190c49a8bad17b96a3ac595d4a05f0fad91d4be316c21ace609",
+      "package_digest": "8cc540b80b5e4f44a9aa1b738369dcb467a3accc68e4cd41b00a5f4bc22fc44f",
       "relationship": "parent",
-      "version": "0.2.7-draft",
+      "version": "0.2.8-draft",
       "why": null
     }
   ],

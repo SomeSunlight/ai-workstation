@@ -1,5 +1,5 @@
 # Open WebUI — Local Context Source
-<!-- ctx:node id="dbf13d04-e686-4cda-9434-c439e23bb400" name="Open WebUI" version="0.2.7-draft" -->
+<!-- ctx:node id="dbf13d04-e686-4cda-9434-c439e23bb400" name="Open WebUI" version="0.2.8-draft" -->
 
 <!-- contextcanon:format Node
 Format: Node metadata follows the # title: ctx:node id="..." name="..." version="...". Preserve existing identity.
@@ -21,8 +21,8 @@ Details: CONTEXT-format.md
 -->
 
 <!-- contextcanon-placement-parent:start -->
-- [Containerized application runtimes](..) — `0.2.7-draft` — `relationship=parent`
-  <!-- ctx:source id="90dd976e-8753-495b-a631-d708b13878d1" version="0.2.7-draft" normalized-digest="ce6693d8204b328b070868d7fd17feff9457ecb1f697466404f89db184ce07a3" package-digest="0da2de557eda61c45f64422960491f9df2191ca134f12e4585b705b59b41ec62" -->
+- [Containerized application runtimes](..) — `0.2.8-draft` — `relationship=parent`
+  <!-- ctx:source id="90dd976e-8753-495b-a631-d708b13878d1" version="0.2.8-draft" normalized-digest="0848fc29cd679190c49a8bad17b96a3ac595d4a05f0fad91d4be316c21ace609" package-digest="8cc540b80b5e4f44a9aa1b738369dcb467a3accc68e4cd41b00a5f4bc22fc44f" -->
 <!-- contextcanon-placement-parent:end -->
 
 ## Local Overview

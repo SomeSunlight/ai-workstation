@@ -2,8 +2,8 @@
   "changes": [],
   "compiler_version": "0.8.0",
   "digests": {
-    "normalized": "68fae694e990664387a61fd701c77e4790d1ea620738378f70c5ca6ddd0a56f5",
-    "package": "d1e00c8e3dade761cbbc69fd6e3eba497ce2540934e336c20293751fbcfab33c"
+    "normalized": "783c934f48d3c57f6d2a4347e16cccc76762fdfb850779b5848b28b1407359cd",
+    "package": "3a91a2479ece552e1e5f22540e9452183aa864950abfe8d6c6a65350add0266a"
   },
   "files": [
     {
@@ -13,7 +13,7 @@
     },
     {
       "path": "CONTEXT.md",
-      "sha256": "d2981cd87e81285940f458c22538b21f69831c715c24b88db9d7929110125d43",
+      "sha256": "e4afc25c1c3391bbba8dc74ec249e876208d0eb02a044bc4686e0d82ad93a0e4",
       "size": 11263
     },
     {
@@ -38,8 +38,8 @@
     },
     {
       "path": "CONTEXT/references/n86fee10195c6f43/docs/aiw-linux-backup.md",
-      "sha256": "eefbd5cba81fa26aee81f3cd558b642c73e7ea25e4a766cedd9a78c61cc71ea5",
-      "size": 11499
+      "sha256": "71a202c101429b59258874ceb2c1c6a9da13e75a60573d18094b47b5c4dc9f9e",
+      "size": 12531
     },
     {
       "path": "CONTEXT/references/n86fee10195c6f43/docs/native-linux.md",
@@ -69,24 +69,24 @@
     {
       "id": "aea56adf-2a26-43f0-b712-3bbeab7a3097",
       "name": "ai-workstation",
-      "normalized_digest": "f2671de54b5b94b905d2bc07a5f9310b3d9abb796b6ba163e24a363107863c41",
-      "package_digest": "eb992aa6dcc42c737f3f32caaa688c9b1b0725a53c8a144ba5f7a82799362429",
-      "version": "0.2.7",
+      "normalized_digest": "74f69f7f435974c9a29396934c0c97996e1cd547361e33c8aba6d3f8c176beda",
+      "package_digest": "8a83b9149abf33d5420ab4faba41f691d50c968dbf071d9968d5286ae524963c",
+      "version": "0.2.8",
       "why": null
     },
     {
       "id": "f78265e4-e023-4d7a-9b26-9a917ef68a4a",
       "name": "Bootstrap",
-      "normalized_digest": "f6217b7a4db0c091a6c9a1c6c0eb121d4d6775765ee5ed90273c4565d81e392a",
-      "package_digest": "3f96395b7f432fe9c4c478ee70f8061bc890242be82a8fe47f52c526bd11d1e1",
-      "version": "0.2.7-draft",
+      "normalized_digest": "1f5fa774da9beda845e080c39f7ec2ef2c55efef3c78b436e9b709ba9f6f049c",
+      "package_digest": "ca491140d1a024886947df0cbda402ece7d271c8c2f13e679a4dab003b137feb",
+      "version": "0.2.8-draft",
       "why": null
     }
   ],
   "node": {
     "id": "ad9cbb59-ae04-4290-9c53-5d70cfefe434",
     "name": "Ansible host configuration",
-    "version": "0.2.7-draft"
+    "version": "0.2.8-draft"
   },
   "parents": [],
   "removed_rules": [],
@@ -357,10 +357,10 @@
     {
       "id": "f78265e4-e023-4d7a-9b26-9a917ef68a4a",
       "name": "Bootstrap",
-      "normalized_digest": "f6217b7a4db0c091a6c9a1c6c0eb121d4d6775765ee5ed90273c4565d81e392a",
-      "package_digest": "3f96395b7f432fe9c4c478ee70f8061bc890242be82a8fe47f52c526bd11d1e1",
+      "normalized_digest": "1f5fa774da9beda845e080c39f7ec2ef2c55efef3c78b436e9b709ba9f6f049c",
+      "package_digest": "ca491140d1a024886947df0cbda402ece7d271c8c2f13e679a4dab003b137feb",
       "relationship": "parent",
-      "version": "0.2.7-draft",
+      "version": "0.2.8-draft",
       "why": null
     }
   ],

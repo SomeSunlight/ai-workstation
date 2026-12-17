@@ -9,7 +9,7 @@ compiler_version: "0.8.0"
 node:
   id: "dbf13d04-e686-4cda-9434-c439e23bb400"
   name: "Open WebUI"
-  version: "0.2.7-draft"
+  version: "0.2.8-draft"
 
 # Accepted semantic Parent packages. Locators are discovery metadata; build uses only exact pins.
 parents: []
@@ -18,11 +18,11 @@ parents: []
 sources:
   - id: "90dd976e-8753-495b-a631-d708b13878d1"
     name: "Containerized application runtimes"
-    version: "0.2.7-draft"
+    version: "0.2.8-draft"
     relationship: "parent"
     locator: ".."
-    normalized_digest: "ce6693d8204b328b070868d7fd17feff9457ecb1f697466404f89db184ce07a3"
-    package_digest: "0da2de557eda61c45f64422960491f9df2191ca134f12e4585b705b59b41ec62"
+    normalized_digest: "0848fc29cd679190c49a8bad17b96a3ac595d4a05f0fad91d4be316c21ace609"
+    package_digest: "8cc540b80b5e4f44a9aa1b738369dcb467a3accc68e4cd41b00a5f4bc22fc44f"
 
 # Direct informational References. Their Rules are not effective and they are not exported to Children.
 references: []
@@ -37,14 +37,14 @@ imports:
     why: "We want to use the same successful development workflow from context-canon for this project too. Feel free to use also other workflowss, if you like. Then put it here."
   - id: "aea56adf-2a26-43f0-b712-3bbeab7a3097"
     name: "ai-workstation"
-    version: "0.2.7"
-    normalized_digest: "f2671de54b5b94b905d2bc07a5f9310b3d9abb796b6ba163e24a363107863c41"
-    package_digest: "eb992aa6dcc42c737f3f32caaa688c9b1b0725a53c8a144ba5f7a82799362429"
+    version: "0.2.8"
+    normalized_digest: "74f69f7f435974c9a29396934c0c97996e1cd547361e33c8aba6d3f8c176beda"
+    package_digest: "8a83b9149abf33d5420ab4faba41f691d50c968dbf071d9968d5286ae524963c"
   - id: "90dd976e-8753-495b-a631-d708b13878d1"
     name: "Containerized application runtimes"
-    version: "0.2.7-draft"
-    normalized_digest: "ce6693d8204b328b070868d7fd17feff9457ecb1f697466404f89db184ce07a3"
-    package_digest: "0da2de557eda61c45f64422960491f9df2191ca134f12e4585b705b59b41ec62"
+    version: "0.2.8-draft"
+    normalized_digest: "0848fc29cd679190c49a8bad17b96a3ac595d4a05f0fad91d4be316c21ace609"
+    package_digest: "8cc540b80b5e4f44a9aa1b738369dcb467a3accc68e4cd41b00a5f4bc22fc44f"
 
 # Elements authored in this Node's CONTEXT.src.md.
 local:
@@ -140,5 +140,5 @@ resources:
 
 # Exact deterministic identities. package_digest covers CONTEXT.md plus CONTEXT/ resources.
 package:
-  normalized_digest: "38c4a6493bb86644188f4d3e32d861d5cd884620c9c87d0f9560f0d6898edb69"
-  package_digest: "2c4c251129bfb5e475b6f121ad3f8d3c0e12682ec792fcd4a546a2ae1228c55c"
+  normalized_digest: "fa037d9fe281a6979fe9e5366f8e0cb7a5dce34f9f500fe3d45a41cce56e0a32"
+  package_digest: "215afaa1b2adb564bf51aa57211c281b2faf8944a18b7a5d12b0b1fd609acfa4"
