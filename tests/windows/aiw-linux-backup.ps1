@@ -21,10 +21,11 @@ function Get-AiwNames([switch]$Running) {
 }
 function Get-AiwDisk { Get-Item -LiteralPath $tool }
 function Get-AiwSpace($Directory) { $fixture.space }
-function Get-AiwProbe {
-    if (!$fixture.identity) { throw 'Unknown marker' }
-    'verified','workloads','external'
+function Test-AiwDiskReleased($File) {
+    $fixture.probes++
+    return $fixture.probes -gt $fixture.locked
 }
+function Start-Sleep($Seconds) { $fixture.sleeps++ }
 function Invoke-AiwTransfer([string[]]$Arguments) {
     $fixture.calls++
     if ($Arguments[0] -eq '--export') {
@@ -38,26 +39,32 @@ function Invoke-AiwTransfer([string[]]$Arguments) {
     }
 }
 '@ | Set-Content -LiteralPath (Join-Path $work 'AiwBackupHost.ps1')
-    $fixture = @{ names = @('Ubuntu-24.04'); running = $true; space = 0; identity = $false; calls = 0; fail = $true }
-    Reject { & $tool Backup $work } 'Open the intended'
+    $fixture = @{ names = @('Ubuntu-24.04'); running = $true; space = 0; locked = 0; probes = 0; sleeps = 0; calls = 0; fail = $true }
+    Reject { & $tool Backup $work } 'not registered'
     $fixture.names += 'AIW-Linux'
-    Reject { & $tool Backup $work } 'Unknown marker'
-    $fixture.running = $fixture.identity = $true
+    Reject { & $tool Backup $work } 'is running'
     Reject { & $tool Backup $work } 'Insufficient'
     $fixture.space = 10GB
-    $fixture.running = $true
+    $fixture.locked = 100
+    Reject { & $tool Backup $work } 'still in use'
+    if ($fixture.sleeps -ne 30 -or (Get-ChildItem $work -Directory)) { throw 'Unexpected timeout behavior' }
+    $fixture.probes = 0
+    $fixture.locked = 2
     Reject { & $tool Backup $work } 'Interrupted export'
     $partial = (Get-ChildItem $work -Directory).FullName
     Reject { & $tool Test $partial } 'completed timestamped'
     $fixture.fail = $false
-    $fixture.running = $true
+    if ($fixture.probes -ne 3) { throw 'Did not wait for release' }
     & $tool Backup $work
     $backup = (Get-ChildItem $work -Directory | Where-Object Name -NotLike '*.incomplete').FullName
     & $tool Test $backup
     $diskPath = Join-Path $backup 'disk.vhdx'
     $manifest = Join-Path $backup 'manifest.json'
     $original = [IO.File]::ReadAllText($manifest)
-    foreach ($bad in @('{', $original.Replace('true','false'), $original.Replace('AIW-Linux','Ubuntu-24.04'),
+    $legacy = $original.Replace('"schema": 2','"schema": 1').Replace('WSL2-registration','aiw-linux-greenfield-v1')
+    [IO.File]::WriteAllText($manifest,$legacy)
+    & $tool Test $backup
+    foreach ($bad in @($original.Replace('WSL2-registration','aiw-linux-greenfield-v1'), '{', $original.Replace('true','false'), $original.Replace('AIW-Linux','Ubuntu-24.04'),
                        $original.Replace('WSL2-VHDX','tar'), $original.Replace('1048576','1'))) {
         [IO.File]::WriteAllText($manifest,$bad)
         Reject { & $tool Test $backup } 'Invalid or incomplete'
@@ -101,17 +108,18 @@ function Invoke-FixtureWsl {
             'Ubuntu-24.04'
             'AIW-Linux'
         }
-        '-d' {
-            if ($args[1] -cne 'AIW-Linux') { throw 'Unsafe probe' }
-            if ($fixture.identity) { 'verified' } else { 'foreign' }
-        }
         '--export' { $script:LASTEXITCODE = 1 }
         default { throw 'Unexpected command' }
     }
 }
 if (@(Get-AiwNames -Running) -cnotcontains 'AIW-Linux') { throw 'Running guest missed' }
-$null = Get-AiwProbe
-$fixture.identity = $false
-Reject { Get-AiwProbe } 'Unrecognized'
-Reject { Invoke-AiwTransfer @('--export','AIW-Linux','unused','--vhd') } 'transfer failed'
+Reject { Invoke-AiwTransfer @('--export','AIW-Linux','unused','--vhd') } 'export failed'
+if (!(Test-AiwDiskReleased $PSCommandPath)) { throw 'Expected readable fixture' }
+if ($IsWindows) {
+    $temp = [IO.Path]::GetTempFileName()
+    $lock = [IO.File]::Open($temp, 'Open', 'ReadWrite', 'None')
+    try {
+        if (Test-AiwDiskReleased $temp) { throw 'Missed a real sharing violation' }
+    } finally { $lock.Dispose(); [IO.File]::Delete($temp) }
+}
 $global:LASTEXITCODE = 0

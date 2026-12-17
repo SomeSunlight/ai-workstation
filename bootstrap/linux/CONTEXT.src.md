@@ -1,5 +1,5 @@
 # Linux bootstrap — Local Context Source
-<!-- ctx:node id="1e85ca79-6021-4b66-ae0c-4da90f78d6e9" name="Linux bootstrap" version="0.2.4-draft" -->
+<!-- ctx:node id="1e85ca79-6021-4b66-ae0c-4da90f78d6e9" name="Linux bootstrap" version="0.2.5-draft" -->
 
 <!-- contextcanon:format Node
 Format: Node metadata follows the # title: ctx:node id="..." name="..." version="...". Preserve existing identity.
@@ -21,8 +21,8 @@ Details: CONTEXT-format.md
 -->
 
 <!-- contextcanon-placement-parent:start -->
-- [Bootstrap](..) — `0.2.4-draft` — `relationship=parent`
-  <!-- ctx:source id="f78265e4-e023-4d7a-9b26-9a917ef68a4a" version="0.2.4-draft" normalized-digest="cf3389ebcf6a786035c6c87473e55e0eb460bc3fb741022b38bff396560174b6" package-digest="60d0cd4d7331e808896f7cddbf40cf9977b319938843e28a1cf56c75f0a937ed" -->
+- [Bootstrap](..) — `0.2.5-draft` — `relationship=parent`
+  <!-- ctx:source id="f78265e4-e023-4d7a-9b26-9a917ef68a4a" version="0.2.5-draft" normalized-digest="5e82e224fa572fbc17d601927435e94261d57290921d4e660264f4f7f982994d" package-digest="42fb671da2b67df3f33d227c7e87bb6dbb7fcfd30e676b5b2e99c7440bb69314" -->
 <!-- contextcanon-placement-parent:end -->
 
 ## Local Overview

@@ -9,7 +9,7 @@ compiler_version: "0.8.0"
 node:
   id: "aea56adf-2a26-43f0-b712-3bbeab7a3097"
   name: "ai-workstation"
-  version: "0.2.4"
+  version: "0.2.5"
 
 # Accepted semantic Parent packages. Locators are discovery metadata; build uses only exact pins.
 parents: []
@@ -129,5 +129,5 @@ resources:
 
 # Exact deterministic identities. package_digest covers CONTEXT.md plus CONTEXT/ resources.
 package:
-  normalized_digest: "b3426ded46036e862cdf92fbaa61418b50484c03e4f85c9f8d40d5c04cf4cc6e"
-  package_digest: "8b6eb5e5ceb5f5f870e31c72de817d3b3145a2b93b4da52d1dcbded5ede3330c"
+  normalized_digest: "9abb463bb5b59451b069c9dfd8b207e234191693104b381cda8f04a636034762"
+  package_digest: "825c0a80a360b0feaccf4b76e8f4032a25056b9215749ad7ab9f7c68ce0ddc9d"

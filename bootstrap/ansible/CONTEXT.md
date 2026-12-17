@@ -8,13 +8,13 @@
 > Edit [CONTEXT.src.md](CONTEXT.src.md) instead.
 
 **Node:** Ansible host configuration  
-**Context version:** `0.2.4-draft`
+**Context version:** `0.2.5-draft`
 
 **Resulting imported Contexts:**
 
-- **Development Workflow** — `0.3.0-draft` — via Parent Context **Bootstrap** — Why: We want to use the same successful development workflow from context-canon for this project too. Feel free to use also other workflowss, if you like. Then put it here. — [inspect accepted carrier](../../.context/versions/e56337507d82ed8b/CONTEXT.md)
-- **ai-workstation** — `0.2.4` — via Parent Context **Bootstrap** — [inspect accepted carrier](../../.context/versions/e56337507d82ed8b/CONTEXT.md)
-- **Bootstrap** — `0.2.4-draft` — direct Parent Context — [inspect accepted carrier](../../.context/versions/e56337507d82ed8b/CONTEXT.md)
+- **Development Workflow** — `0.3.0-draft` — via Parent Context **Bootstrap** — Why: We want to use the same successful development workflow from context-canon for this project too. Feel free to use also other workflowss, if you like. Then put it here. — [inspect accepted carrier](../../.context/versions/4046cc4029e56e54/CONTEXT.md)
+- **ai-workstation** — `0.2.5` — via Parent Context **Bootstrap** — [inspect accepted carrier](../../.context/versions/4046cc4029e56e54/CONTEXT.md)
+- **Bootstrap** — `0.2.5-draft` — direct Parent Context — [inspect accepted carrier](../../.context/versions/4046cc4029e56e54/CONTEXT.md)
 
 ## Local Overview
 

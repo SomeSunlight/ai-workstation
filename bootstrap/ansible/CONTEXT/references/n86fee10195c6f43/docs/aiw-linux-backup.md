@@ -8,23 +8,29 @@ ext4.vhdx file plus at least 1 GiB. Leave extra room for growth and quotas.
 
 ## 1. Back up
 
-Open the intended AIW-Linux terminal first. Save work. Check external
-storage below. In PowerShell, choose an existing directory.
+**Stop AIW-Linux first.** Save work, stop agents, databases and containers
+cleanly, run `sync` and close Linux shells and connected editors. If necessary,
+check `wsl.exe --list --verbose`. Only after all work is saved and services
+are stopped, the owner can force remaining processes to exit with
+`wsl.exe --terminate AIW-Linux`. No global shutdown is needed.
+
+From Windows, choose an existing backup folder and run one command.
 
 ```powershell
-$tool = '.\bootstrap\windows\AiwLinuxBackup.ps1'
-& $tool Backup 'E:\Backups'
+.\bootstrap\windows\AiwLinuxBackup.ps1 Backup "$HOME\Backups-WSL"
 ```
 
-The tool checks WSL2 and the greenfield marker, flags likely workloads
-and waits up to 15 minutes. In Linux, finish Codex sessions and builds,
-stop sandboxes through their operator, shut down databases cleanly,
-check `podman ps -q`, then run `sync` and close editors and shells.
-Avoid automatic restarts. Detection is advisory. If still running, inspect
-`wsl.exe --list --verbose` in a second PowerShell window. **Only after
-confirming all work has stopped**, the owner can force the remaining
-guest processes to exit with `wsl.exe --terminate AIW-Linux`. Never use
-global shutdown. Keep the guest closed until **Backup complete**.
+Leave AIW-Linux stopped until **Backup complete**. The tool never boots
+the guest. It refuses a running guest, waits up to 60 seconds for Windows
+to release the disk and verifies the result automatically. If you see
+`ERROR_SHARING_VIOLATION`, keep the guest closed, check for disk tools
+holding the file and repeat the same command. Leave .incomplete folders
+alone. A stopped listing alone does not prove the disk is free.
+
+Offline backups (schema 2) identify the exact AIW-Linux WSL2 registration
+and its ext4.vhdx. They cannot inspect the Linux marker, workloads or mounts.
+Check storage when configuring the workstation and verify the marker on
+recovery. Older marker-checked backups (schema 1) remain readable.
 
 ## 2. Verify whenever needed
 

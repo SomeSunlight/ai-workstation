@@ -62,10 +62,14 @@ function Test-Snapshot($Folder) {
     try {
         $doc = [System.Text.Json.JsonDocument]::Parse([IO.File]::ReadAllText($item.FullName))
         $m = $doc.RootElement
+        $identity = switch ($m.GetProperty('schema').GetInt32()) {
+            1 { 'aiw-linux-greenfield-v1' }
+            2 { 'WSL2-registration' }
+            default { throw 'Unknown schema.' }
+        }
         if (@($m.EnumerateObject()).Count -ne 8 -or
-            $m.GetProperty('schema').GetInt32() -ne 1 -or
             $m.GetProperty('distribution').GetString() -cne 'AIW-Linux' -or
-            $m.GetProperty('identity').GetString() -cne 'aiw-linux-greenfield-v1' -or
+            $m.GetProperty('identity').GetString() -cne $identity -or
             $m.GetProperty('format').GetString() -cne 'WSL2-VHDX' -or
             $m.GetProperty('complete').GetBoolean() -ne $true -or
             $m.GetProperty('createdUtc').GetDateTime().Kind -ne 'Utc' -or
@@ -80,21 +84,21 @@ function Test-Snapshot($Folder) {
 
 $root = Get-LocalDirectory $Path
 if ($Action -eq 'Backup') {
-    if (@(Get-AiwNames) -cnotcontains 'AIW-Linux' -or @(Get-AiwNames -Running) -cnotcontains 'AIW-Linux') {
-        throw 'Open the intended AIW-Linux guest first for identity verification.'
+    if (@(Get-AiwNames) -cnotcontains 'AIW-Linux') { throw 'AIW-Linux is not registered for this account.' }
+    if (@(Get-AiwNames -Running) -contains 'AIW-Linux') {
+        throw 'AIW-Linux is running. Save work, stop agents and containers, close the guest and retry Backup.'
     }
     $disk = Get-AiwDisk
-    $flags = @(Get-AiwProbe)
-    if ($flags -contains 'workloads') { Write-Warning 'Possible active agents, containers or development processes.' }
-    if ($flags -contains 'external') { Write-Warning 'External mounts detected.' }
-    Write-Warning 'Only guest disk data is included. Check bind mounts, Podman storage and Windows files separately.'
     Assert-Space $root $disk.Length
-    Write-Host 'Save work, stop agents and containers cleanly, sync and close AIW-Linux. Waiting up to 15 minutes for it to stop. Ctrl+C cancels.'
-    $wait = [Diagnostics.Stopwatch]::StartNew()
-    while (@(Get-AiwNames -Running) -contains 'AIW-Linux') {
-        if ($wait.Elapsed.TotalMinutes -ge 15) { throw 'Still running. No export attempted.' }
-        Start-Sleep -Seconds 3
+    Write-Host 'Backing up the AIW-Linux WSL2 disk only. External mounts are excluded.'
+    for ($attempt = 0; !(Test-AiwDiskReleased $disk.FullName); $attempt++) {
+        if ($attempt -ge 30) {
+            throw 'AIW-Linux disk still in use after 60 seconds. Check WSL status and close disk tools. Retry Backup with the guest stopped.'
+        }
+        if ($attempt % 5 -eq 0) { Write-Host 'Waiting for Windows to release the AIW-Linux disk...' }
+        Start-Sleep -Seconds 2
     }
+    if (@(Get-AiwNames -Running) -contains 'AIW-Linux') { throw 'AIW-Linux restarted. No export attempted.' }
     $current = Get-AiwDisk
     if ($current.FullName -cne $disk.FullName) { throw 'Registration changed.' }
     Assert-Space $root $current.Length
@@ -108,9 +112,9 @@ if ($Action -eq 'Backup') {
     Invoke-AiwTransfer @('--export','AIW-Linux',$file,'--vhd')
     if (@(Get-AiwNames -Running) -contains 'AIW-Linux') { throw 'Guest restarted during export.' }
     $record = [ordered]@{
-        schema = 1
+        schema = 2
         distribution = 'AIW-Linux'
-        identity = 'aiw-linux-greenfield-v1'
+        identity = 'WSL2-registration'
         format = 'WSL2-VHDX'
         createdUtc = [datetime]::UtcNow.ToString('o')
         bytes = (Get-Item -LiteralPath $file).Length

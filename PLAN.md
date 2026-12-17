@@ -1000,3 +1000,16 @@ offline suite instead. No token change or workflow edit required.
 
 Initial integrated head 4d39a4d passed all three jobs (run 49926628470).
 Track dedicated-step qualification on draft #95 and issue #93.
+
+### #93 / #95 — Owner reported two sharing violations at 0 MB
+
+Fast-run ACTIVE through offline regression and guide refresh. The old live probe
+forced a restart on retry and the stopped list alone did not establish disk release.
+
+- [x] Require a stopped registration, wait for disk release without guest execution,
+      distinguish host identity from legacy marker verification and test both.
+- [x] Simplify operator steps, refresh ContextCanon and run local qualification.
+
+Fast-run CLOSED. Offline tests, ContextCanon and release checks passed.
+CI and Windows lock fixture tracked in #95. Owner retest pending with guest
+already stopped. A successful live export and recovery remain unproven.

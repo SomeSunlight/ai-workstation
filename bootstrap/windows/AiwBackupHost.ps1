@@ -24,22 +24,16 @@ function Get-AiwDisk {
     Get-Item -LiteralPath (Join-Path $entries[0].BasePath 'ext4.vhdx') -Force
 }
 
-function Get-AiwProbe {
-    # Only fixed flags leave the guest. Never print command lines or mount options.
-    $probe = @'
-set -eu
-test "$(cat /etc/aiw-linux-project-install)" = aiw-linux-greenfield-v1
-echo verified
-if ps -eo comm= | grep -Eiq 'codex|openshell|podman|conmon|node|code-server|tmux|python'; then
-    echo workloads
-fi
-if findmnt -rn -o FSTYPE | grep -Eq '^(9p|drvfs|cifs|nfs|nfs4|virtiofs)$'; then
-    echo external
-fi
-'@
-    $flags = @(& "$env:WINDIR\System32\wsl.exe" -d AIW-Linux -u root --exec /bin/sh -c ($probe.Replace("`r", '')) 2>$null)
-    if ($LASTEXITCODE -or $flags -cnotcontains 'verified') { throw 'Unrecognized AIW-Linux identity or failed probe.' }
-    $flags
+# WSL can report Stopped before the virtual disk handle has closed.
+function Test-AiwDiskReleased($File) {
+    try {
+        $handle = [IO.File]::Open($File, 'Open', 'Read', 'None')
+        $handle.Dispose()
+        return $true
+    } catch [IO.IOException] {
+        if (($_.Exception.GetBaseException().HResult -band 0xffff) -notin 32,33) { throw }
+        return $false
+    }
 }
 
 function Get-AiwSpace($Directory) {
@@ -53,5 +47,8 @@ function Get-AiwSpace($Directory) {
 function Invoke-AiwTransfer([string[]]$Arguments) {
     # Keep native progress and stdin attached to the terminal.
     & "$env:WINDIR\System32\wsl.exe" @Arguments
+    if ($LASTEXITCODE -and $Arguments[0] -eq '--export') {
+        throw "WSL export failed ($LASTEXITCODE). Keep AIW-Linux stopped. For ERROR_SHARING_VIOLATION close disk tools and retry Backup. Do not use the incomplete folder."
+    }
     if ($LASTEXITCODE) { throw "WSL transfer failed ($LASTEXITCODE). Inspect partial output before retrying." }
 }

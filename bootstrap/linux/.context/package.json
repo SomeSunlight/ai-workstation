@@ -2,8 +2,8 @@
   "changes": [],
   "compiler_version": "0.8.0",
   "digests": {
-    "normalized": "7edf562a8f16f32d40a9594e876138b80c4e05677e080bff544aa677143efce4",
-    "package": "38e1f7570fb8759f1fcf3d895e3372c27dd1daa2d0630acd5e55d55541a435f0"
+    "normalized": "d322c97349e32372f72ea921c5eb0bffa4d15e79cf2eea8d826ec1f8c022832c",
+    "package": "4ffba5ba1981f4e117df604093e9abebfd76bdf06fa398a07eb57a8e28c2880c"
   },
   "files": [
     {
@@ -13,7 +13,7 @@
     },
     {
       "path": "CONTEXT.md",
-      "sha256": "7a3b10b0aeee1a2729d587d160d69ef955556f71991b8468ba311d9445dac201",
+      "sha256": "1475d8b46bfc857e43ab843d9bccca9322ae215103f365f071943b26375ee8c9",
       "size": 10375
     },
     {
@@ -38,8 +38,8 @@
     },
     {
       "path": "CONTEXT/references/n86fee10195c6f43/docs/aiw-linux-backup.md",
-      "sha256": "fd8b88669d2462dcf4be92830cc306d970c6f73df03663cf9109a1d9901e09fb",
-      "size": 5843
+      "sha256": "97510d7ce9e7831fe90a9145a40a7d6a4a7183e7828e43b53d3c0e7f1fe6c4b1",
+      "size": 6214
     },
     {
       "path": "CONTEXT/references/n86fee10195c6f43/docs/native-linux.md",
@@ -69,24 +69,24 @@
     {
       "id": "aea56adf-2a26-43f0-b712-3bbeab7a3097",
       "name": "ai-workstation",
-      "normalized_digest": "b3426ded46036e862cdf92fbaa61418b50484c03e4f85c9f8d40d5c04cf4cc6e",
-      "package_digest": "8b6eb5e5ceb5f5f870e31c72de817d3b3145a2b93b4da52d1dcbded5ede3330c",
-      "version": "0.2.4",
+      "normalized_digest": "9abb463bb5b59451b069c9dfd8b207e234191693104b381cda8f04a636034762",
+      "package_digest": "825c0a80a360b0feaccf4b76e8f4032a25056b9215749ad7ab9f7c68ce0ddc9d",
+      "version": "0.2.5",
       "why": null
     },
     {
       "id": "f78265e4-e023-4d7a-9b26-9a917ef68a4a",
       "name": "Bootstrap",
-      "normalized_digest": "cf3389ebcf6a786035c6c87473e55e0eb460bc3fb741022b38bff396560174b6",
-      "package_digest": "60d0cd4d7331e808896f7cddbf40cf9977b319938843e28a1cf56c75f0a937ed",
-      "version": "0.2.4-draft",
+      "normalized_digest": "5e82e224fa572fbc17d601927435e94261d57290921d4e660264f4f7f982994d",
+      "package_digest": "42fb671da2b67df3f33d227c7e87bb6dbb7fcfd30e676b5b2e99c7440bb69314",
+      "version": "0.2.5-draft",
       "why": null
     }
   ],
   "node": {
     "id": "1e85ca79-6021-4b66-ae0c-4da90f78d6e9",
     "name": "Linux bootstrap",
-    "version": "0.2.4-draft"
+    "version": "0.2.5-draft"
   },
   "parents": [],
   "removed_rules": [],
@@ -327,10 +327,10 @@
     {
       "id": "f78265e4-e023-4d7a-9b26-9a917ef68a4a",
       "name": "Bootstrap",
-      "normalized_digest": "cf3389ebcf6a786035c6c87473e55e0eb460bc3fb741022b38bff396560174b6",
-      "package_digest": "60d0cd4d7331e808896f7cddbf40cf9977b319938843e28a1cf56c75f0a937ed",
+      "normalized_digest": "5e82e224fa572fbc17d601927435e94261d57290921d4e660264f4f7f982994d",
+      "package_digest": "42fb671da2b67df3f33d227c7e87bb6dbb7fcfd30e676b5b2e99c7440bb69314",
       "relationship": "parent",
-      "version": "0.2.4-draft",
+      "version": "0.2.5-draft",
       "why": null
     }
   ],

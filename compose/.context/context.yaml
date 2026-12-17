@@ -9,7 +9,7 @@ compiler_version: "0.8.0"
 node:
   id: "90dd976e-8753-495b-a631-d708b13878d1"
   name: "Containerized application runtimes"
-  version: "0.2.4-draft"
+  version: "0.2.5-draft"
 
 # Accepted semantic Parent packages. Locators are discovery metadata; build uses only exact pins.
 parents: []
@@ -18,11 +18,11 @@ parents: []
 sources:
   - id: "aea56adf-2a26-43f0-b712-3bbeab7a3097"
     name: "ai-workstation"
-    version: "0.2.4"
+    version: "0.2.5"
     relationship: "parent"
     locator: ".."
-    normalized_digest: "b3426ded46036e862cdf92fbaa61418b50484c03e4f85c9f8d40d5c04cf4cc6e"
-    package_digest: "8b6eb5e5ceb5f5f870e31c72de817d3b3145a2b93b4da52d1dcbded5ede3330c"
+    normalized_digest: "9abb463bb5b59451b069c9dfd8b207e234191693104b381cda8f04a636034762"
+    package_digest: "825c0a80a360b0feaccf4b76e8f4032a25056b9215749ad7ab9f7c68ce0ddc9d"
 
 # Direct informational References. Their Rules are not effective and they are not exported to Children.
 references: []
@@ -37,9 +37,9 @@ imports:
     why: "We want to use the same successful development workflow from context-canon for this project too. Feel free to use also other workflowss, if you like. Then put it here."
   - id: "aea56adf-2a26-43f0-b712-3bbeab7a3097"
     name: "ai-workstation"
-    version: "0.2.4"
-    normalized_digest: "b3426ded46036e862cdf92fbaa61418b50484c03e4f85c9f8d40d5c04cf4cc6e"
-    package_digest: "8b6eb5e5ceb5f5f870e31c72de817d3b3145a2b93b4da52d1dcbded5ede3330c"
+    version: "0.2.5"
+    normalized_digest: "9abb463bb5b59451b069c9dfd8b207e234191693104b381cda8f04a636034762"
+    package_digest: "825c0a80a360b0feaccf4b76e8f4032a25056b9215749ad7ab9f7c68ce0ddc9d"
 
 # Elements authored in this Node's CONTEXT.src.md.
 local:
@@ -125,5 +125,5 @@ resources:
 
 # Exact deterministic identities. package_digest covers CONTEXT.md plus CONTEXT/ resources.
 package:
-  normalized_digest: "3eece20c8503e470c662579767d44b5402fa202fdcc91f3f4770267bc20697d8"
-  package_digest: "6c3c9b7b21c135c0e8fcdaa544b4690db849ff1e71e9983f135cc35941ac6219"
+  normalized_digest: "2b5edcd72138da3caa1add3504b26c97508239ec29a3d0c9ce95e3ce25aff5b5"
+  package_digest: "498b6f95a464a85005945d7faddb79fb80d989d63dea6fe5447e6d4037c44090"

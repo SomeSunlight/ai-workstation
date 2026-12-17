@@ -8,12 +8,12 @@
 > Edit [CONTEXT.src.md](CONTEXT.src.md) instead.
 
 **Node:** aiw operator interface  
-**Context version:** `0.2.4-draft`
+**Context version:** `0.2.5-draft`
 
 **Resulting imported Contexts:**
 
-- **Development Workflow** — `0.3.0-draft` — via Parent Context **ai-workstation** — Why: We want to use the same successful development workflow from context-canon for this project too. Feel free to use also other workflowss, if you like. Then put it here. — [inspect accepted carrier](../.context/versions/20bccb68aa77b67e/CONTEXT.md)
-- **ai-workstation** — `0.2.4` — direct Parent Context — [inspect accepted carrier](../.context/versions/20bccb68aa77b67e/CONTEXT.md)
+- **Development Workflow** — `0.3.0-draft` — via Parent Context **ai-workstation** — Why: We want to use the same successful development workflow from context-canon for this project too. Feel free to use also other workflowss, if you like. Then put it here. — [inspect accepted carrier](../.context/versions/cbad03361ecd2ad9/CONTEXT.md)
+- **ai-workstation** — `0.2.5` — direct Parent Context — [inspect accepted carrier](../.context/versions/cbad03361ecd2ad9/CONTEXT.md)
 
 ## Local Overview
 
