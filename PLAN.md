@@ -1,4 +1,14 @@
-## #93 — Full AIW-Linux recovery (stacked on #92 at 5deb8cd)
+## #93 — Full AIW-Linux recovery (PR #95 against main)
+
+### #91 / #93 — Reconcile the owner squash of #92
+
+- [x] Verify that main at f5b5819 matches the reviewed #92 tree at 5deb8cd.
+      GitHub retargeted #95 to main. The owner confirmed backup and verification.
+- [x] Record the accepted bootstrap in STATE, README, CHANGELOG and the
+      greenfield guide. Reconcile the #95 branch with main and verify its diff.
+- [x] Run release and ContextCanon checks. Track final CI and owner squash in #95.
+
+### Earlier preparation on the stacked branch
 
 Fast-run status — CLOSED. Review candidate ready for draft PR and Windows CI.
 Scope ends at tested Windows recovery tooling and guide. #94 is discussion only.
@@ -79,9 +89,8 @@ release checks passed. Track CI on #95. No code changes or live restore.
       the PLAN conflict found in a local squash preview. Rehearse both trees.
 - [x] Run local release and ContextCanon checks. Track exact-head CI on #95.
 
-Owner handoff: squash #92 into main first. Retarget #95 to main after #92
-lands, verify the final diff and CI against the actual new base before the
-second squash. Do not merge #95 into the #92 branch. No remote merge here.
+Owner handoff: #92 landed as f5b5819bfd74ed3791a0c3e25e06b8ec305e129d.
+Only #95 remains for owner squash after CI against main.
 Keep Linux ae9bf8b pinned. It is fetchable and differs from the Linux #21
 squash cc53d0e. Any upgrade requires a separate compatibility decision.
 After each merge reconcile the accepted baseline per Development Workflow.
@@ -1034,25 +1043,20 @@ Checkpoint: Issue #3 is documentation-only baseline reconciliation after PR #2; 
 
 ## Issue #91 — Greenfield AIW-Linux handoff (owner-authorized Fast Track)
 
-Fast Track IMPLEMENTED; owner practical acceptance pending. Scope: dedicated AIW-Linux Ubuntu 26.04 WSL bootstrap and one persistent desktop launcher; immutable Linux PR #21 candidate pin; no migration, other distro changes, global WSL update or Windows service changes. Exit: source and CI qualification with separate draft PR; practical owner acceptance outstanding.
+Fast Track CLOSED. Owner confirmed productive use and squash-merged
+[PR #92](https://github.com/SomeSunlight/ai-workstation/pull/92) as `f5b5819`.
+[Final CI](https://github.com/SomeSunlight/ai-workstation/actions/runs/49509878193)
+passed on `5deb8cd`. Linux-native acceptance remains independent.
 
 - [x] Restrict independent bootstrap and launcher to AIW-Linux, fail closed for unknown identity and mismatched pins; reuse pinned Ubuntu image/import.
 - [x] Delegate host setup to new Linux installer; no Windows-driven agent onboarding, credential transcription, global restart or automatic upgrade.
 - [x] Single persistent desktop penguin and offline safety/launcher tests; retain unrelated Windows behavior.
-- [x] Draft [PR #92](https://github.com/SomeSunlight/ai-workstation/pull/92), initial implementation `d844a4939fb69f65f540e8b75f339d9adeedd95b`: all three CI jobs green ([49327226958](https://github.com/SomeSunlight/ai-workstation/actions/runs/49327226958)). Pin Linux PR #21 final candidate `99e30d5726dcbbdb117d40056d0e6f91a8d70baf`; preceding implementation `67591d9` passed all five jobs. Recheck final CI on this pin checkpoint.
-- [ ] Owner practical WSL and launcher acceptance, independent Linux operator gates; no automatic merge.
-
-Native Git/runner unavailable in the ChatGPT execution environment; connector writes and GitHub Actions are the verification path. Run release-check in CI; do not claim local execution.
-
-- [x] Greenfield fixed-name bootstrap and single desktop launcher implemented; no independent onboarding or transcript. Both repository candidates are cross-linked; check final CI in PR #92.
-
-
 ### Owner acceptance correction — Linux sudo prompt (2026-12-15)
 
 WSL import and Linux checkout succeeded; Linux host setup timed out at sudo. Linux PR #21 corrects prompt/heartbeat separation.
 
 - [x] Pin corrected Linux candidate; document explicit clean checkout fast-forward for the already-created test distro, retaining fail-closed pin checks. Linux pin `ae9bf8b8d9dc80c70e0d2004ba7d7a76e7a66caa`.
-- [ ] CI and owner retest, preserving AIW-Linux and Ubuntu-24.04.
+- [x] CI and owner retest continued through the identity correction below.
 
 
 ### Owner retest — WSL identity mismatch (2026-12-15)
@@ -1060,4 +1064,4 @@ WSL import and Linux checkout succeeded; Linux host setup timed out at sudo. Lin
 Existing AIW-Linux refused before elevation: creator writes aiw-linux-greenfield-v1 but preflight expects ai-workstation-linux-v1. Retain strict identity guard.
 
 - [x] Derive both creator and preflight identity from validated manifest contract; add executed mock for fresh, own, foreign, missing markers and protected distro.
-- [ ] Focused CI and owner resume. No changes to Linux pin, existing markers, or other distros.
+- [x] Focused CI and owner resume. No changes to Linux pin, existing markers, or other distros.

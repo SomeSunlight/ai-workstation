@@ -10,7 +10,7 @@
 > and owns Ubuntu/rootless Podman/NemoClaw/OpenShell/Hermes.
 > During the staged migration, the existing monolithic Linux code remains here
 > for rollback; the live WSL and all existing sandboxes remain untouched.
-> The eventual Windows handoff uses an explicit, reviewed **Linux Git commit pin**,
+> The [AIW-Linux Windows bootstrap](docs/aiw-linux-greenfield.md) uses an explicit, reviewed **Linux Git commit pin**,
 > never a synchronised Windows branch. See [the migration contract](docs/linux-repository-handoff.md).
 
 **Reproducible infrastructure. Controlled agent autonomy.** AI Workstation began as a repeatable installer and operator for an AI-capable computer. It also provides **isolated, productive workstations for autonomous agents**: agents should have as much useful freedom as possible *inside* their own working environment, while AI Workstation enforces the boundaries around original projects, host installation and durable state. Prefer capable tools and externally enforced isolation over long instructions explaining restrictions to the agent. One agent-neutral project/session/environment workflow should serve Goose, Hermes and future agents through small runtime adapters.
