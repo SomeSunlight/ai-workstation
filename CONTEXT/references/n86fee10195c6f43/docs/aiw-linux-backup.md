@@ -1,7 +1,7 @@
 # AIW-Linux backup and recovery
 
-**Already have a backup?** Keep the whole dated folder. Copy it to an
-encrypted external drive, [check the copy](#check) and disconnect the drive.
+**Already have a backup?** Keep the whole dated folder. Choose [how to protect it](#protect),
+store a second copy away from your PC and [check the copy](#check).
 You can do all of this while using your usual AIW-Linux.
 
 | I want to… | Can my original stay installed? | Can it run? |
@@ -53,27 +53,58 @@ AIW-Linux-20261217-011000-1234567\
 the folder name. You do not need to put the manifest somewhere else.
 
 - A local copy is convenient. It can disappear with your PC.
-- Keep a second copy on an encrypted external drive. Check that copy
-  before disconnecting it. Keep an older working backup too.
+- Keep a second copy on a separate device. Check it before disconnecting
+  the device. Keep an older working backup too.
 - Keep the Windows scripts and this guide available outside Linux. For
   offline recovery, save a trusted copy of the Windows project alongside
   the backup folders. Keep your drive recovery key somewhere else.
 
-### Is it encrypted?
+<a id="protect"></a>
+### How should I protect my backup?
 
-The script adds **no password or encryption**. Anyone who can read the
-disk file may gain access to private keys, tokens, code and conversations.
-Copying from an unlocked encrypted drive to a plain drive leaves the new
-copy unprotected. The checksum detects accidental changes. Someone who
-can replace both files could also replace the checksum.
+**The backup script does not encrypt either file.** The disk can contain
+private keys, tokens, code and conversations. Choose the option that fits
+where the backup will go.
 
-On Windows Pro, Enterprise or Education, open **Manage BitLocker**. Select
-the backup drive, choose **Turn on BitLocker** and follow the prompts.
-Removable drives appear under **BitLocker To Go**. Setup requires administrator
-access. Save the recovery key somewhere safe that you can reach after losing
-the PC and the drive password. Wait for encryption to finish before copying.
-Windows Home lacks this setup option. Use storage you already know is
-encrypted. See [Microsoft’s BitLocker guide](https://support.microsoft.com/en-us/windows/security/encryption/bitlocker-drive-encryption).
+| I want to… | Use |
+|---|---|
+| Copy one protected file to another device or private cloud storage | An encrypted ZIP or 7z archive |
+| Keep the folder on a removable drive and check it there without unpacking | Windows BitLocker To Go |
+
+**Option 1 — Encrypt the whole folder as one file**
+
+1. In Total Commander, select the completed dated folder. Press **Alt+F5**,
+   choose **ZIP**, enable **Encrypt** and select **AES-256** when prompted.
+   Create a new archive. Avoid the legacy ZIP 2.0 password option. Use a
+   ZIP64-capable tool for disk files over 4 GiB. ZIP filenames may be visible.
+   Alternatively, in [7-Zip](https://www.7-zip.org/7z.html) choose **Add to archive**,
+   **7z**, **AES-256** and **Encrypt file names**.
+2. Use a long, unique password. Save it separately where you can retrieve it
+   after losing the PC. Never send it with the archive.
+3. Copy only the encrypted archive to its destination. Keep the original
+   folder on protected storage. Archiving leaves those original files as they were.
+4. Before relying on the copy, extract it with a compatible tool into a new
+   folder on a trusted encrypted drive. Confirm that extracting the disk
+   requires the password. [Check the extracted dated folder](#check).
+
+For recovery, unpack first too. Both **Test** and **Restore** need the
+dated folder containing both files. Neither accepts a ZIP or 7z file.
+Allow space for the unpacked disk and another working copy for a restore.
+
+**Option 2 — Encrypt a drive using Windows**
+
+On Windows Pro, Enterprise or Education, open **Manage BitLocker** as an
+administrator. Select the backup drive, choose **Turn on BitLocker** and
+follow the prompts. Removable drives appear under **BitLocker To Go**.
+Save the recovery key separately from the drive. Once encryption finishes,
+copy the entire dated folder onto the unlocked drive, check it there and
+safely eject the drive. Windows Home lacks this BitLocker setup option.
+
+Drive encryption stays with the drive. Copying the folder elsewhere from
+an unlocked drive can leave an unprotected copy. For a portable encrypted
+file, use option 1. **File Explorer’s ordinary ZIP command adds no password.**
+See Microsoft’s [ZIP guidance](https://support.microsoft.com/en-gb/windows/experience/storage-filemanagement/zip-and-unzip-files)
+and [BitLocker guide](https://support.microsoft.com/en-us/windows/security/encryption/bitlocker-drive-encryption).
 
 <a id="check"></a>
 ## Check a backup without starting a copy
@@ -88,7 +119,9 @@ $backup = (Read-Host 'Paste the dated backup folder path').Trim('"')
 ```
 
 **Integrity verified** means the script read the disk and its fingerprint
-matches the manifest. No Linux installation was created or changed. You
+matches the manifest. This detects accidental damage. It cannot detect
+someone replacing both files with a matching pair. No Linux installation
+was created or changed. You
 can stop here for a routine check. Only a restore test shows whether Linux
 boots and your work is usable.
 
@@ -99,6 +132,8 @@ boots and your work is usable.
 import if that account already has `AIW-Linux` or any name starting with
 `AIW-Linux-`. Stopping it or choosing a different target name does not
 remove this protection. **Never unregister your original to make room.**
+A [local rehearsal on the same Windows installation](https://github.com/SomeSunlight/ai-workstation/issues/97)
+is a future proposal. Never run the original and restored copy together.
 
 Use a spare Windows 11 PC with current WSL 2 or an isolated Windows VM
 where WSL 2 already works. A second physical PC is optional. A different

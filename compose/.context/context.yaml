@@ -9,7 +9,7 @@ compiler_version: "0.8.0"
 node:
   id: "90dd976e-8753-495b-a631-d708b13878d1"
   name: "Containerized application runtimes"
-  version: "0.2.6-draft"
+  version: "0.2.7-draft"
 
 # Accepted semantic Parent packages. Locators are discovery metadata; build uses only exact pins.
 parents: []
@@ -18,11 +18,11 @@ parents: []
 sources:
   - id: "aea56adf-2a26-43f0-b712-3bbeab7a3097"
     name: "ai-workstation"
-    version: "0.2.6"
+    version: "0.2.7"
     relationship: "parent"
     locator: ".."
-    normalized_digest: "6520f05e1fc0f2a9e259156722479772e9b4ae4b57acd9daa83fe1a04408b012"
-    package_digest: "5edc0ccb98cbf6d3bb4a56d973d9ace80d479640410a8147e90c14044844f417"
+    normalized_digest: "f2671de54b5b94b905d2bc07a5f9310b3d9abb796b6ba163e24a363107863c41"
+    package_digest: "eb992aa6dcc42c737f3f32caaa688c9b1b0725a53c8a144ba5f7a82799362429"
 
 # Direct informational References. Their Rules are not effective and they are not exported to Children.
 references: []
@@ -37,9 +37,9 @@ imports:
     why: "We want to use the same successful development workflow from context-canon for this project too. Feel free to use also other workflowss, if you like. Then put it here."
   - id: "aea56adf-2a26-43f0-b712-3bbeab7a3097"
     name: "ai-workstation"
-    version: "0.2.6"
-    normalized_digest: "6520f05e1fc0f2a9e259156722479772e9b4ae4b57acd9daa83fe1a04408b012"
-    package_digest: "5edc0ccb98cbf6d3bb4a56d973d9ace80d479640410a8147e90c14044844f417"
+    version: "0.2.7"
+    normalized_digest: "f2671de54b5b94b905d2bc07a5f9310b3d9abb796b6ba163e24a363107863c41"
+    package_digest: "eb992aa6dcc42c737f3f32caaa688c9b1b0725a53c8a144ba5f7a82799362429"
 
 # Elements authored in this Node's CONTEXT.src.md.
 local:
@@ -125,5 +125,5 @@ resources:
 
 # Exact deterministic identities. package_digest covers CONTEXT.md plus CONTEXT/ resources.
 package:
-  normalized_digest: "283b2fe99151d15cf680d482d4ed22a0196c87c3a31044a0ef6fd224fd6f46ab"
-  package_digest: "f4dd128eac919f44e140bb2c00e2ed844ad61fe33b59e0d7119a63864750181b"
+  normalized_digest: "ce6693d8204b328b070868d7fd17feff9457ecb1f697466404f89db184ce07a3"
+  package_digest: "0da2de557eda61c45f64422960491f9df2191ca134f12e4585b705b59b41ec62"

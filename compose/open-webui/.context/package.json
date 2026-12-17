@@ -2,8 +2,8 @@
   "changes": [],
   "compiler_version": "0.8.0",
   "digests": {
-    "normalized": "aa98e011f84d21edce12444f0e04ad96287080288025fcba7d79e13867354814",
-    "package": "4ab3377386a962b364561be0e1f2145d4a839ba326731d88d50937484b3d7f37"
+    "normalized": "38c4a6493bb86644188f4d3e32d861d5cd884620c9c87d0f9560f0d6898edb69",
+    "package": "2c4c251129bfb5e475b6f121ad3f8d3c0e12682ec792fcd4a546a2ae1228c55c"
   },
   "files": [
     {
@@ -13,7 +13,7 @@
     },
     {
       "path": "CONTEXT.md",
-      "sha256": "f47c24882b4b93b27839674dad99eeeb854e20cf934b09de31ef66ce09a0b646",
+      "sha256": "5f94c225c85c96e83ee9ee4b94046c808697472effa58e9b6a2349a53ac02991",
       "size": 12046
     },
     {
@@ -38,8 +38,8 @@
     },
     {
       "path": "CONTEXT/references/n86fee10195c6f43/docs/aiw-linux-backup.md",
-      "sha256": "1394df737771d0edba9c44b217a137d588cbc8c697b6f428148727569fd39ef3",
-      "size": 9510
+      "sha256": "eefbd5cba81fa26aee81f3cd558b642c73e7ea25e4a766cedd9a78c61cc71ea5",
+      "size": 11499
     },
     {
       "path": "CONTEXT/references/n86fee10195c6f43/docs/native-linux.md",
@@ -69,24 +69,24 @@
     {
       "id": "aea56adf-2a26-43f0-b712-3bbeab7a3097",
       "name": "ai-workstation",
-      "normalized_digest": "6520f05e1fc0f2a9e259156722479772e9b4ae4b57acd9daa83fe1a04408b012",
-      "package_digest": "5edc0ccb98cbf6d3bb4a56d973d9ace80d479640410a8147e90c14044844f417",
-      "version": "0.2.6",
+      "normalized_digest": "f2671de54b5b94b905d2bc07a5f9310b3d9abb796b6ba163e24a363107863c41",
+      "package_digest": "eb992aa6dcc42c737f3f32caaa688c9b1b0725a53c8a144ba5f7a82799362429",
+      "version": "0.2.7",
       "why": null
     },
     {
       "id": "90dd976e-8753-495b-a631-d708b13878d1",
       "name": "Containerized application runtimes",
-      "normalized_digest": "283b2fe99151d15cf680d482d4ed22a0196c87c3a31044a0ef6fd224fd6f46ab",
-      "package_digest": "f4dd128eac919f44e140bb2c00e2ed844ad61fe33b59e0d7119a63864750181b",
-      "version": "0.2.6-draft",
+      "normalized_digest": "ce6693d8204b328b070868d7fd17feff9457ecb1f697466404f89db184ce07a3",
+      "package_digest": "0da2de557eda61c45f64422960491f9df2191ca134f12e4585b705b59b41ec62",
+      "version": "0.2.7-draft",
       "why": null
     }
   ],
   "node": {
     "id": "dbf13d04-e686-4cda-9434-c439e23bb400",
     "name": "Open WebUI",
-    "version": "0.2.6-draft"
+    "version": "0.2.7-draft"
   },
   "parents": [],
   "removed_rules": [],
@@ -377,10 +377,10 @@
     {
       "id": "90dd976e-8753-495b-a631-d708b13878d1",
       "name": "Containerized application runtimes",
-      "normalized_digest": "283b2fe99151d15cf680d482d4ed22a0196c87c3a31044a0ef6fd224fd6f46ab",
-      "package_digest": "f4dd128eac919f44e140bb2c00e2ed844ad61fe33b59e0d7119a63864750181b",
+      "normalized_digest": "ce6693d8204b328b070868d7fd17feff9457ecb1f697466404f89db184ce07a3",
+      "package_digest": "0da2de557eda61c45f64422960491f9df2191ca134f12e4585b705b59b41ec62",
       "relationship": "parent",
-      "version": "0.2.6-draft",
+      "version": "0.2.7-draft",
       "why": null
     }
   ],

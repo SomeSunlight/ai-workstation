@@ -8,12 +8,12 @@
 > Edit [CONTEXT.src.md](CONTEXT.src.md) instead.
 
 **Node:** Bootstrap  
-**Context version:** `0.2.6-draft`
+**Context version:** `0.2.7-draft`
 
 **Resulting imported Contexts:**
 
-- **Development Workflow** — `0.3.0-draft` — via Parent Context **ai-workstation** — Why: We want to use the same successful development workflow from context-canon for this project too. Feel free to use also other workflowss, if you like. Then put it here. — [inspect accepted carrier](../.context/versions/d2012b729ece6e32/CONTEXT.md)
-- **ai-workstation** — `0.2.6` — direct Parent Context — [inspect accepted carrier](../.context/versions/d2012b729ece6e32/CONTEXT.md)
+- **Development Workflow** — `0.3.0-draft` — via Parent Context **ai-workstation** — Why: We want to use the same successful development workflow from context-canon for this project too. Feel free to use also other workflowss, if you like. Then put it here. — [inspect accepted carrier](../.context/versions/251f428301888f62/CONTEXT.md)
+- **ai-workstation** — `0.2.7` — direct Parent Context — [inspect accepted carrier](../.context/versions/251f428301888f62/CONTEXT.md)
 
 ## How to use this context
 

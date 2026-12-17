@@ -1030,3 +1030,16 @@ Selective OpenShell portability stays with #66. No Linux edits or pin changes.
 
 Fast-run CLOSED. Five PowerShell examples parsed, offline recovery fixtures,
 ContextCanon and release checks passed locally. Track CI in #95. No live restore.
+
+### #93 / #95 — Backup verification and portable encryption
+
+Owner confirms successful live backup and integrity verification. This meets
+the present acceptance goal. No boot or recovery claim. #96 tracks settings
+export and #97 defers same-PC recovery tests with mandatory mutual exclusion.
+Fast-run ACTIVE for documentation only through checked guide and CI handoff.
+
+- [x] Explain encrypted archives, Windows drive encryption and checking extracted copies.
+- [x] Rebuild and check ContextCanon and run release checks.
+
+Fast-run CLOSED. All five examples parse. Mocked recovery, ContextCanon and
+release checks passed. Track CI on #95. No code changes or live restore.

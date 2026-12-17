@@ -2,8 +2,8 @@
   "changes": [],
   "compiler_version": "0.8.0",
   "digests": {
-    "normalized": "7206a3d04c146f90e4894afc8a198d474b15272c8e82910c2db73407fb0dfc79",
-    "package": "3d4be60f5203acb9e730a842178178141901728583b52529a0341c930071c286"
+    "normalized": "44670a1fe535e0142b8caf61cbd4bfa556397ea32d19c8f4f3cac79932dc8d0b",
+    "package": "754e8e35826463f9df9a413bdb5a9aa8167bae3c78c06bcf6594e0f7ad8033f0"
   },
   "files": [
     {
@@ -13,7 +13,7 @@
     },
     {
       "path": "CONTEXT.md",
-      "sha256": "27827c6d4cf3a7e7230b6791b3a764b109da49d484582aff78d8681487c6b2c1",
+      "sha256": "262af53219722d6e992e2ce9258f9bb7bd3afeb1578a68fbad5ba093c35448bd",
       "size": 9808
     },
     {
@@ -38,8 +38,8 @@
     },
     {
       "path": "CONTEXT/references/n86fee10195c6f43/docs/aiw-linux-backup.md",
-      "sha256": "1394df737771d0edba9c44b217a137d588cbc8c697b6f428148727569fd39ef3",
-      "size": 9510
+      "sha256": "eefbd5cba81fa26aee81f3cd558b642c73e7ea25e4a766cedd9a78c61cc71ea5",
+      "size": 11499
     },
     {
       "path": "CONTEXT/references/n86fee10195c6f43/docs/native-linux.md",
@@ -69,16 +69,16 @@
     {
       "id": "aea56adf-2a26-43f0-b712-3bbeab7a3097",
       "name": "ai-workstation",
-      "normalized_digest": "6520f05e1fc0f2a9e259156722479772e9b4ae4b57acd9daa83fe1a04408b012",
-      "package_digest": "5edc0ccb98cbf6d3bb4a56d973d9ace80d479640410a8147e90c14044844f417",
-      "version": "0.2.6",
+      "normalized_digest": "f2671de54b5b94b905d2bc07a5f9310b3d9abb796b6ba163e24a363107863c41",
+      "package_digest": "eb992aa6dcc42c737f3f32caaa688c9b1b0725a53c8a144ba5f7a82799362429",
+      "version": "0.2.7",
       "why": null
     }
   ],
   "node": {
     "id": "6417ee7c-a9d0-40c7-ada3-6762d4a3900b",
     "name": "aiw operator interface",
-    "version": "0.2.6-draft"
+    "version": "0.2.7-draft"
   },
   "parents": [],
   "removed_rules": [],
@@ -289,10 +289,10 @@
     {
       "id": "aea56adf-2a26-43f0-b712-3bbeab7a3097",
       "name": "ai-workstation",
-      "normalized_digest": "6520f05e1fc0f2a9e259156722479772e9b4ae4b57acd9daa83fe1a04408b012",
-      "package_digest": "5edc0ccb98cbf6d3bb4a56d973d9ace80d479640410a8147e90c14044844f417",
+      "normalized_digest": "f2671de54b5b94b905d2bc07a5f9310b3d9abb796b6ba163e24a363107863c41",
+      "package_digest": "eb992aa6dcc42c737f3f32caaa688c9b1b0725a53c8a144ba5f7a82799362429",
       "relationship": "parent",
-      "version": "0.2.6",
+      "version": "0.2.7",
       "why": null
     }
   ],
