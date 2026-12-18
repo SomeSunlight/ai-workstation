@@ -27,7 +27,12 @@
 
 ---
 
-## #93 — Full AIW-Linux recovery (PR #95 against main)
+## #93 — AIW-Linux backup and recovery (merged)
+
+- [x] Confirm the owner squash of [PR #95](https://github.com/SomeSunlight/ai-workstation/pull/95)
+      at `c39b9a39e8a0963d8275200ec30bae90614fbd0c` on main. Its tree matches
+      reviewed head `04782a6` exactly. Both #91 and #93 are closed.
+- [x] Reconcile STATE and CHANGELOG with the accepted scope and verify the docs.
 
 ### #91 / #93 — Reconcile the owner squash of #92
 
@@ -39,7 +44,7 @@
 
 ### Earlier preparation on the stacked branch
 
-Fast-run status — CLOSED. Review candidate ready for draft PR and Windows CI.
+Fast-run status — CLOSED. Owner accepted the reviewed change.
 Scope ends at tested Windows recovery tooling and guide. #94 is discussion only.
 Keep #90, #92 and the Linux pin unchanged. No live guest or owner host operations.
 
@@ -49,8 +54,8 @@ Keep #90, #92 and the Linux pin unchanged. No live guest or owner host operation
 - [x] Owner confirmed live backup and integrity verification. Recovery rehearsal deferred to #97.
 
 Local PowerShell 7.4.6 fixtures, pinned ContextCanon check across nine nodes
-and release-check passed (Compose rendering skipped locally). Track CI on
-the #93 draft. After #92 lands reconcile and retarget to main before merge.
+and release-check passed (Compose rendering skipped locally). The final [PR checks](https://github.com/SomeSunlight/ai-workstation/actions/runs/50057599096)
+passed against main after #92 landed.
 
 CI wiring checkpoint — The unpublished workflow edit was rejected for missing
 workflow scope. Run recovery fixtures from the existing Windows greenfield
@@ -62,7 +67,7 @@ offline suite instead. No token change or workflow edit required.
       backup CI step and avoid running it twice. Standalone fixture passed.
 
 Initial integrated head 4d39a4d passed all three jobs (run 49926628470).
-Track dedicated-step qualification on draft #95 and issue #93.
+The dedicated Windows step passed on the final review head.
 
 ### #93 / #95 — Owner reported two sharing violations at 0 MB
 
@@ -74,8 +79,8 @@ forced a restart on retry and the stopped list alone did not establish disk rele
 - [x] Simplify operator steps, refresh ContextCanon and run local qualification.
 
 Fast-run CLOSED. Offline tests, ContextCanon and release checks passed.
-CI and Windows lock fixture tracked in #95. Owner retest pending with guest
-already stopped. A successful live export and recovery remain unproven.
+The Windows lock fixture passed. The owner subsequently confirmed a live
+export and integrity check. Recovery remains untested.
 
 ### #93 / #95 — Operator guide after first live export
 
@@ -119,10 +124,10 @@ release checks passed. Track CI on #95. No code changes or live restore.
 - [x] Run local release and ContextCanon checks. Track exact-head CI on #95.
 
 Owner handoff: #92 landed as f5b5819bfd74ed3791a0c3e25e06b8ec305e129d.
-Only #95 remains for owner squash after CI against main.
+The owner subsequently squash-merged #95 as c39b9a3.
 Keep Linux ae9bf8b pinned. It is fetchable and differs from the Linux #21
 squash cc53d0e. Any upgrade requires a separate compatibility decision.
-After each merge reconcile the accepted baseline per Development Workflow.
+Both accepted checkpoints are recorded in STATE.md.
 
 ## 2026-11-23 — Post-merge SHA reconciliation (reversed release order)
 

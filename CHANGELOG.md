@@ -9,6 +9,12 @@
   S08 verification, backup and rollback. The optional client window records
   routes and returns to the original model. See the [runbook](docs/native-inference-updates.md).
 
+### AIW-Linux backup and recovery ([PR #95](https://github.com/SomeSunlight/ai-workstation/pull/95))
+
+- Added [Windows PowerShell commands](docs/aiw-linux-backup.md) to back up
+  a stopped AIW-Linux distribution, verify the VHDX with SHA-256 and import
+  a separate working copy on an isolated target.
+
 ### AIW-Linux on Windows ([PR #92](https://github.com/SomeSunlight/ai-workstation/pull/92))
 
 - Added a dedicated WSL2 installer and desktop launcher for AIW-Linux.
