@@ -1,6 +1,12 @@
 {
   "versions": {
     "project": "0.6.8",
+    "native_update": {
+      "strata_tag": "v0.2.29",
+      "strata_commit": "3f72fa282604d2405e00a73c928c5076bc0c0df0",
+      "dispatcher_test": "1416f14d814adad890a3c1903ed17689f6ab7585",
+      "q4_revision": "38bb39ee97821de2c9009abb7e93950eec396e66"
+    },
     "ubuntu": {
       "distribution": "Ubuntu-24.04",
       "release": "24.04",

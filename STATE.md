@@ -1,5 +1,58 @@
 # AI Workstation Current State
 
+## 2026-12-18 — Native inference updates (#87, PR #90)
+
+The owner chose the existing IQ3_S selection with signed Strata engine 0.1.73
+and Terminal 0.2.24. Q4 showed no clear quality gain. The owner observed
+memory pressure and sluggish scrolling. No measured attribution to GPU or
+host memory is available. No change to sampling defaults or client aliases.
+
+The laptop Open WebUI trial requested 131072 tokens, text only, MTP off,
+one slot. A German answer switched languages. Native Strata chat also showed
+this symptom. One temperature-zero response contained no Han characters
+but retained a factor-of-ten error. See [observations and limits](https://github.com/SomeSunlight/Llama_Dispatcher/issues/41#issuecomment-7824913083).
+No Q4 Hermes test after the WSL rebuild. No claim of full context utilization.
+The owner deferred further experiments and [interactive Dispatcher design](https://github.com/SomeSunlight/Llama_Dispatcher/issues/47).
+
+The final client window is temporary. Finish with RETURN and check the
+[recovery report](docs/native-inference-updates.md#finish-a-client-trial).
+The final return and routes await local confirmation. Earlier verified
+returns are separate evidence. Keep the AIW checkout path and referenced
+private slots. A Git merge alone does not switch models or update a host.
+
+### Earlier qualification
+
+The owner ran the comparison at 25cafcf. All ten original IQ3_S responses
+completed. The b13171 Q4 router returned reasoning only and hit the 4096
+token cap ten times. A busy host check blocked both Strata Q4 preparation
+and restart before any new selection. The log does not identify the PID.
+On 2026-12-16 resume-original succeeded. In the following Q4 retry at
+e1a281a the supervisor released its ports while the Strata worker was
+still exiting. The immediate check aborted before either probe. Recovery
+verified all four services, the original 0.1.73 selection and 523 prior
+request rows. Both supervised stop paths now wait for worker exit.
+The 2026-12-16 retry at 733593c completed one railway prompt per Q4
+backend. Both returned visible prose with no reasoning field content or
+script alerts. llama.cpp b13171 returned 2777 completion tokens in 179.906 s
+and Strata 0.1.73 returned 2978 in 60.547 s. These are request timings,
+including any lazy loading, with no factual or spelling score. The trial
+used 8192 context, text only and no MTP. The original production model,
+four services and all 523 prior request rows were verified after return.
+The approval timer continued printing during input. Progress now ends
+before interactive consent while the startup lock remains held.
+The underlying language integrity investigation remains Dispatcher #41.
+
+The [operator checkpoint](https://github.com/SomeSunlight/ai-workstation/pull/90#issuecomment-7641131860)
+records the original-model trial, client checks, previous selection restore
+and production move to signed engine 0.1.73. The owner confirmed a Hermes reply.
+Keep this promoted IQ3_S host as the recovery baseline. Guided maintenance
+starts from its current receipt and uses a fresh test clone. Existing CUDA
+b13171 and shared shards are qualified for the short trial. Review the
+actual answers and long-context suitability before any further cutover.
+
+The pinned test Dispatcher was 1416f14 (PR #46). Keep the production checkout
+independent. The isolated v0.2.29 updater does not replace Terminal 0.2.24.
+
 ## Accepted AIW-Linux backup and recovery (#93)
 
 The owner squash-merged [PR #95](https://github.com/SomeSunlight/ai-workstation/pull/95)

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Native inference updates (#87)
+
+- Stage verified llama.cpp builds and signed Strata engine updates explicitly.
+- Exercise shared Q4 weights in isolated trials with reviewed activation,
+  S08 verification, backup and rollback. The optional client window records
+  routes and returns to the original model. See the [runbook](docs/native-inference-updates.md).
+
 ### AIW-Linux backup and recovery ([PR #95](https://github.com/SomeSunlight/ai-workstation/pull/95))
 
 - Added [Windows PowerShell commands](docs/aiw-linux-backup.md) to back up
