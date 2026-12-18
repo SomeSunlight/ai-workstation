@@ -138,6 +138,10 @@ function Show-SetupMenu {
     Write-Host ' 12  Remove reviewed supervisor pilot (only while stopped)'
     Write-Host ' 13  Review Strata launch-chain file hashes (read-only)'
     Write-Host ' 14  Approve reviewed Strata launch (stopped host only)'
+    Write-Host ' 15  Check and stage an official llama.cpp Windows build (no activation)'
+    Write-Host ' 16  Inspect native Strata and Dispatcher update readiness (no activation)'
+    Write-Host ' 17  Check signed Strata engine and guide a reversible update (promoted S08)'
+    Write-Host ' 18  Test a staged llama.cpp build with shared Q4 and return to Strata'
     Write-Host '  0  Back to main menu          ?  Show these options'
 }
 
@@ -355,6 +359,35 @@ function Setup-Menu {
                     Invoke-Aiw @('host','integrity-review')
                     if (Confirm-Aiw 'Trust this exact native Strata launch and its listed file hashes?') {
                         Invoke-Aiw @('host','integrity-approve')
+                    }
+                }
+                '17' {
+                    & $uvCmd.Source run --no-project --with 'PyYAML==6.0.3' python (Join-Path $root 'tools/aiw-maintain.py') update
+                    if ($LASTEXITCODE -ne 0) { throw 'Strata maintenance did not complete. Check the run report above.' }
+                }
+                '18' {
+                    $build = (Read-Host 'Absolute numbered llama.cpp directory (Enter cancels)').Trim()
+                    if (!$build) { continue }
+                    $gguf = (Read-Host 'Absolute shared Q4 shard directory (Enter cancels)').Trim()
+                    if (!$gguf) { continue }
+                    & $uvCmd.Source run --no-project --with 'PyYAML==6.0.3' python (Join-Path $root 'tools/aiw-maintain.py') llama --build $build --gguf $gguf
+                    if ($LASTEXITCODE -ne 0) { throw 'llama.cpp test did not complete. Check the run report above.' }
+                }
+                '16' {
+                    & $uvCmd.Source run --no-project --with 'PyYAML==6.0.3' python (Join-Path $root 'tools/aiw-inference.py') inspect
+                    if ($LASTEXITCODE -ne 0) { throw 'Native inspection failed.' }
+                    Write-Host 'For signed staging, selection and rollback see docs/native-inference-updates.md'
+                }
+                '15' {
+                    Write-Host 'Keep existing llama.cpp versions. This does not change the active LaunchPlan.'
+                    $installRoot = (Read-Host 'Existing local llama.cpp installation directory (Enter cancels)').Trim()
+                    if ($installRoot) {
+                        $targetTag = (Read-Host 'Release/build tag (Enter = latest stable)').Trim()
+                        $cudaChoice = (Read-Host 'CUDA version (Enter = 12.4)').Trim()
+                        if (!$cudaChoice) { $cudaChoice = '12.4' }
+                        $updateArgs = @{Root=$installRoot; Cuda=$cudaChoice}
+                        if ($targetTag) { $updateArgs.Tag = $targetTag }
+                        & (Join-Path $root 'tools/aiw-llama-update.ps1') @updateArgs
                     }
                 }
                 default { Write-Warning 'Unknown operation. Enter ? for the list.' }

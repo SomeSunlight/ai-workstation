@@ -1,3 +1,32 @@
+## 2026-12-18 — Native inference updates (#87, owner squash pending)
+
+- [ ] Reconcile current main through #95, record the IQ3_S decision and verify the final PR head.
+- [x] Retain signed Strata 0.1.73 with IQ3_S. No Q4 promotion or global sampling change.
+
+- [x] T0.0: native Strata baseline recorded in [Dispatcher #41](https://github.com/SomeSunlight/Llama_Dispatcher/issues/41#issuecomment-7617701402).
+- [x] Inspect upstream update mechanisms and recover successful operator script.
+- [x] T0.2a: numbered digest-verified llama.cpp staging, stable-to-build resolution, menu and offline regression. Exact head `d5cb035` passed [Validate 48838938441](https://github.com/SomeSunlight/ai-workstation/actions/runs/48838938441); the subsequent live probe used the existing b13171 installation.
+- [x] Implement engine-only signed feed staging with the pinned upstream updater, retaining the S08-qualified server and explicit executable binding.
+- [x] Add Q4 no-start registration, test checkout compilation, stopped selection, live receipt and recovery tests.
+- [x] #87 operator follow-up: isolate nested uv calls and inspect both installer receipt formats before downtime. Cover warning isolation and binary drift.
+- [x] T0.1 live: isolated signed Strata candidate, ownership check, reversible launch-chain selection, validation and smoke.
+- [x] Owner trial with three registered clients, production IQ3_S cutover to signed 0.1.73 and Hermes response. [Operator evidence](https://github.com/SomeSunlight/ai-workstation/pull/90#issuecomment-7641131860).
+- [x] #87 closeout: orchestrate repeatable Windows maintenance from the promoted baseline. Reuse S06, S08, vendor setup, CUDA receipts and the #41 runner. Keep local selection approval, recovery, pinned test isolation and a single comparison report.
+- [x] Exercise offline failure paths and update menu/runbook.
+- [x] Check the restart gate before stopping and verify existing client history across maintenance.
+- [x] #87 operator follow-up: keep consent visible under line-based logging, retry typos safely and test cancellation.
+- [x] #87 live follow-up: wait for router cleanup, identify blockers, verify no-thinking output and support short separate Q4 retries.
+- [x] #87 operator retry: wait for delayed Strata exit after production and trial stops, then verify both paths and persistent blocker refusal.
+- [x] #87 approval follow-up: stop progress output during interactive review and record the successful Q4 probes and return.
+- [x] Exercise the 128K-requested Q4 client window with laptop Open WebUI. Stop further quality trials. The owner skipped Q4 Hermes after the language switch.
+- [x] Record observations in [Dispatcher #41](https://github.com/SomeSunlight/Llama_Dispatcher/issues/41#issuecomment-7824913083). Defer interactive selection to [#47](https://github.com/SomeSunlight/Llama_Dispatcher/issues/47).
+- [x] T0.2b: qualify shared Q4 via separate native Strata and llama.cpp b13171 probes.
+- [x] T0.3: original client paths, earlier rollback, four services and production history verified.
+- [ ] Operator closeout for the final client session. Enter RETURN once and verify original recovery locally.
+- [ ] Owner squash after green [PR #90](https://github.com/SomeSunlight/ai-workstation/pull/90) checks. Record the resulting SHA at the next baseline checkpoint.
+
+---
+
 ## #93 — Full AIW-Linux recovery (PR #95 against main)
 
 ### #91 / #93 — Reconcile the owner squash of #92
