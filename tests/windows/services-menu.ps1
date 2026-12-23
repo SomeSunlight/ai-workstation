@@ -48,6 +48,8 @@ try {
     }
     foreach ($needle in @(
         'First-time setup', 'View service configuration summary', 'Edit service startup settings',
+        'Where did I put that?', 'Choose a launch and start all its services',
+        'Next normal start:', 'Save the running launch after testing it', 'Restore and start the saved version',
         'Start all enabled services', 'Open the live status', 'Copy an application API key',
         'Change model parameter policy', 'Updated client policy:',
         'Strata: local model inference', 'Dispatcher digest registry'

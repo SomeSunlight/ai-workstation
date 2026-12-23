@@ -11,6 +11,7 @@ Supersedes the automatic ensemble copy in #47. Fast Track CLOSED at the paired o
 - [x] Cover drift, cancellation, precedence and legacy behavior. Document the paired handoff.
 - [x] Fix #100 menu 6 snapshot display and test the first-time initialization path.
 - [x] #100 Guide first setup and editing in menu 6. Separate Explorer shortcuts from optional diagnostics and test both journeys.
+- [x] Paired follow-up #49 / AIW #100. Support the installed Strata help entry point, choose launches from Run and save a tested running selection. Cover cancellation and recovery.
 - [ ] Operator only after CI and review. Check the configured build, exercise the existing clients and verify recovery.
 
 

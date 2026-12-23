@@ -97,11 +97,71 @@ class Update(unittest.TestCase):
             self.assertIn("2  Edit, preview or start", screen)
             self.assertIn("Only the launch file is created", screen)
             self.assertNotIn("{", screen)
+            self.assertIn("paths in menu 6", screen)
+            self.assertNotIn("YAML", screen)
 
     def test_missing_host_has_a_short_message(self):
         with patch.dict(launch["aiw"], default_dir=lambda: self.root / "empty"):
             with self.assertRaisesRegex(SystemExit, "Inference unavailable.*native-host.json"):
                 launch["cli"]()
+
+    def test_run_shortcuts(self):
+        import sys
+        u, lifecycle = launch["u"], launch["m"]
+        config = {"services": {"dispatcher": {"working_directory": str(self.root), "environment": {}}}}
+        plan = {"ensemble": "original", "instance": "Lab", "aliases": ["agent"],
+                "services": {"strata": {"roots": dict(engine="term", data="data", model="models")}}}
+        file = self.root / "inference-selection.json"
+        state = dict(active="daily", files=lifecycle.fingerprints(self.root))
+        u.save(file, state)
+        run, stop, start = Mock(return_value=b""), Mock(), Mock()
+        ctx = launch["main"].__globals__
+        with patch.dict(launch["aiw"], default_dir=lambda: self.root, windows_start_lock=lambda _: nullcontext(),
+                        verified_windows_supervisor_pid=lambda _: 123), \
+                patch.dict(u.host, load=lambda _: config), patch.object(u, "integrity") as integrity, \
+                patch.multiple(lifecycle, snapshot=Mock(return_value=(None, plan)),
+                               owned=Mock(return_value="running"), stop=stop, start=start), \
+                patch.dict(ctx, ready=Mock(), verify_inputs=Mock(), run=run):
+            with patch.object(sys, "argv", ["menu", "--choose-launch"]):
+                launch["main"]()
+                self.assertEqual(run.call_args.args[1][:4], ["src/dispatcher.py", "inference", "--instance", "Lab"])
+                self.assertEqual(u.read(file), state)
+            with patch.object(sys, "argv", ["menu", "--restore-tested"]):
+                with self.assertRaisesRegex(ValueError, "No tested launch"):
+                    launch["main"]()
+            with patch.object(sys, "argv", ["menu", "--save-tested"]):
+                with patch("builtins.input", return_value=""):
+                    launch["main"]()
+                self.assertEqual(u.read(file), state)
+                integrity.assert_not_called()
+                with patch("builtins.input", return_value="SAVE"):
+                    launch["main"]()
+                integrity.assert_called_once_with(self.root)
+                ctx["ready"].assert_called_once_with(self.root, "running")
+            saved = u.read(file)
+            backup = Path(saved["saved"])
+            self.assertEqual(saved["default"], "daily")
+            self.assertEqual(u.read(backup.parent / "default.json"), saved)
+            self.assertEqual(lifecycle.fingerprints(backup), state["files"])
+            self.assertEqual(lifecycle.fingerprints(self.root), state["files"])
+            stop.assert_not_called()
+            start.assert_not_called()
+
+    def test_save_tested_refuses_drift(self):
+        lifecycle = launch["m"]
+        state = dict(active="daily", files=lifecycle.fingerprints(self.root))
+        file = self.root / "inference-selection.json"
+        m["save"](file, state)
+        with patch.dict(launch["aiw"], windows_start_lock=lambda _: nullcontext()), \
+                patch.object(lifecycle, "owned", return_value="running"):
+            for identity in (None, "replaced"):
+                with self.assertRaises(ValueError):
+                    launch["save_tested"](self.root, state, identity)
+            (self.root / m["HOST"]).write_bytes(b"independent edit")
+            with self.assertRaisesRegex(ValueError, "Selection changed"):
+                launch["save_tested"](self.root, state, "running")
+        self.assertEqual(m["read"](file), state)
+        self.assertFalse((self.root / "launches").exists())
 
     def test_remember_only_explicit_serve(self):
         state = {"default": "daily"}

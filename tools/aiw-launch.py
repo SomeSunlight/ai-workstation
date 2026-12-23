@@ -179,7 +179,13 @@ def change(folder, before, current, owner, work, proposed, task=None, previous=N
     backup = work / "rollback"
     selected = identity = None
     success = False
-    m.consent("SWITCH", "Interrupt the AIW host and all its clients for this selection?")
+    if task:
+        question = "Run this task once? Running services will be interrupted."
+    elif owner:
+        question = "Stop the current services and start the selected launch with all enabled services?"
+    else:
+        question = "Apply this selection and start all enabled AIW services?"
+    m.consent("SWITCH", question)
     require(m.fingerprints(folder) == before, "Host changed during review.")
     if owner:
         m.stop(folder, owner)
@@ -276,6 +282,26 @@ def remember(state, view, approved):
         state["default"] = view["name"]
 
 
+def save_tested(folder, state, owner):
+    """Save the running host and its approval, never pending edits in the launch folder."""
+    state_file = u.ordinary(folder / "inference-selection.json")
+    require(owner and state.get("active"), "Start a launch with L and test it first.")
+    work = u.ordinary(folder / "launches" / uuid.uuid4().hex)
+    with aiw["windows_start_lock"](folder):
+        require(m.owned(folder) == owner and u.read(state_file) == state
+                and m.fingerprints(folder) == state["files"], "Selection changed. Check the running launch.")
+        work.mkdir(parents=True)
+        save_host(folder, work / "saved", state["files"])
+        saved = dict(state, saved=str(work / "saved"))
+        remember(saved, {"mode": "serve", "name": state["active"]}, True)
+        u.save(work / "default.json", saved)
+        require(m.owned(folder) == owner and u.read(state_file) == state
+                and m.fingerprints(folder) == state["files"], "Selection changed during save.")
+        u.write(state_file, json.dumps(saved).encode())
+    print("Saved for recovery:", saved["default"])
+    print("Use Run and monitor > D to restore this version.")
+
+
 def choose_action(state, plan, running):
     native = plan["services"]["strata"]
     active = state.get("active", plan["ensemble"])
@@ -290,25 +316,27 @@ def choose_action(state, plan, running):
         if isinstance(context, dict):
             context = ", ".join(str(v.get("ctx-size") if isinstance(v, dict) else v)
                                 for v in context.values() if v)
-    print("Supervisor ", "running" if running else "stopped")
-    print("Configured ", active, f"({backend})")
-    print("Model      ", model or "unknown")
-    print("Context    ", context or "unknown")
-    if state.get("default"):
-        print("Default    ", state["default"])
+    print("Supervisor:", "running" if running else "stopped")
+    print("Normal start:", active, f"({backend})")
+    print("Model:", model or "unknown")
+    print("Context:", context or "unknown")
+    if state.get("saved") and state["saved"] != state.get("base"):
+        print("Saved for recovery:", state["default"])
     print()
     print("  1  Create a new start configuration")
     print("     Choose an ensemble. Only the launch file is created.")
     print("  2  Edit, preview or start a saved configuration")
-    print("     Use this after changing YAML.")
+    print("     Select it again after editing the launch, profiles or ensemble.")
+    print("     Also use this after changing installation paths in menu 6.")
     print()
-    print("  r  Restart without changes" if running else "  r  Start the approved configuration")
+    verb = "Restart" if running else "Start"
+    print(f"  r  {verb} all enabled services with {active} (ignore pending edits)")
     if running:
         print("  x  Stop all AIW services")
     if state.get("previous"):
         print("  p  Restore previous configuration")
     if state.get("saved") or state.get("base"):
-        print("  d  Restore default")
+        print("  d  Restore and start:", state.get("default", plan["ensemble"]))
     if state.get("base"):
         print("  o  Restore original host")
     print("  Enter  Back")
@@ -474,14 +502,20 @@ def show_paths(folder):
             continue
         subprocess.run([Path(os.environ["SystemRoot"]) / "System32/notepad.exe",
                         u.ordinary(repo / "runtime.local.yaml")], check=True)
-        print("After saving, use menu 5 to create or select a launch.")
+        print("Create a launch in menu 5 or choose one in Run and monitor > L.")
         return
 
 
 def main():
     if sys.argv[1:] == ["--paths"]:
         return show_paths(aiw["default_dir"]())
-    print("\n=== Inference | Choose what AIW starts ===", flush=True)
+    shortcuts = {("--choose-launch",): "s", ("--save-tested",): "save", ("--restore-tested",): "d"}
+    action = shortcuts.get(tuple(sys.argv[1:]))
+    if action == "s":
+        print("Choose a launch to preview. Press s in its preview to start all enabled services.")
+        print("Press Enter to go back without switching.", flush=True)
+    elif not action:
+        print("\n=== Inference | Manage launches ===", flush=True)
     folder = aiw["default_dir"]()
     current = u.host["load"](folder)
     state_file = u.ordinary(folder / "inference-selection.json")
@@ -499,8 +533,24 @@ def main():
     repo = u.ordinary(Path(gateway["working_directory"]))
     owner = m.owned(folder) if aiw["verified_windows_supervisor_pid"](folder) else None
     active = state.get("active", plan["ensemble"])
-    default = state.get("saved", state.get("base"))
-    action = choose_action(state, plan, bool(owner))
+    default = state.get("saved") or state.get("base")
+    if action == "save":
+        require(owner and state.get("active"), "Start a launch with L and test it first.")
+        print("Running launch:", active)
+        if state.get("saved") and state["saved"] != state.get("base"):
+            print("This replaces the recovery choice:", state["default"])
+        print("This saves the running version without restarting services.")
+        if input("After testing your clients, type SAVE to keep this version (Enter cancels): ").strip() != "SAVE":
+            return
+        u.integrity(folder)
+        verify_inputs(current, repo, folder)
+        ready(folder, owner)
+        save_tested(folder, state, owner)
+        return
+    if action == "d":
+        require(state.get("saved") and state["saved"] != state.get("base"),
+                "No tested launch saved yet. Use S after testing a running launch.")
+    action = action or choose_action(state, plan, bool(owner))
     if not action:
         return
     if action == "x" and owner:
@@ -529,7 +579,7 @@ def main():
                 "Previous host changed.")
         prior = u.read(previous.parent / ("default.json" if previous.name == "saved" else "selection.json"))
         require(prior["files"] == u.read(previous / "hashes.json"), "Previous selection changed.")
-        print("Return to", prior.get("active", plan["ensemble"]))
+        print("Restore and start:", prior.get("active", plan["ensemble"]))
     elif action in ("s", "n"):
         roots = native["roots"]
         catalog = (repo / "runtime.local.yaml").is_file()
@@ -559,6 +609,9 @@ def main():
         if not raw.strip():
             return
         view = json.loads(raw)
+        if sys.argv[1:] == ["--choose-launch"] and view["mode"] != "serve":
+            print("This is a one-time task. Use menu 5 to run it. No services changed.")
+            return
         versions = u.read(u.ROOT / "config/versions.json")["versions"]
         require(view["contract"] == versions["inference_launch_contract"], "Update the Dispatcher checkout.")
         command = ["src/dispatcher.py", "launch", view["name"], *common]
@@ -610,7 +663,7 @@ def main():
         print("Original host restored and verified. Selection history archived.")
         return
     if previous:
-        state = {**prior, "default": state["default"], "saved": default,
+        state = {**prior, "default": state["default"], "saved": state.get("saved"),
                  "base": state["base"], "base_digest": state["base_digest"]}
     else:
         state.setdefault("base", str(backup))
@@ -622,12 +675,11 @@ def main():
                                                    "context", configured.get("context", contexts)])
     state.update(files=selected, previous=str(backup))
     u.write(state_file, json.dumps(state).encode())
-    if not previous and input("Remember successful Serve as default? Type SAVE: ") == "SAVE":
-        save_host(folder, work / "saved", selected)
-        remember(state, view, True)
-        state["saved"] = str(work / "saved")
-        u.save(work / "default.json", state)
-        u.write(state_file, json.dumps(state).encode())
+    print("Services ready. Normal startup now uses:", state.get("active", plan["ensemble"]))
+    if not previous:
+        print("Test your clients now, or press Enter and save later with Run and monitor > S.")
+        if input("Type SAVE to keep this version for recovery (Enter skips): ").strip() == "SAVE":
+            save_tested(folder, state, m.owned(folder))
     print("Verified. Previous selection available in Inference.")
 
 

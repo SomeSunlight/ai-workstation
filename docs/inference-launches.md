@@ -1,6 +1,24 @@
 # Windows Inference
 
-## Inventory before changing anything
+## Daily use in Run and monitor (main menu 1)
+
+- **L** lists the launches in your instance. Choose a number to preview.
+  Press **s** in the preview to request a start with the enabled services,
+  including the existing gateway and Caddy. Enter backs out. Use **L** again
+  after editing a launch, profile, ensemble, engine or the paths in menu 6.
+- **1** starts the current selection unchanged. The next normal start uses
+  the last successful switch even if you skipped SAVE.
+- **S** lets you record the running version after testing your clients.
+  Type **SAVE** to replace the recovery choice. This checks readiness and
+  saves the current private host and its approval without restarting.
+  Pending file edits are excluded. Keep its external dependencies in place.
+- **D** restores and starts the saved version after confirmation.
+
+**SWITCH** authorizes the service interruption. **APPROVE** authorizes
+the exact launch before startup. **SAVE** records your tested recovery
+choice. You can press Enter at SAVE and use **1 → S** later.
+
+## Optional inventory before changing anything
 
 Download only `tools/aiw-inventory.py`. In its folder, under the normal
 Windows account with an installed Python 3.11+ and uv, run once while
@@ -35,11 +53,11 @@ host snapshot. **6 → e** edits the catalog. No folder selection is required.
 The original snapshot, observed listeners and next selection can differ.
 
 **5 Inference → 1** creates the first launch. Type a fresh name
-such as `daily` and choose an existing ensemble by number.
+such as `daily_llama_cpp` or `daily_strata` and choose an existing ensemble by number.
 Save the new launch reference and close the editor. The preview opens automatically. Use
 **s** to start after preview. Confirm SWITCH and APPROVE only after
 review. Skip SAVE for an experiment. Test the usual clients through
-Caddy. After editing YAML, choose **2** and select it again.
+Caddy. After editing the launch or installation paths, use **1 → L** again.
 **r** restarts the already approved version.
 
 **Before returning to the old Git revisions**, use **5 → o** after
@@ -53,7 +71,7 @@ code. Do not overwrite a changed private host or delete backup files.
 ## Local acceptance for existing llama.cpp builds
 
 Menu **6 → d** shows missing, new, changed or accepted builds. For a new directory
-with no installation receipt, select the launch in **5** and review the path,
+with no installation receipt, select the launch in **1 → L** and review the path,
 file count and server fingerprint. Type **ACCEPT** only if you trust the source.
 Enter cancels. AIW saves a private baseline under `accepted-builds` in its
 services directory. The build folder stays untouched. This decision persists
@@ -73,7 +91,7 @@ approval still applies. Maintenance and Strata qualification stay unchanged.
    AIW_LLAMA_BIN and LLAMA_MODEL_ROOT remain available. Strata can select a named
    `installation`. A different engine or Terminal requires maintenance review.
    The native run config selects the engine executable.
-2. Choose **2**, then the launch number. Use **t** for technical details. Copy or edit the referenced YAML
+2. Choose **5 → 2**, then the launch number. Use **t** for technical details. Copy or edit the referenced YAML
    in Dispatcher. Refresh to discover new models. **a** shows native help.
    Check configured values separately from the observed supervisor.
 3. Include all existing public aliases. AIW filters extra roles in memory. The managed
@@ -87,7 +105,7 @@ approval still applies. Maintenance and Strata qualification stay unchanged.
    and asks for APPROVE after showing hashes. Cancellation or readiness
    failure restores the previous files and resumes a previously running host.
    Foreign ownership, file drift or failed recovery require manual inspection.
-5. SAVE remembers a successful Serve choice in the private Inference menu.
+5. SAVE stores a recovery choice for a successful Serve launch.
    Skipping SAVE leaves the running host selected until another switch.
    Start and Restart operate on the installed host. **p** restores the
    previous approved selection. Use **d** to restore the saved default. Bench and Eval run once and return.
