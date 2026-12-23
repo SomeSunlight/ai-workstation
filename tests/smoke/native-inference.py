@@ -27,6 +27,23 @@ class Update(unittest.TestCase):
         for name, content in self.before.items():
             (self.root / name).write_bytes(content)
 
+    def test_inference_first_screen(self):
+        plan = dict(ensemble="reference", services={"strata": dict(backend="strata",
+                    declared={"context": 8192}, readiness={"model": "example"})})
+        for key, action in (("1", "n"), ("2", "s"), ("s", "s"), ("", "")):
+            with patch("builtins.input", return_value=key), patch("sys.stdout", new_callable=io.StringIO) as output:
+                self.assertEqual(launch["choose_action"]({}, plan, True), action)
+            screen = output.getvalue()
+            self.assertIn("1  Create a new start configuration", screen)
+            self.assertIn("2  Edit, preview or start", screen)
+            self.assertIn("model profiles and engine", screen)
+            self.assertNotIn("{", screen)
+
+    def test_missing_host_has_a_short_message(self):
+        with patch.dict(launch["aiw"], default_dir=lambda: self.root / "empty"):
+            with self.assertRaisesRegex(SystemExit, "Inference unavailable.*native-host.json"):
+                launch["cli"]()
+
     def test_remember_only_explicit_serve(self):
         state = {"default": "daily"}
         for mode in ("bench", "eval", "serve"):

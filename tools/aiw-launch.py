@@ -199,7 +199,56 @@ def remember(state, view, approved):
         state["default"] = view["name"]
 
 
+def choose_action(state, plan, running):
+    native = plan["services"]["strata"]
+    active = state.get("active", plan["ensemble"])
+    summary = state.get("summary") or [native["backend"], native["readiness"]["model"],
+                                       "context", native["declared"].get("context")]
+    backend, model = summary[:2]
+    if isinstance(model, dict):
+        model = ", ".join(str(v) for v in model.values())
+    context = summary[-1]
+    if isinstance(context, dict):
+        context = context.get("context") or context.get("models") or context
+        if isinstance(context, dict):
+            context = ", ".join(str(v.get("ctx-size") if isinstance(v, dict) else v)
+                                for v in context.values() if v)
+    print("Supervisor ", "running" if running else "stopped")
+    print("Configured ", active, f"({backend})")
+    print("Model      ", model or "unknown")
+    print("Context    ", context or "unknown")
+    if state.get("default"):
+        print("Default    ", state["default"])
+    print()
+    print("  1  Create a new start configuration")
+    print("     Copy an ensemble and reuse its model profiles and engine.")
+    print("  2  Edit, preview or start a saved configuration")
+    print("     Use this after changing YAML.")
+    print()
+    print("  r  Restart without changes" if running else "  r  Start the approved configuration")
+    if running:
+        print("  x  Stop all AIW services")
+    if state.get("previous"):
+        print("  p  Restore previous configuration")
+    if state.get("saved") or state.get("base"):
+        print("  d  Restore default")
+    if state.get("base"):
+        print("  o  Restore original host")
+    print("  Enter  Back")
+    while True:
+        print("Choice", flush=True)
+        choice = input().strip().lower()
+        action = {"1": "n", "2": "s"}.get(choice, choice)
+        if (action in ("", "s", "n", "r") or (action == "x" and running)
+                or (action == "p" and state.get("previous"))
+                or (action == "d" and (state.get("saved") or state.get("base")))
+                or (action == "o" and state.get("base"))):
+            return action
+        print("Choose a listed option.")
+
+
 def main():
+    print("\n=== Inference | Choose what AIW starts ===", flush=True)
     folder = aiw["default_dir"]()
     current = u.host["load"](folder)
     state_file = u.ordinary(folder / "inference-selection.json")
@@ -217,14 +266,8 @@ def main():
     repo = u.ordinary(Path(gateway["working_directory"]))
     owner = m.owned(folder) if aiw["verified_windows_supervisor_pid"](folder) else None
     active = state.get("active", plan["ensemble"])
-    print("Observed supervisor:", "running" if owner else "stopped", "| Configured:", active,
-          state.get("summary", [native["backend"], native["readiness"]["model"], native["declared"]]),
-          "| Default:", state.get("default", plan["ensemble"]))
     default = state.get("saved", state.get("base"))
-    action = input("Select configuration [s] / " + ("Stop [x] / Restart [r]" if owner else "Start [r]") +
-                   (" / Previous [p]" if state.get("previous") else "") +
-                   (" / Restore default [d]" if default else "") +
-                   (" / Restore original host [o]" if state.get("base") else "") + " / Enter back: ").strip().lower()
+    action = choose_action(state, plan, bool(owner))
     if not action:
         return
     if action == "x" and owner:
@@ -254,7 +297,7 @@ def main():
         prior = u.read(previous.parent / ("default.json" if previous.name == "saved" else "selection.json"))
         require(prior["files"] == u.read(previous / "hashes.json"), "Previous selection changed.")
         print("Return to", prior.get("active", plan["ensemble"]))
-    elif action == "s":
+    elif action in ("s", "n"):
         roots = native["roots"]
         build = Path(os.environ["AIW_LLAMA_BIN"]) if os.getenv("AIW_LLAMA_BIN") else None
         common = ["--instance", plan["instance"], "--engine-root", roots["engine"],
@@ -262,6 +305,8 @@ def main():
         if build:
             common.extend(["--bin-dir", str(u.ordinary(build))])
         menu = ["src/dispatcher.py", "inference", *common, "--aiw", "--baseline", plan["ensemble"]]
+        if action == "n":
+            menu.append("--new")
         for alias in plan["aliases"]:
             menu.extend(["--gateway-alias", alias])
         if owner:
@@ -331,5 +376,23 @@ def main():
     print("Verified. Previous selection available in Inference.")
 
 
+def cli():
+    try:
+        main()
+    except (u.host["ConfigurationError"], aiw["ConfigError"]) as exc:
+        raise SystemExit(f"Inference unavailable. {exc}") from None
+    except FileNotFoundError as exc:
+        missing = Path(exc.filename).name if exc.filename else "required file"
+        raise SystemExit(f"Missing {missing}. Check the installed host and Dispatcher paths in Setup.") from None
+    except (KeyError, TypeError, json.JSONDecodeError):
+        raise SystemExit("Cannot read the installed configuration. Check Setup and both checkout versions.") from None
+    except ValueError as exc:
+        raise SystemExit(f"Inference stopped. {exc}") from None
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise SystemExit(f"Inference stopped ({type(exc).__name__}). Check service status and logs.") from None
+    except (EOFError, KeyboardInterrupt):
+        raise SystemExit("Inference cancelled.") from None
+
+
 if __name__ == "__main__":
-    main()
+    cli()

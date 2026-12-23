@@ -9,12 +9,12 @@ Update both checkouts together and run `uv sync --frozen` in Dispatcher
 while services are stopped. Use the same Windows account and services
 directory. Launch `.\aiw.cmd` from AIW. No second supervisor is needed.
 
-**5 Inference → s → n** creates the first launch. Type a fresh name
+**5 Inference → 1** creates the first launch. Type a fresh name
 such as `daily` and press Enter to copy the original Strata ensemble.
-Save the editable copy and close the editor. Pick its number and use
+Save the editable copy and close the editor. The preview opens automatically. Use
 **s** to start after preview. Confirm SWITCH and APPROVE only after
 review. Skip SAVE for an experiment. Test the usual clients through
-Caddy. After editing YAML, choose **s** and select it again.
+Caddy. After editing YAML, choose **2** and select it again.
 **r** restarts the already approved version.
 
 **Before returning to the old Git revisions**, use **5 → o** after
@@ -30,7 +30,7 @@ code. Do not overwrite a changed private host or delete backup files.
 1. For llama.cpp only, set AIW_LLAMA_BIN to a staged numbered build with installation receipt.
    Set LLAMA_MODEL_ROOT to your GGUF directory if different from the S08
    model root. Strata uses the existing Terminal and data roots.
-2. Choose **s**, then the launch number. Copy or edit the referenced YAML
+2. Choose **2**, then the launch number. Use **t** for technical details. Copy or edit the referenced YAML
    in Dispatcher. Refresh to discover new models. **a** shows native help.
    Check configured values separately from the observed supervisor.
 3. Use an ensemble with exactly the existing public aliases. The managed
