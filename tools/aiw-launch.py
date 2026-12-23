@@ -1,6 +1,7 @@
 """Windows host adapter for Dispatcher saved launches. No automatic activation."""
 from copy import deepcopy
 import http.client
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -15,6 +16,76 @@ m = SimpleNamespace(**runpy.run_path(str(Path(__file__).with_name("aiw-maintain.
 u, aiw, require = m.u, m.aiw, m.require
 
 
+def build_files(build):
+    """Reject linked paths and unreadable subtrees before comparing code inventories."""
+    u.ordinary(build)
+    files = []
+
+    def failed(exc):
+        raise exc
+
+    for root, directories, entries in os.walk(build, onerror=failed):
+        for directory in directories:
+            u.ordinary(Path(root) / directory)
+        for entry in entries:
+            path = Path(root) / entry
+            if path.suffix.lower() in (".exe", ".dll"):
+                files.append(u.ordinary(path))
+    return sorted(files)
+
+
+class NewBuild(ValueError):
+    pass
+
+
+def check_selection(build, folder, accept=False):
+    """Never substitute a local baseline for a broken installation receipt."""
+    build = u.ordinary(build)
+    receipt = u.ordinary(build / "installation.json")
+    key = hashlib.sha256(os.path.normcase(str(build)).encode()).hexdigest()
+    baseline = u.ordinary(folder / "accepted-builds" / (key + ".json"))
+    if receipt.exists():
+        u.check_build(build)
+        return "Installation receipt matched"
+    require((build / "llama-server.exe").is_file(), "Missing llama-server.exe in " + str(build))
+    files = build_files(build)
+    current = {"directory": os.path.normcase(str(build)),
+               "files": {str(p.relative_to(build)): u.digest(p) for p in files}}
+    if baseline.exists():
+        expected = u.read(baseline)
+        require(current == expected, "Changed since local acceptance. Use a fresh build directory.")
+        return "Locally accepted, unchanged"
+    if not accept:
+        raise NewBuild("New build. Select it in Inference to review.")
+    print("New llama.cpp build:", build)
+    print("No installation receipt. Local acceptance records file hashes only.")
+    print(len(files), "executables and libraries")
+    print("llama-server.exe SHA-256", current["files"]["llama-server.exe"])
+    m.consent("ACCEPT", "Accept this directory locally only if you trust its source?")
+    require(not receipt.exists() and files == build_files(build), "Build changed during review.")
+    u.check_files({str(build / f): digest for f, digest in current["files"].items()})
+    u.save(baseline, current)
+    return "Locally accepted"
+
+
+def build_status(build, folder):
+    try:
+        if not (build / "llama-server.exe").is_file():
+            return "Missing"
+        return check_selection(build, folder)
+    except NewBuild:
+        return "New"
+    except (ValueError, OSError, KeyError, TypeError):
+        return "Changed or invalid"
+
+
+def catalog_view(repo, roots=None):
+    argv = ["src/dispatcher.py", "runtime"]
+    if roots:
+        argv.extend(["--init", roots["engine"], roots["data"], roots["model"]])
+    return json.loads(run(repo, argv, True))
+
+
 def router_host(base, repo, command, build, view):
     proposed = deepcopy(base)
     services = proposed["services"]
@@ -25,7 +96,7 @@ def router_host(base, repo, command, build, view):
                    arguments=[*command, "--approved", view["digest"], "--api-port", port],
                    listen_ports=[int(port), view["port"]],
                    integrity_files=[str(p) for p in sorted(repo.glob("src/*.py")) +
-                                    sorted(p for p in build.rglob("*") if p.suffix.lower() in (".exe", ".dll"))])
+                                    build_files(build)])
     require(u.host["managed_router"](services), "Expected an authenticated gateway.")
     return proposed
 
@@ -51,7 +122,7 @@ def prepare(base, repo, work, view, command, build, plan):
             old["native_inputs"]["engine_sha256"] == new["native_inputs"]["engine_sha256"],
             "Use maintenance for engine, identity or endpoint changes.")
     config = u.read(Path(new["native_inputs"]["native_config"]["path"]))
-    executable = u.ordinary(Path(config["exe"]))
+    executable = u.ordinary(Path(new["cwd"]) / config.get("cwd", ".") / config["exe"])
     require(u.digest(executable) == new["native_inputs"]["engine_sha256"], "Use an absolute approved engine.")
     return u.declaration(base, repo, snapshot, candidate, {"files": [str(executable)]})
 
@@ -122,14 +193,16 @@ def change(folder, before, current, owner, work, proposed, task=None, previous=N
             if previous:
                 u.restore(folder, previous)
             else:
-                u.transaction(folder, backup, proposed)
+                u.transaction(folder, backup, proposed, compact=True)
             selected = m.fingerprints(folder)
             if not previous:
                 service = proposed["services"]["strata" if proposed["services"]["strata"]["enabled"] else "dispatcher"]
                 chain = {p: u.digest(Path(p)) for p in [service["executable"], *service["integrity_files"]]}
-                m.consent("APPROVE", "Trust this exact launch and the displayed hashes?")
+                m.consent("APPROVE", "Approve this exact launch?")
                 require(m.fingerprints(folder) == selected, "Host changed during approval.")
                 u.check_files(chain)
+                if not proposed["services"]["strata"]["enabled"] and "--bin-dir" in service.get("arguments", []):
+                    check_selection(Path(u.option(service["arguments"], "--bin-dir")), folder)
                 u.integrity(folder, "-Approve")
                 selected[u.APPROVAL] = u.digest(folder / u.APPROVAL)
             u.host["preflight"](folder)
@@ -166,7 +239,7 @@ def run(repo, argv, capture=False):
                           check=True, stdout=subprocess.PIPE if capture else None).stdout
 
 
-def verify_inputs(config, repo):
+def verify_inputs(config, repo, folder):
     """Reject drift while the old service is still available."""
     gateway = config["services"]["dispatcher"]
     require(Path(gateway["working_directory"]) == repo, "Different Dispatcher checkout.")
@@ -186,7 +259,7 @@ def verify_inputs(config, repo):
     else:
         require(u.host["managed_router"](config["services"]), "Unexpected gateway.")
         args = gateway["arguments"]
-        u.check_build(Path(u.option(args, "--bin-dir")))
+        check_selection(Path(u.option(args, "--bin-dir")), folder)
         run(repo, [*args, "--preview"], True)
 
 
@@ -279,6 +352,9 @@ def show_paths(folder):
             print(label.capitalize(), "Strata snapshot", host.get("planned_terminal_version", "unknown"))
             for key in ("engine", "data", "model"):
                 offer(key, roots.get(key))
+            if refs.get("engine_executable"):
+                print("     Engine executable", refs["engine_executable"])
+            print("     Native configuration", refs.get("config", "unknown"))
             for key, match in host.get("matches_snapshot", {}).items():
                 print("    ", key, {True: "matches snapshot", False: "CHANGED", None: "unknown"}[match])
     print("Observed processes | Matching ports alone do not prove ownership")
@@ -288,7 +364,39 @@ def show_paths(folder):
         print("  No matching process observed")
     for key, reason in data["errors"].items():
         print("  Unavailable:", key, reason)
-    choice = input("Open folder (Enter returns): ").strip()
+    roots = data.get("original", current).get("snapshot_references")
+    if repo:
+        repo = Path(repo)
+        if dispatcher.get("runtime_file_present"):
+            try:
+                catalog = catalog_view(repo)
+                print("Next selection | Dispatcher runtime.local.yaml")
+                local = catalog["llama_cpp"]
+                offer("Model root", local["model_root"])
+                for key, value in local["builds"].items():
+                    marker = " (default)" if key == local["default_build"] else ""
+                    offer(key + marker + " | " + build_status(Path(value), folder), value)
+                if "strata" in catalog:
+                    native = catalog["strata"]
+                    for key, paths in native["installations"].items():
+                        marker = " (default)" if key == native["default_installation"] else ""
+                        offer("Strata " + key + marker, paths["terminal"])
+                        offer("Run configs", paths["data_root"])
+                        offer("Models", paths["model_root"])
+            except (subprocess.CalledProcessError, ValueError):
+                print("Check runtime.local.yaml and Dispatcher version.")
+            print("  e  Edit runtime.local.yaml")
+        elif roots:
+            print("  i  Create runtime.local.yaml from the example and original Strata snapshot")
+    choice = input("Choose an action or folder (Enter returns): ").strip().lower()
+    if repo and choice == "i" and roots and not dispatcher.get("runtime_file_present"):
+        catalog_view(repo, roots)
+        print("Created runtime.local.yaml. Check the build and model directories.")
+        choice = "e"
+    if repo and choice == "e" and (repo / "runtime.local.yaml").is_file():
+        subprocess.run([Path(os.environ["SystemRoot"]) / "System32/notepad.exe",
+                        u.ordinary(repo / "runtime.local.yaml")], check=True)
+        return
     if choice.isdecimal() and 1 <= int(choice) <= len(choices):
         path = inventory["local"](choices[int(choice) - 1])
         if path.is_dir():
@@ -329,7 +437,7 @@ def main():
     if action == "r":
         aiw["check_production_security_gate"](folder, folder / "process-compose.yaml", "up", None)
         u.integrity(folder)
-        verify_inputs(current, repo)
+        verify_inputs(current, repo, folder)
         if owner:
             m.consent("RESTART", "Restart all AIW services?")
             require(m.fingerprints(folder) == before, "Host changed before restart.")
@@ -355,13 +463,18 @@ def main():
         build = None
         if not catalog and os.getenv("AIW_LLAMA_BIN"):
             build = Path(os.environ["AIW_LLAMA_BIN"])
-        common = ["--instance", plan["instance"], "--engine-root", roots["engine"],
-                  "--data-root", roots["data"], "--native-models", roots["model"]]
+        common = ["--instance", plan["instance"]]
+        use_native_catalog = catalog and "strata" in catalog_view(repo)
+        if not use_native_catalog:
+            common.extend(["--engine-root", roots["engine"], "--data-root", roots["data"],
+                           "--native-models", roots["model"]])
         if not catalog:
             common.extend(["--model-root", os.getenv("LLAMA_MODEL_ROOT", roots["model"])])
         if build:
             common.extend(["--bin-dir", str(u.ordinary(build))])
         menu = ["src/dispatcher.py", "inference", *common, "--aiw", "--baseline", plan["ensemble"]]
+        if use_native_catalog:
+            menu.extend(["--help-terminal", roots["engine"]])
         if action == "n":
             menu.append("--new")
         for alias in plan["aliases"]:
@@ -384,24 +497,30 @@ def main():
             require(build, "Configure a numbered build in Dispatcher runtime.local.yaml.")
             for alias in plan["aliases"]:
                 command.extend(["--gateway-alias", alias])
-            if view["mode"] != "serve":
-                u.check_build(build)
+        elif use_native_catalog:
+            selected_roots = view["roots"]
+            command.extend(["--engine-root", selected_roots["engine"], "--data-root", selected_roots["data"],
+                            "--native-models", selected_roots["model"]])
         if view["mode"] != "serve":
-            task = lambda: run(repo, [*command, "--expected", view["digest"]])
+            def task():
+                check_selection(build, folder)
+                run(repo, [*command, "--expected", view["digest"]])
     else:
         return
     aiw["check_production_security_gate"](folder, folder / "process-compose.yaml", "up", None)
     u.integrity(folder)
     if action != "o":
-        verify_inputs(current, repo)
+        verify_inputs(current, repo, folder)
         if owner:
             ready(folder, owner)
+    if not previous and view["backend"] == "llama.cpp":
+        print(check_selection(build, folder, accept=True))
     work.mkdir(parents=True)
     if not previous and not task:
         proposed = prepare(base, repo, work, view, command, build, plan)
     if proposed:
         u.host["validate"](proposed)
-        verify_inputs(proposed, repo)
+        verify_inputs(proposed, repo, folder)
         require(proposed["services"]["dispatcher"]["environment"] == current["services"]["dispatcher"]["environment"],
                 "Client settings changed. Reconcile the approved host first.")
     m.backup(repo, repo, plan, work)

@@ -180,7 +180,7 @@ def collect(folder, search, probe=observed):
 
 
 def inventory(folder):
-    return collect(folder, [Path("C:/"), Path("C:/Services/AI"), Path("C:/llama-cpp/server")])
+    return collect(folder, [Path("C:/"), Path("C:/Services/AI"), Path("C:/llama-cpp/server"), Path("C:/Services/AI/server")])
 
 
 def private_json(report):

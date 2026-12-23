@@ -15,7 +15,7 @@ temporary folder. Review before sending privately. It includes installation
 paths, process IDs, port matches and partial errors. Keep it out of Git
 and issues. It reads local declarations, snapshot references and selected
 files, without executing installed engine code. Only immediate Strata and
-server directories in C:\, C:\Services\AI and C:\llama-cpp\server are
+server directories in C:\, C:\Services\AI, C:\Services\AI\server and C:\llama-cpp\server are
 considered as candidates. Missing observations never prove disuse.
 A matching hash only indicates agreement with the local snapshot.
 Menu **6** shows paths and opens folders without switching services.
@@ -28,6 +28,11 @@ instance and model files in place. Record both current Git revisions.
 Update both checkouts together and run `uv sync --frozen` in Dispatcher
 while services are stopped. Use the same Windows account and services
 directory. Launch `.\aiw.cmd` from AIW. No second supervisor is needed.
+
+**6 → i** creates the Dispatcher catalog once and opens it in Notepad.
+Check the model and build directories. Strata paths come from the original
+host snapshot. **6 → e** edits the catalog. Numbered entries open folders.
+The original snapshot, observed listeners and next selection can differ.
 
 **5 Inference → 1** creates the first launch. Type a fresh name
 such as `daily` and choose an existing ensemble by number.
@@ -45,12 +50,29 @@ unchanged. Stop services, restore both code revisions, sync Dispatcher
 and start AIW normally. If a switch failed, check recovery before changing
 code. Do not overwrite a changed private host or delete backup files.
 
+## Local acceptance for existing llama.cpp builds
+
+Menu **6** shows missing, new, changed or accepted builds. For a new directory
+with no installation receipt, select the launch in **5** and review the path,
+file count and server fingerprint. Type **ACCEPT** only if you trust the source.
+Enter cancels. AIW saves a private baseline under `accepted-builds` in its
+services directory. The build folder stays untouched. This decision persists
+even if you cancel a later switch. It records local trust, without certifying
+publisher identity or a successful model run.
+
+AIW checks every EXE and DLL, including additions and removals. Keep each
+version in its own directory. Select a fresh directory for an update.
+An existing installation receipt must pass the normal checks. Invalid
+receipts cannot use local acceptance. The separate supervised launch
+approval still applies. Maintenance and Strata qualification stay unchanged.
+
 ## Other launches
 
-1. For llama.cpp only, copy Dispatcher `runtime.example.yaml` to `runtime.local.yaml`.
-   Set the model root and a numbered build with a matching installation receipt.
+1. Choose a model root and a numbered build in Dispatcher `runtime.local.yaml`.
    Optionally select a named `build` in the launch. Without the catalog,
-   AIW_LLAMA_BIN and LLAMA_MODEL_ROOT remain available. Strata uses the existing Terminal and data roots.
+   AIW_LLAMA_BIN and LLAMA_MODEL_ROOT remain available. Strata can select a named
+   `installation`. A different engine or Terminal requires maintenance review.
+   The native run config selects the engine executable.
 2. Choose **2**, then the launch number. Use **t** for technical details. Copy or edit the referenced YAML
    in Dispatcher. Refresh to discover new models. **a** shows native help.
    Check configured values separately from the observed supervisor.

@@ -190,6 +190,47 @@ class Update(unittest.TestCase):
             self.assertEqual(env["UV_OFFLINE"], "1")
             self.assertEqual(os.environ["VIRTUAL_ENV"], "outer")
 
+    def test_local_acceptance(self):
+        build = self.root / "server_01"
+        build.mkdir()
+        server = build / "llama-server.exe"
+        server.write_bytes(b"server")
+        dll = build / "runtime.dll"
+        dll.write_bytes(b"original")
+        select, status = launch["check_selection"], launch["build_status"]
+        self.assertEqual(status(build, self.root), "New")
+        with patch("builtins.input", return_value=""), self.assertRaises(SystemExit):
+            select(build, self.root, accept=True)
+        self.assertFalse((self.root / "accepted-builds").exists())
+        with patch("builtins.input", return_value="ACCEPT"):
+            select(build, self.root, accept=True)
+        self.assertEqual(status(build, self.root), "Locally accepted, unchanged")
+        self.assertFalse((build / "installation.json").exists())
+        dll.write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "Changed"):
+            select(build, self.root, accept=True)
+        dll.write_bytes(b"original")
+        added = build / "new.DLL"
+        added.touch()
+        self.assertEqual(status(build, self.root), "Changed or invalid")
+        added.unlink()
+        receipt = build / "installation.json"
+        receipt.write_text("invalid")
+        with self.assertRaises(ValueError):
+            select(build, self.root, accept=True)
+        server.unlink()
+        self.assertEqual(status(build, self.root), "Missing")
+
+    def test_build_changes_during_acceptance(self):
+        build = self.root / "server_02"
+        build.mkdir()
+        server = build / "llama-server.exe"
+        server.touch()
+        with patch.object(launch["m"], "consent", side_effect=lambda *_: server.write_bytes(b"edit")):
+            with self.assertRaisesRegex(ValueError, "drift"):
+                launch["check_selection"](build, self.root, accept=True)
+        self.assertFalse((self.root / "accepted-builds").exists())
+
     def test_both_llama_receipts(self):
         build = self.root / "build"
         downloads = build / "_downloads"

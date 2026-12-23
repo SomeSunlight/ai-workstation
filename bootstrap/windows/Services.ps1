@@ -100,7 +100,7 @@ function Show-MainMenu {
     Write-Host '     Separate keys for Goose, Open WebUI and other clients.'
     Write-Host '  4  Help and explanations'
     Write-Host '  5  Inference - create, edit or start a configuration'
-    Write-Host '  6  Installations and paths - open configuration folders'
+    Write-Host '  6  Installations and paths - set up or edit runtime.local.yaml'
     Write-Host '  ?  Show this menu again'
     Write-Host '  q  Exit'
     Write-Host 'No service is started by opening this workbench.'

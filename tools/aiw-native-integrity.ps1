@@ -9,6 +9,7 @@ param(
     [Parameter(Mandatory)][string]$Config,
     [ValidateSet('strata')][string]$Service = 'strata',
     [Parameter(ParameterSetName = 'Review')][switch]$Review,
+    [Parameter(ParameterSetName = 'Review')][switch]$Summary,
     [Parameter(ParameterSetName = 'Approve')][switch]$Approve
 )
 Set-StrictMode -Version Latest
@@ -96,11 +97,29 @@ try {
             throw 'Expected authenticated Dispatcher launch.'
         }
     }
+    if (-not $configData.services.strata.enabled -and $target.arguments -contains '--bin-dir') {
+        $index = [Array]::IndexOf([object[]]$target.arguments, '--bin-dir')
+        $build = [IO.Path]::GetFullPath($target.arguments[$index + 1])
+        $expected = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+        foreach ($item in $target.integrity_files) {
+            [void]$expected.Add([IO.Path]::GetFullPath($item))
+        }
+        foreach ($file in Get-ChildItem -LiteralPath $build -Recurse -Force -File) {
+            if ($file.Extension -in @('.exe', '.dll') -and -not $expected.Contains($file.FullName)) {
+                throw 'Unexpected executable or library in the approved llama.cpp directory.'
+            }
+        }
+    }
     $candidate = Get-Candidate $target
     if ($Review) {
         Write-Host 'Proposed native inference launch approval (no changes made):'
         Write-Host "Executable: $($candidate.executable)"
         Write-Host "Working directory: $($candidate.working_directory)"
+        if ($Summary) {
+            Write-Host "Files in this launch: $($candidate.files.Count)"
+            Write-Host "Launch SHA-256: $(Get-Digest (ConvertTo-Json -InputObject $candidate -Compress -Depth 8))"
+            exit 0
+        }
         Write-Host "Arguments SHA-256: $($candidate.arguments_sha256)"
         foreach ($file in $candidate.files) {
             Write-Host "SHA-256 $($file.sha256)  $($file.path)"
