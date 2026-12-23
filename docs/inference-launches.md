@@ -1,5 +1,25 @@
 # Windows Inference
 
+## Inventory before changing anything
+
+Download only `tools/aiw-inventory.py`. In its folder, under the normal
+Windows account with an installed Python 3.11+ and uv, run once while
+the usual host is running if possible.
+
+```powershell
+uv run --no-project --offline python .\aiw-inventory.py
+```
+
+The script writes a timestamped private JSON file beside itself or in the
+temporary folder. Review before sending privately. It includes installation
+paths, process IDs, port matches and partial errors. Keep it out of Git
+and issues. It reads local declarations, snapshot references and selected
+files, without executing installed engine code. Only immediate Strata and
+server directories in C:\, C:\Services\AI and C:\llama-cpp\server are
+considered as candidates. Missing observations never prove disuse.
+A matching hash only indicates agreement with the local snapshot.
+Menu **6** shows paths and opens folders without switching services.
+
 ## Try it on the existing Windows host
 
 Use the existing AIW and Dispatcher checkouts during an operator-approved
@@ -10,8 +30,8 @@ while services are stopped. Use the same Windows account and services
 directory. Launch `.\aiw.cmd` from AIW. No second supervisor is needed.
 
 **5 Inference → 1** creates the first launch. Type a fresh name
-such as `daily` and press Enter to copy the original Strata ensemble.
-Save the editable copy and close the editor. The preview opens automatically. Use
+such as `daily` and choose an existing ensemble by number.
+Save the new launch reference and close the editor. The preview opens automatically. Use
 **s** to start after preview. Confirm SWITCH and APPROVE only after
 review. Skip SAVE for an experiment. Test the usual clients through
 Caddy. After editing YAML, choose **2** and select it again.
@@ -27,13 +47,14 @@ code. Do not overwrite a changed private host or delete backup files.
 
 ## Other launches
 
-1. For llama.cpp only, set AIW_LLAMA_BIN to a staged numbered build with installation receipt.
-   Set LLAMA_MODEL_ROOT to your GGUF directory if different from the S08
-   model root. Strata uses the existing Terminal and data roots.
+1. For llama.cpp only, copy Dispatcher `runtime.example.yaml` to `runtime.local.yaml`.
+   Set the model root and a numbered build with a matching installation receipt.
+   Optionally select a named `build` in the launch. Without the catalog,
+   AIW_LLAMA_BIN and LLAMA_MODEL_ROOT remain available. Strata uses the existing Terminal and data roots.
 2. Choose **2**, then the launch number. Use **t** for technical details. Copy or edit the referenced YAML
    in Dispatcher. Refresh to discover new models. **a** shows native help.
    Check configured values separately from the observed supervisor.
-3. Use an ensemble with exactly the existing public aliases. The managed
+3. Include all existing public aliases. AIW filters extra roles in memory. The managed
    llama.cpp router must use 127.0.0.1 port 18041 and local files. Its
    process is a child of the authenticated loopback Dispatcher. The Strata
    service stays disabled during this selection. The direct Strata fallback

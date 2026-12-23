@@ -3,8 +3,8 @@
 Supersedes the automatic ensemble copy in #47. Fast Track ACTIVE through offline review of both PRs. Batch CI. No live activation, trust changes or merge.
 
 - [x] Open both issues and record the recovery boundary in both repositories before implementation.
-- [ ] Implement and test the single read-only Windows inventory and operator handoff.
-- [ ] Expose Windows paths and config folder access, consume named builds, preserve private approvals and rollback.
+- [x] Implement and test the single read-only Windows inventory and operator handoff.
+- [x] Expose Windows paths and config folder access, consume named builds, preserve private approvals and rollback.
 - [ ] Document installation and verify both review heads. Record remaining operator gates.
 - [ ] With the private operator report, reconcile Strata dependencies, integrity evidence and operational history before qualifying another installation.
 

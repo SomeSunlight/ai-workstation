@@ -1,6 +1,7 @@
 """Offline fixtures. No external process, real services, network or model needed."""
 from contextlib import nullcontext
 import hashlib
+import json
 import io
 import zipfile
 import os
@@ -36,7 +37,7 @@ class Update(unittest.TestCase):
             screen = output.getvalue()
             self.assertIn("1  Create a new start configuration", screen)
             self.assertIn("2  Edit, preview or start", screen)
-            self.assertIn("model profiles and engine", screen)
+            self.assertIn("Only the launch file is created", screen)
             self.assertNotIn("{", screen)
 
     def test_missing_host_has_a_short_message(self):
@@ -566,6 +567,33 @@ class Update(unittest.TestCase):
             self.guided_launch("edit")
         self.assertEqual((self.root / m["HOST"]).read_bytes(), b"independent")
         self.stop.assert_not_called()
+
+
+class InventoryTests(unittest.TestCase):
+    def test_inventory(self):
+        inv = runpy.run_path(str(Path(__file__).resolve().parents[2] / "tools/aiw-inventory.py"))
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp).resolve()
+            slot = folder / "server_01"
+            slot.mkdir()
+            secret = "never-export"
+            host = {"services": {"dispatcher": {"working_directory": str(folder),
+                    "listen_ports": [8001], "arguments": ["--snapshot", str(folder), "--password", secret],
+                    "environment": {"TOKEN": secret}}}}
+            (folder / "native-host.json").write_text(json.dumps(host))
+            (folder / "plan.json").write_text("{")
+            image = str(folder / "python.exe")
+            data = inv["collect"](folder, [folder], lambda: [
+                dict(image=image, pid=5, ports=[8001]), dict(image=image, pid=6, ports=[])])
+            self.assertEqual(len(data["observed"]), 1)
+            self.assertEqual(data["observed"][0]["matching_ports_for"], ["dispatcher"])
+            self.assertIn("configured", data["errors"])
+            self.assertFalse(data["candidates"][0]["receipt_present"])
+            self.assertNotIn(secret, inv["private_json"](data))
+            self.assertNotIn(secret, inv["private_json"]({"path": "C:\\Users\\" + secret + "\\config"}))
+            data = inv["collect"](folder, [], Mock(side_effect=PermissionError(secret)))
+            self.assertEqual(data["errors"]["processes"], "PermissionError")
+            self.assertNotIn(secret, inv["private_json"](data))
 
 
 if __name__ == "__main__":

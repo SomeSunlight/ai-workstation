@@ -100,6 +100,7 @@ function Show-MainMenu {
     Write-Host '     Separate keys for Goose, Open WebUI and other clients.'
     Write-Host '  4  Help and explanations'
     Write-Host '  5  Inference - create, edit or start a configuration'
+    Write-Host '  6  Installations and paths - open configuration folders'
     Write-Host '  ?  Show this menu again'
     Write-Host '  q  Exit'
     Write-Host 'No service is started by opening this workbench.'
@@ -557,6 +558,10 @@ while ($true) {
         '2' { Setup-Menu; Show-MainMenu }
         '3' { Keys-Menu; Show-MainMenu }
         '4' { Help-Menu; Show-MainMenu }
+        '6' {
+            & $uvCmd.Source run --quiet --no-project --with 'PyYAML==6.0.3' python -u (Join-Path $root 'tools/aiw-launch.py') --paths
+            Show-MainMenu
+        }
         '5' {
             & $uvCmd.Source run --quiet --no-project --with 'PyYAML==6.0.3' python -u (Join-Path $root 'tools/aiw-launch.py')
             [void](Read-Host 'Press Enter to return to the main menu')

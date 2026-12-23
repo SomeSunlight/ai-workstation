@@ -6,6 +6,8 @@
 
 The development sandbox has no live Windows host access. Collect one private report on the host, transfer it manually and keep it out of Git and issues. The accepted host remains unchanged. The Dispatcher owns local runtime resolution outside instances. AIW owns service state, approvals and recovery. Existing installation directories and active versions are unknown until observed.
 
+Offline checkpoint for #100. The standalone tools/aiw-inventory.py and menu 6 are available. Menu 5 passes reviewed llama.cpp paths and aliases to the Dispatcher. Resume with CI on the paired PRs and one private inventory from the normal Windows account. Reuse any existing report. No host changes or new trust decisions.
+
 ## Dispatcher #47 review candidate
 
 Based on main 173b3e9 including #98. See [Windows Inference](docs/inference-launches.md). Offline review only. See the local runtime work above. Real client checks remain open.

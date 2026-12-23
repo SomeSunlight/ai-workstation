@@ -7,6 +7,7 @@ from pathlib import Path
 import runpy
 import subprocess
 import time
+import sys
 from types import SimpleNamespace
 import uuid
 
@@ -158,7 +159,10 @@ def change(folder, before, current, owner, work, proposed, task=None, previous=N
 
 
 def run(repo, argv, capture=False):
-    return subprocess.run([repo / ".venv/Scripts/python.exe", *argv], cwd=repo, env=u.dispatcher_env(),
+    env = u.dispatcher_env()
+    if (repo / "runtime.local.yaml").is_file():
+        env.pop("LLAMA_MODEL_ROOT", None)
+    return subprocess.run([repo / ".venv/Scripts/python.exe", *argv], cwd=repo, env=env,
                           check=True, stdout=subprocess.PIPE if capture else None).stdout
 
 
@@ -221,7 +225,7 @@ def choose_action(state, plan, running):
         print("Default    ", state["default"])
     print()
     print("  1  Create a new start configuration")
-    print("     Copy an ensemble and reuse its model profiles and engine.")
+    print("     Choose an ensemble. Only the launch file is created.")
     print("  2  Edit, preview or start a saved configuration")
     print("     Use this after changing YAML.")
     print()
@@ -247,7 +251,55 @@ def choose_action(state, plan, running):
         print("Choose a listed option.")
 
 
+def show_paths(folder):
+    inventory = runpy.run_path(str(Path(__file__).with_name("aiw-inventory.py")))
+    data = inventory["inventory"](folder)
+    choices = []
+
+    def offer(label, value):
+        if value:
+            choices.append(value)
+            print(f"  {len(choices)}  {label}  {value}")
+
+    print("Configured folders | Choose a number to open")
+    offer("AIW services", str(folder))
+    current = data["configured"]
+    dispatcher = current.get("dispatcher", {})
+    repo = dispatcher.get("directory")
+    offer("Dispatcher", repo)
+    if repo:
+        print("     runtime.local.yaml", "present" if dispatcher.get("runtime_file_present") else "missing")
+        offer("Instances", str(Path(repo) / "instances"))
+    offer("Selected llama.cpp", dispatcher.get("bin-dir"))
+    offer("Selected models", dispatcher.get("model-root"))
+    for label in ("configured", "original"):
+        host = data.get(label, {})
+        roots = host.get("snapshot_references", {})
+        if roots:
+            print(label.capitalize(), "Strata snapshot", host.get("planned_terminal_version", "unknown"))
+            for key in ("engine", "data", "model"):
+                offer(key, roots.get(key))
+            for key, match in host.get("matches_snapshot", {}).items():
+                print("    ", key, {True: "matches snapshot", False: "CHANGED", None: "unknown"}[match])
+    print("Observed processes | Matching ports alone do not prove ownership")
+    for row in data["observed"]:
+        print(" ", row["pid"], row["image"] or "unknown", ", ".join(row["matching_ports_for"]))
+    if not data["observed"]:
+        print("  No matching process observed")
+    for key, reason in data["errors"].items():
+        print("  Unavailable:", key, reason)
+    choice = input("Open folder (Enter returns): ").strip()
+    if choice.isdecimal() and 1 <= int(choice) <= len(choices):
+        path = inventory["local"](choices[int(choice) - 1])
+        if path.is_dir():
+            os.startfile(str(path), "explore")
+        else:
+            print("Folder missing.")
+
+
 def main():
+    if sys.argv[1:] == ["--paths"]:
+        return show_paths(aiw["default_dir"]())
     print("\n=== Inference | Choose what AIW starts ===", flush=True)
     folder = aiw["default_dir"]()
     current = u.host["load"](folder)
@@ -299,9 +351,14 @@ def main():
         print("Return to", prior.get("active", plan["ensemble"]))
     elif action in ("s", "n"):
         roots = native["roots"]
-        build = Path(os.environ["AIW_LLAMA_BIN"]) if os.getenv("AIW_LLAMA_BIN") else None
+        catalog = (repo / "runtime.local.yaml").is_file()
+        build = None
+        if not catalog and os.getenv("AIW_LLAMA_BIN"):
+            build = Path(os.environ["AIW_LLAMA_BIN"])
         common = ["--instance", plan["instance"], "--engine-root", roots["engine"],
-                  "--data-root", roots["data"], "--model-root", os.getenv("LLAMA_MODEL_ROOT", roots["model"])]
+                  "--data-root", roots["data"], "--native-models", roots["model"]]
+        if not catalog:
+            common.extend(["--model-root", os.getenv("LLAMA_MODEL_ROOT", roots["model"])])
         if build:
             common.extend(["--bin-dir", str(u.ordinary(build))])
         menu = ["src/dispatcher.py", "inference", *common, "--aiw", "--baseline", plan["ensemble"]]
@@ -320,7 +377,13 @@ def main():
         require(view["contract"] == versions["inference_launch_contract"], "Update the Dispatcher checkout.")
         command = ["src/dispatcher.py", "launch", view["name"], *common]
         if view["backend"] == "llama.cpp":
-            require(build, "Set AIW_LLAMA_BIN to a numbered installation.")
+            if catalog:
+                require(view.get("bin_dir") and view.get("model_root"), "Update Dispatcher and check runtime.local.yaml.")
+                build = u.ordinary(Path(view["bin_dir"]))
+                command.extend(["--bin-dir", str(build), "--model-root", view["model_root"]])
+            require(build, "Configure a numbered build in Dispatcher runtime.local.yaml.")
+            for alias in plan["aliases"]:
+                command.extend(["--gateway-alias", alias])
             if view["mode"] != "serve":
                 u.check_build(build)
         if view["mode"] != "serve":
