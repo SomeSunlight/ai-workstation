@@ -2,7 +2,7 @@
 
 ## Dispatcher #47 review candidate
 
-Based on main 173b3e9 including #98. See [Windows Inference](docs/inference-launches.md). Offline review only. Test-host approval and real client checks remain open.
+Based on main 173b3e9 including #98. See [Windows Inference](docs/inference-launches.md). Offline review only. Owner will try both PRs on the existing host. Real client checks remain open.
 
 ## 2026-12-18 — Native inference updates (#87, PR #90)
 

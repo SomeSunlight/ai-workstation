@@ -64,6 +64,34 @@ class Update(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "aliases"):
                 launch["prepare"]({}, self.root, work, view, [], self.root, plan)
 
+    def test_restore_original_after_saving_another_default(self):
+        u, lifecycle = launch["u"], launch["m"]
+        base = self.root / "first/rollback"
+        base.parent.mkdir()
+        config = {"services": {"dispatcher": {"working_directory": str(self.root), "environment": {}}}}
+        import json
+        u.write(self.root / u.HOST, json.dumps(config).encode())
+        original = lifecycle.fingerprints(self.root)
+        launch["save_host"](self.root, base, original)
+        u.save(base.parent / "selection.json", {"files": original})
+        (self.root / u.APPROVAL).write_bytes(b"new approval")
+        selection = self.root / "inference-selection.json"
+        u.save(selection, dict(files=lifecycle.fingerprints(self.root), base=str(base),
+                               base_digest=original[u.HOST], saved="other", default="custom"))
+        plan = dict(ensemble="reference", services={"strata": dict(backend="strata", declared={},
+                                                                  readiness={"model": "original"})})
+        with patch.dict(launch["aiw"], default_dir=lambda: self.root, windows_start_lock=lambda _: nullcontext(),
+                        verified_windows_supervisor_pid=lambda _: None, check_production_security_gate=Mock()), \
+                patch.dict(u.host, load=lambda _: config, validate=Mock(), preflight=Mock()), \
+                patch.multiple(lifecycle, snapshot=Mock(return_value=(None, plan)), backup=Mock(),
+                               start=Mock(return_value="original"), consent=Mock()), \
+                patch.multiple(u, stopped=Mock(), integrity=Mock()), patch("builtins.input", return_value="o"), \
+                patch.dict(launch["main"].__globals__, ready=Mock(), verify_inputs=Mock()):
+            launch["main"]()
+        self.assertFalse(selection.exists())
+        self.assertEqual(lifecycle.fingerprints(self.root), original)
+        self.assertEqual(len(list(self.root.glob("launches/*/archived-selection.json"))), 1)
+
     def test_router_host(self):
         host = launch["u"].host
         original = host["template"]()

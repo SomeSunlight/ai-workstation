@@ -217,13 +217,14 @@ def main():
     repo = u.ordinary(Path(gateway["working_directory"]))
     owner = m.owned(folder) if aiw["verified_windows_supervisor_pid"](folder) else None
     active = state.get("active", plan["ensemble"])
-    print("Observed supervisor:", owner or "stopped", "| Configured:", active,
+    print("Observed supervisor:", "running" if owner else "stopped", "| Configured:", active,
           state.get("summary", [native["backend"], native["readiness"]["model"], native["declared"]]),
           "| Default:", state.get("default", plan["ensemble"]))
     default = state.get("saved", state.get("base"))
     action = input("Select configuration [s] / " + ("Stop [x] / Restart [r]" if owner else "Start [r]") +
                    (" / Previous [p]" if state.get("previous") else "") +
-                   (" / Restore default [d]" if default else "") + " / Enter back: ").strip().lower()
+                   (" / Restore default [d]" if default else "") +
+                   (" / Restore original host [o]" if state.get("base") else "") + " / Enter back: ").strip().lower()
     if not action:
         return
     if action == "x" and owner:
@@ -244,7 +245,7 @@ def main():
     work = u.ordinary(folder / "launches" / uuid.uuid4().hex)
     previous = None
     task = proposed = None
-    restore = {"p": state.get("previous"), "d": default}.get(action)
+    restore = {"p": state.get("previous"), "d": default, "o": state.get("base")}.get(action)
     if restore:
         previous = u.ordinary(Path(restore))
         proposed = u.read(previous / u.HOST)
@@ -260,7 +261,9 @@ def main():
                   "--data-root", roots["data"], "--model-root", os.getenv("LLAMA_MODEL_ROOT", roots["model"])]
         if build:
             common.extend(["--bin-dir", str(u.ordinary(build))])
-        menu = ["src/dispatcher.py", "inference", *common, "--aiw"]
+        menu = ["src/dispatcher.py", "inference", *common, "--aiw", "--baseline", plan["ensemble"]]
+        for alias in plan["aliases"]:
+            menu.extend(["--gateway-alias", alias])
         if owner:
             menu.extend(["--active", active])
         menu.extend(["--default", state.get("default", plan["ensemble"])])
@@ -281,9 +284,10 @@ def main():
         return
     aiw["check_production_security_gate"](folder, folder / "process-compose.yaml", "up", None)
     u.integrity(folder)
-    verify_inputs(current, repo)
-    if owner:
-        ready(folder, owner)
+    if action != "o":
+        verify_inputs(current, repo)
+        if owner:
+            ready(folder, owner)
     work.mkdir(parents=True)
     if not previous and not task:
         proposed = prepare(base, repo, work, view, command, build, plan)
@@ -300,13 +304,22 @@ def main():
     selected = change(folder, before, current, owner, work, proposed, task, previous)
     if task:
         return
+    if action == "o":
+        require(selected == prior["files"], "Restored host differs from original.")
+        state_file.rename(work / "archived-selection.json")
+        print("Original host restored and verified. Selection history archived.")
+        return
     if previous:
-        state = {**prior, "default": state["default"], "saved": default}
+        state = {**prior, "default": state["default"], "saved": default,
+                 "base": state["base"], "base_digest": state["base_digest"]}
     else:
         state.setdefault("base", str(backup))
         state.setdefault("base_digest", before[u.HOST])
         state.setdefault("default", plan["ensemble"])
-        state.update(active=view["name"], summary=[view["backend"], view.get("model"), view["configured"]])
+        configured = view["configured"]
+        contexts = {k: v.get("ctx-size") for k, v in configured.get("models", {}).items()}
+        state.update(active=view["name"], summary=[view["backend"], view.get("model"),
+                                                   "context", configured.get("context", contexts)])
     state.update(files=selected, previous=str(backup))
     u.write(state_file, json.dumps(state).encode())
     if not previous and input("Remember successful Serve as default? Type SAVE: ") == "SAVE":

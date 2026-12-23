@@ -1,15 +1,33 @@
 # Windows Inference
 
-Use **5 Inference** on an operator-approved isolated Windows test host with
-an existing working S08 declaration, authenticated Dispatcher, configured
-client registry, local approval and Process Compose security gate. The
-Dispatcher checkout must contain the matching
-[saved launch commands](https://github.com/SomeSunlight/Llama_Dispatcher/pull/48)
-and a frozen, synced .venv. Keep the S08 instance identity. Use a separate
-host and private services directory for tests. Never point a rehearsal at
-production. No install, production migration or automatic merge is implied.
+## Try it on the existing Windows host
 
-1. Set AIW_LLAMA_BIN to a staged numbered build with installation receipt.
+Use the existing AIW and Dispatcher checkouts during an operator-approved
+maintenance window. Keep the original S08 host, client registry, Caddy,
+instance and model files in place. Record both current Git revisions.
+Update both checkouts together and run `uv sync --frozen` in Dispatcher
+while services are stopped. Use the same Windows account and services
+directory. Launch `.\aiw.cmd` from AIW. No second supervisor is needed.
+
+**5 Inference → s → n** creates the first launch. Type a fresh name
+such as `daily` and press Enter to copy the original Strata ensemble.
+Save the editable copy and close the editor. Pick its number and use
+**s** to start after preview. Confirm SWITCH and APPROVE only after
+review. Skip SAVE for an experiment. Test the usual clients through
+Caddy. After editing YAML, choose **s** and select it again.
+**r** restarts the already approved version.
+
+**Before returning to the old Git revisions**, use **5 → o** after
+a successful switch. This restores the original host declaration, local
+approval and Process Compose file, verifies readiness and archives the
+selection. They are outside Git. Keep the original YAML and dependencies
+unchanged. Stop services, restore both code revisions, sync Dispatcher
+and start AIW normally. If a switch failed, check recovery before changing
+code. Do not overwrite a changed private host or delete backup files.
+
+## Other launches
+
+1. For llama.cpp only, set AIW_LLAMA_BIN to a staged numbered build with installation receipt.
    Set LLAMA_MODEL_ROOT to your GGUF directory if different from the S08
    model root. Strata uses the existing Terminal and data roots.
 2. Choose **s**, then the launch number. Copy or edit the referenced YAML
@@ -31,13 +49,12 @@ production. No install, production migration or automatic merge is implied.
    Start and Restart operate on the installed host. **p** restores the
    previous approved selection. Use **d** to restore the saved default. Bench and Eval run once and return.
    Keep the private launches directory and inference-selection.json together.
-   Before unrelated maintenance restore the original host and archive the
-   selection file. Independent host changes block stale selections.
+   Before unrelated maintenance use **o** to restore the original host. Independent host changes block stale selections.
 
 ## Acceptance still required
 
 Record the numbered llama.cpp build, qualified Strata Terminal 0.2.24 and
-engine version. On the isolated host observe Strata, switch to llama.cpp,
+engine version. During the maintenance window observe Strata, switch to llama.cpp,
 check both protected aliases, unauthenticated refusal and per-client policy,
 then use Previous and verify the fresh S08 receipt and the same clients.
 Verify cancellation and a failed readiness recovery on disposable inputs.
