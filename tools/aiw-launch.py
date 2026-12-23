@@ -352,9 +352,9 @@ def show_paths(folder):
             print(label.capitalize(), "Strata snapshot", host.get("planned_terminal_version", "unknown"))
             for key in ("engine", "data", "model"):
                 offer(key, roots.get(key))
-            if refs.get("engine_executable"):
-                print("     Engine executable", refs["engine_executable"])
-            print("     Native configuration", refs.get("config", "unknown"))
+            if roots.get("engine_executable"):
+                print("     Engine executable", roots["engine_executable"])
+            print("     Native configuration", roots.get("config", "unknown"))
             for key, match in host.get("matches_snapshot", {}).items():
                 print("    ", key, {True: "matches snapshot", False: "CHANGED", None: "unknown"}[match])
     print("Observed processes | Matching ports alone do not prove ownership")

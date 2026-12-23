@@ -28,6 +28,25 @@ class Update(unittest.TestCase):
         for name, content in self.before.items():
             (self.root / name).write_bytes(content)
 
+    def test_paths_with_strata_snapshot(self):
+        roots = dict(engine="terminal", data="configs", model="models",
+                     engine_executable="strata.exe", config="native.json")
+        host = {"dispatcher": {"directory": str(self.root)}, "snapshot_references": roots}
+        data = {"configured": host, "observed": [], "errors": {}}
+        for original in (None, dict(roots, data="original", config="original.json")):
+            if original:
+                data["original"] = {"snapshot_references": original}
+            init = Mock()
+            with patch.object(runpy, "run_path", return_value={"inventory": lambda _: data}), \
+                    patch.dict(launch["show_paths"].__globals__, catalog_view=init), \
+                    patch("builtins.input", return_value="i"), \
+                    patch("sys.stdout", new_callable=io.StringIO) as output:
+                launch["show_paths"](self.root)
+            self.assertIn("Engine executable strata.exe", output.getvalue())
+            self.assertIn("Native configuration native.json", output.getvalue())
+            self.assertIn("Create runtime.local.yaml", output.getvalue())
+            init.assert_called_once_with(self.root, original or roots)
+
     def test_inference_first_screen(self):
         plan = dict(ensemble="reference", services={"strata": dict(backend="strata",
                     declared={"context": 8192}, readiness={"model": "example"})})
