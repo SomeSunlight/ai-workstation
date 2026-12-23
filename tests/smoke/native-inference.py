@@ -35,6 +35,35 @@ class Update(unittest.TestCase):
         launch["remember"](state, dict(name="test", mode="serve"), True)
         self.assertEqual(state["default"], "test")
 
+    def test_default_recall_and_frozen_review(self):
+        u, lifecycle = launch["u"], launch["m"]
+        backup = self.root / "saved"
+        before = lifecycle.fingerprints(self.root)
+        launch["save_host"](self.root, backup, before)
+        (self.root / u.HOST).write_bytes(b"temporary choice")
+        u.restore(self.root, backup)
+        self.assertEqual(before, lifecycle.fingerprints(self.root))
+        (backup / u.APPROVAL).write_bytes(b"changed")
+        with self.assertRaises(ValueError):
+            u.restore(self.root, backup)
+
+        source = self.root / "instances/Lab/launches/daily.yaml"
+        source.parent.mkdir(parents=True)
+        source.write_bytes(b"mode: serve")
+        view = dict(name="daily", backend="llama.cpp", machine_guid="lab", aliases=["a"],
+                    mode="serve", preparation=None, sources={"instance/launches/daily.yaml": u.digest(source)})
+        plan = dict(instance="Lab", aliases=["a"], machine_guid="lab")
+        work = self.root / "candidate"
+        with patch.dict(launch["prepare"].__globals__, router_host=Mock(return_value={})):
+            launch["prepare"]({}, self.root, work, view, [], self.root, plan)
+            source.write_bytes(b"edited")
+            self.assertEqual((work / "intent/Lab/launches/daily.yaml").read_bytes(), b"mode: serve")
+            with self.assertRaisesRegex(ValueError, "intent changed"):
+                launch["prepare"]({}, self.root, work, view, [], self.root, plan)
+            view["aliases"] = ["unexpected"]
+            with self.assertRaisesRegex(ValueError, "aliases"):
+                launch["prepare"]({}, self.root, work, view, [], self.root, plan)
+
     def test_router_host(self):
         host = launch["u"].host
         original = host["template"]()

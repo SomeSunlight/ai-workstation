@@ -31,14 +31,19 @@ def router_host(base, repo, command, build, view):
 
 def prepare(base, repo, work, view, command, build, plan):
     require(view["mode"] == "serve" and not view["preparation"], "Finish preparation first.")
+    require(view["machine_guid"] == plan["machine_guid"], "Instance identity differs from S08.")
     require(set(view.get("aliases", [])) == set(plan["aliases"]),
             "Use an ensemble exposing exactly the approved gateway aliases.")
+    source = u.instance_path(repo, plan)
+    frozen = work / "intent" / plan["instance"]
     if view["backend"] == "llama.cpp":
-        return router_host(base, repo, command, build, view)
+        u.seed_test(source, frozen, view)
+        return router_host(base, repo, [*command, "--intent-root", str(frozen)], build, view)
     require(view["service"] == "strata", "Use the S08 Strata engine declaration.")
     snapshot = work / "snapshot"
     run(repo, [*command, "--snapshot", snapshot, "--approved", view["digest"]])
     candidate = u.read(snapshot / "plan.json")
+    u.seed_test(source, frozen, candidate)
     old, new = (p["services"]["strata"] for p in (plan, candidate))
     require(candidate["machine_guid"] == plan["machine_guid"] and
             all(old[k] == new[k] for k in ("endpoint", "env_refs", "terminal_version")) and
@@ -157,6 +162,38 @@ def run(repo, argv, capture=False):
                           check=True, stdout=subprocess.PIPE if capture else None).stdout
 
 
+def verify_inputs(config, repo):
+    """Reject drift while the old service is still available."""
+    gateway = config["services"]["dispatcher"]
+    require(Path(gateway["working_directory"]) == repo, "Different Dispatcher checkout.")
+    if config["services"]["strata"]["enabled"]:
+        snapshot, plan = m.snapshot(config)
+        roots = plan["services"]["strata"]["roots"]
+        frozen = snapshot.parent / "intent" / plan["instance"]
+        if frozen.exists():
+            require(u.digest(frozen / "instance.yaml") == u.digest(u.instance_path(repo, plan) / "instance.yaml"),
+                    "Instance identity changed.")
+        args = ["src/dispatcher.py", "plan", "--instance", str(frozen) if frozen.exists() else plan["instance"],
+                "--ensemble", plan["ensemble"], "--engine-root", roots["engine"],
+                "--data-root", roots["data"], "--model-root", roots["model"], "--check", snapshot]
+        if "legacy_ensemble" in plan:
+            args.extend(["--legacy-ensemble", plan["legacy_ensemble"]["name"]])
+        run(repo, args)
+    else:
+        require(u.host["managed_router"](config["services"]), "Unexpected gateway.")
+        args = gateway["arguments"]
+        u.check_build(Path(u.option(args, "--bin-dir")))
+        run(repo, [*args, "--preview"], True)
+
+
+def save_host(folder, destination, files):
+    destination.mkdir()
+    for filename in u.FILES:
+        u.write(destination / filename, (folder / filename).read_bytes(), replace=False)
+    require(m.fingerprints(destination) == files, "Host changed during backup.")
+    u.save(destination / "hashes.json", files)
+
+
 def remember(state, view, approved):
     if approved and view["mode"] == "serve":
         state["default"] = view["name"]
@@ -165,7 +202,7 @@ def remember(state, view, approved):
 def main():
     folder = aiw["default_dir"]()
     current = u.host["load"](folder)
-    state_file = folder / "inference-selection.json"
+    state_file = u.ordinary(folder / "inference-selection.json")
     before = m.fingerprints(folder)
     state = u.read(state_file) if state_file.exists() else {"files": before}
     require(state["files"] == before, "Host changed outside Inference. Reconcile the selection first.")
@@ -174,7 +211,7 @@ def main():
         original = u.ordinary(Path(state["base"]))
         require(u.digest(original / u.HOST) == state["base_digest"], "Original host backup changed.")
         base = u.read(original / u.HOST)
-    snapshot, plan = m.snapshot(base)
+    _, plan = m.snapshot(base)
     native = plan["services"]["strata"]
     gateway = base["services"]["dispatcher"]
     repo = u.ordinary(Path(gateway["working_directory"]))
@@ -183,18 +220,23 @@ def main():
     print("Observed supervisor:", owner or "stopped", "| Configured:", active,
           state.get("summary", [native["backend"], native["readiness"]["model"], native["declared"]]),
           "| Default:", state.get("default", plan["ensemble"]))
+    default = state.get("saved", state.get("base"))
     action = input("Select configuration [s] / " + ("Stop [x] / Restart [r]" if owner else "Start [r]") +
-                   (" / Previous [p]" if state.get("previous") else "") + " / Enter back: ").strip().lower()
+                   (" / Previous [p]" if state.get("previous") else "") +
+                   (" / Restore default [d]" if default else "") + " / Enter back: ").strip().lower()
     if not action:
         return
     if action == "x" and owner:
         m.consent("STOP", "Stop all AIW services?")
         m.stop(folder, owner)
         return
-    aiw["check_production_security_gate"](folder, folder / "process-compose.yaml", "up", None)
     if action == "r":
+        aiw["check_production_security_gate"](folder, folder / "process-compose.yaml", "up", None)
+        u.integrity(folder)
+        verify_inputs(current, repo)
         if owner:
             m.consent("RESTART", "Restart all AIW services?")
+            require(m.fingerprints(folder) == before, "Host changed before restart.")
             m.stop(folder, owner)
         u.stopped(folder, current, grace=m.ENGINE_EXIT_GRACE)
         ready(folder, m.start(folder))
@@ -202,12 +244,13 @@ def main():
     work = u.ordinary(folder / "launches" / uuid.uuid4().hex)
     previous = None
     task = proposed = None
-    if action == "p" and state.get("previous"):
-        previous = u.ordinary(Path(state["previous"]))
+    restore = {"p": state.get("previous"), "d": default}.get(action)
+    if restore:
+        previous = u.ordinary(Path(restore))
         proposed = u.read(previous / u.HOST)
         require(u.digest(previous / u.HOST) == u.read(previous / "hashes.json")[u.HOST],
                 "Previous host changed.")
-        prior = u.read(previous.parent / "selection.json")
+        prior = u.read(previous.parent / ("default.json" if previous.name == "saved" else "selection.json"))
         require(prior["files"] == u.read(previous / "hashes.json"), "Previous selection changed.")
         print("Return to", prior.get("active", plan["ensemble"]))
     elif action == "s":
@@ -230,12 +273,15 @@ def main():
         command = ["src/dispatcher.py", "launch", view["name"], *common]
         if view["backend"] == "llama.cpp":
             require(build, "Set AIW_LLAMA_BIN to a numbered installation.")
-            u.check_build(build)
+            if view["mode"] != "serve":
+                u.check_build(build)
         if view["mode"] != "serve":
             task = lambda: run(repo, [*command, "--expected", view["digest"]])
     else:
         return
+    aiw["check_production_security_gate"](folder, folder / "process-compose.yaml", "up", None)
     u.integrity(folder)
+    verify_inputs(current, repo)
     if owner:
         ready(folder, owner)
     work.mkdir(parents=True)
@@ -243,21 +289,19 @@ def main():
         proposed = prepare(base, repo, work, view, command, build, plan)
     if proposed:
         u.host["validate"](proposed)
+        verify_inputs(proposed, repo)
         require(proposed["services"]["dispatcher"]["environment"] == current["services"]["dispatcher"]["environment"],
                 "Client settings changed. Reconcile the approved host first.")
     m.backup(repo, repo, plan, work)
     u.save(work / "selection.json", state)
     backup = work / "rollback"
     if previous:
-        backup.mkdir()
-        for filename in u.FILES:
-            u.write(backup / filename, (folder / filename).read_bytes(), replace=False)
-        u.save(backup / "hashes.json", before)
+        save_host(folder, backup, before)
     selected = change(folder, before, current, owner, work, proposed, task, previous)
     if task:
         return
     if previous:
-        state = {**prior, "default": state.get("default", plan["ensemble"])}
+        state = {**prior, "default": state["default"], "saved": default}
     else:
         state.setdefault("base", str(backup))
         state.setdefault("base_digest", before[u.HOST])
@@ -266,7 +310,10 @@ def main():
     state.update(files=selected, previous=str(backup))
     u.write(state_file, json.dumps(state).encode())
     if not previous and input("Remember successful Serve as default? Type SAVE: ") == "SAVE":
+        save_host(folder, work / "saved", selected)
         remember(state, view, True)
+        state["saved"] = str(work / "saved")
+        u.save(work / "default.json", state)
         u.write(state_file, json.dumps(state).encode())
     print("Verified. Previous selection available in Inference.")
 

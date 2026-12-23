@@ -4,7 +4,7 @@ Use **5 Inference** on an operator-approved isolated Windows test host with
 an existing working S08 declaration, authenticated Dispatcher, configured
 client registry, local approval and Process Compose security gate. The
 Dispatcher checkout must contain the matching
-[saved launch commands](https://github.com/SomeSunlight/Llama_Dispatcher/blob/feature/47-inference-launches/docs/saved-launches.md)
+[saved launch commands](https://github.com/SomeSunlight/Llama_Dispatcher/pull/48)
 and a frozen, synced .venv. Keep the S08 instance identity. Use a separate
 host and private services directory for tests. Never point a rehearsal at
 production. No install, production migration or automatic merge is implied.
@@ -29,7 +29,7 @@ production. No install, production migration or automatic merge is implied.
 5. SAVE remembers a successful Serve choice in the private Inference menu.
    Skipping SAVE leaves the running host selected until another switch.
    Start and Restart operate on the installed host. **p** restores the
-   previous approved selection. Bench and Eval run once and return.
+   previous approved selection. Use **d** to restore the saved default. Bench and Eval run once and return.
    Keep the private launches directory and inference-selection.json together.
    Before unrelated maintenance restore the original host and archive the
    selection file. Independent host changes block stale selections.
@@ -44,3 +44,12 @@ Verify cancellation and a failed readiness recovery on disposable inputs.
 The offline tests substitute the supervisor, approval and readiness calls.
 They prove file restoration and selection logic only. No live test has been
 performed for this change.
+
+AIW keeps the reviewed instance YAML in private candidate directories.
+Admission and restart recheck the original instance identity, reviewed
+inputs and installed binaries. The live metrics database stays in the
+original instance. Editing the working launch does not edit a saved
+candidate. External run configs, binaries, model weights and shared
+defaults remain references. Keep those inputs available for rollback.
+A saved default includes the host declaration and approval. Restore it
+explicitly with **d** even after several temporary selections.
