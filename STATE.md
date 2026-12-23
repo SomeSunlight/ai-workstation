@@ -1,8 +1,14 @@
 # AI Workstation Current State
 
+## Active work — local runtime and remote inventory
+
+[Dispatcher #49](https://github.com/SomeSunlight/Llama_Dispatcher/issues/49) and [AIW #100](https://github.com/SomeSunlight/ai-workstation/issues/100) continue on `feature/47-inference-launches` in [Dispatcher #48](https://github.com/SomeSunlight/Llama_Dispatcher/pull/48) and [AIW #99](https://github.com/SomeSunlight/ai-workstation/pull/99). Starting review heads were b06f736 and 14381fb. Check PLAN first. Never reset a newer review head to these starting revisions.
+
+The development sandbox has no live Windows host access. Collect one private report on the host, transfer it manually and keep it out of Git and issues. The accepted host remains unchanged. The Dispatcher owns local runtime resolution outside instances. AIW owns service state, approvals and recovery. Existing installation directories and active versions are unknown until observed.
+
 ## Dispatcher #47 review candidate
 
-Based on main 173b3e9 including #98. See [Windows Inference](docs/inference-launches.md). Offline review only. Owner will try both PRs on the existing host. Real client checks remain open.
+Based on main 173b3e9 including #98. See [Windows Inference](docs/inference-launches.md). Offline review only. See the local runtime work above. Real client checks remain open.
 
 ## 2026-12-18 — Native inference updates (#87, PR #90)
 
