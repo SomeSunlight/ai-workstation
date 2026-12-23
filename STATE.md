@@ -11,7 +11,7 @@ The owner corrected the llama.cpp example path after the inventory. Its receipt 
 are unverified until checked locally. Only the operator can accept a receipt-free build.
 Local acceptance never overrides invalid receipts or changes the Strata maintenance gate.
 
-Menu 6 snapshot display was corrected after the first operator trial. Retry menu 6 and choose i if the catalog is absent. No repeat inventory is needed.
+Menu 6 now guides first setup (i) or editing (e). Explorer shortcuts (f) and diagnostics (d) are optional. No repeat inventory is needed.
 
 Resume with the paired PR checks and operator acceptance on the existing Windows host.
 Use menu 6 to review local paths, then menu 5 to select an ensemble. Check existing clients

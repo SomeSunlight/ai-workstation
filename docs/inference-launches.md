@@ -18,7 +18,7 @@ files, without executing installed engine code. Only immediate Strata and
 server directories in C:\, C:\Services\AI, C:\Services\AI\server and C:\llama-cpp\server are
 considered as candidates. Missing observations never prove disuse.
 A matching hash only indicates agreement with the local snapshot.
-Menu **6** shows paths and opens folders without switching services.
+Use **6 → f** to open folders or **6 → d** to check files and processes. Neither switches services.
 
 ## Try it on the existing Windows host
 
@@ -31,7 +31,7 @@ directory. Launch `.\aiw.cmd` from AIW. No second supervisor is needed.
 
 **6 → i** creates the Dispatcher catalog once and opens it in Notepad.
 Check the model and build directories. Strata paths come from the original
-host snapshot. **6 → e** edits the catalog. Numbered entries open folders.
+host snapshot. **6 → e** edits the catalog. No folder selection is required.
 The original snapshot, observed listeners and next selection can differ.
 
 **5 Inference → 1** creates the first launch. Type a fresh name
@@ -52,7 +52,7 @@ code. Do not overwrite a changed private host or delete backup files.
 
 ## Local acceptance for existing llama.cpp builds
 
-Menu **6** shows missing, new, changed or accepted builds. For a new directory
+Menu **6 → d** shows missing, new, changed or accepted builds. For a new directory
 with no installation receipt, select the launch in **5** and review the path,
 file count and server fingerprint. Type **ACCEPT** only if you trust the source.
 Enter cancels. AIW saves a private baseline under `accepted-builds` in its

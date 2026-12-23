@@ -324,85 +324,158 @@ def choose_action(state, plan, running):
         print("Choose a listed option.")
 
 
-def show_paths(folder):
-    inventory = runpy.run_path(str(Path(__file__).with_name("aiw-inventory.py")))
-    data = inventory["inventory"](folder)
+def path_catalog(repo):
+    try:
+        return catalog_view(repo)
+    except (subprocess.CalledProcessError, ValueError, OSError):
+        print("Cannot read runtime.local.yaml. Use e to check the file and verify Dispatcher setup.")
+        return {}
+
+
+def open_folder_menu(folder, data, repo, catalog, local):
     choices = []
 
     def offer(label, value):
         if value:
             choices.append(value)
-            print(f"  {len(choices)}  {label}  {value}")
+            print(f"  {len(choices)}  {label}:\n     {value}")
 
-    print("Configured folders | Choose a number to open")
-    offer("AIW services", str(folder))
-    current = data["configured"]
-    dispatcher = current.get("dispatcher", {})
-    repo = dispatcher.get("directory")
-    offer("Dispatcher", repo)
+    print("\n=== Open a folder in File Explorer ===")
+    print("Numbers only open folders. They do not select a build or change settings.")
+    print("\nConfiguration files:")
+    offer("AIW service settings", str(folder))
     if repo:
-        print("     runtime.local.yaml", "present" if dispatcher.get("runtime_file_present") else "missing")
-        offer("Instances", str(Path(repo) / "instances"))
-    offer("Selected llama.cpp", dispatcher.get("bin-dir"))
-    offer("Selected models", dispatcher.get("model-root"))
-    for label in ("configured", "original"):
+        offer("Dispatcher program and local settings", str(repo))
+        offer("Instances with launches, ensembles and profiles", str(repo / "instances"))
+    for label, title in (("configured", "Current service settings"), ("original", "Original settings for rollback")):
         host = data.get(label, {})
+        dispatcher = host.get("dispatcher", {})
         roots = host.get("snapshot_references", {})
+        if dispatcher.get("bin-dir"):
+            print(f"\n{title} (llama.cpp):")
+            offer("Server binaries", dispatcher["bin-dir"])
+            offer("Model files", dispatcher.get("model-root"))
         if roots:
-            print(label.capitalize(), "Strata snapshot", host.get("planned_terminal_version", "unknown"))
-            for key in ("engine", "data", "model"):
-                offer(key, roots.get(key))
-            if roots.get("engine_executable"):
-                print("     Engine executable", roots["engine_executable"])
-            print("     Native configuration", roots.get("config", "unknown"))
-            for key, match in host.get("matches_snapshot", {}).items():
-                print("    ", key, {True: "matches snapshot", False: "CHANGED", None: "unknown"}[match])
-    print("Observed processes | Matching ports alone do not prove ownership")
-    for row in data["observed"]:
-        print(" ", row["pid"], row["image"] or "unknown", ", ".join(row["matching_ports_for"]))
-    if not data["observed"]:
-        print("  No matching process observed")
-    for key, reason in data["errors"].items():
-        print("  Unavailable:", key, reason)
-    roots = data.get("original", current).get("snapshot_references")
-    if repo:
-        repo = Path(repo)
-        if dispatcher.get("runtime_file_present"):
+            print(f"\n{title} (Strata Terminal {host.get('planned_terminal_version', 'version unknown')}):")
+            offer("Terminal program", roots.get("engine"))
+            offer("Run configurations (JSON)", roots.get("data"))
+            offer("Model files", roots.get("model"))
+    if catalog:
+        print("\nFor future launches (runtime.local.yaml):")
+        local_llama = catalog["llama_cpp"]
+        offer("llama.cpp model files", local_llama["model_root"])
+        for key, path in local_llama["builds"].items():
+            default = " (default)" if key == local_llama["default_build"] else ""
+            offer(f"llama.cpp build {key}{default}", path)
+        native = catalog.get("strata", {})
+        for key, paths in native.get("installations", {}).items():
+            default = " (default)" if key == native["default_installation"] else ""
+            print(f"\nStrata installation {key}{default}:")
+            offer("Terminal program", paths["terminal"])
+            offer("Run configurations (JSON)", paths["data_root"])
+            offer("Model files", paths["model_root"])
+    while True:
+        choice = input("\nFolder number (Enter to go back): ").strip()
+        if not choice:
+            return
+        if choice.isdecimal() and 1 <= int(choice) <= len(choices):
             try:
-                catalog = catalog_view(repo)
-                print("Next selection | Dispatcher runtime.local.yaml")
-                local = catalog["llama_cpp"]
-                offer("Model root", local["model_root"])
-                for key, value in local["builds"].items():
-                    marker = " (default)" if key == local["default_build"] else ""
-                    offer(key + marker + " | " + build_status(Path(value), folder), value)
-                if "strata" in catalog:
-                    native = catalog["strata"]
-                    for key, paths in native["installations"].items():
-                        marker = " (default)" if key == native["default_installation"] else ""
-                        offer("Strata " + key + marker, paths["terminal"])
-                        offer("Run configs", paths["data_root"])
-                        offer("Models", paths["model_root"])
-            except (subprocess.CalledProcessError, ValueError):
-                print("Check runtime.local.yaml and Dispatcher version.")
-            print("  e  Edit runtime.local.yaml")
-        elif roots:
-            print("  i  Create runtime.local.yaml from the example and original Strata snapshot")
-    choice = input("Choose an action or folder (Enter returns): ").strip().lower()
-    if repo and choice == "i" and roots and not dispatcher.get("runtime_file_present"):
-        catalog_view(repo, roots)
-        print("Created runtime.local.yaml. Check the build and model directories.")
-        choice = "e"
-    if repo and choice == "e" and (repo / "runtime.local.yaml").is_file():
+                path = local(choices[int(choice) - 1])
+                if path.is_dir():
+                    os.startfile(str(path), "explore")
+                    return
+                print("Folder missing:", path)
+            except (OSError, ValueError):
+                print("Cannot open this folder. Check the local path and access rights.")
+        else:
+            print("Choose a listed folder number.")
+
+
+def path_diagnostics(data, catalog, folder):
+    labels = {"host_directory": "Terminal folder", "host_config": "Run configuration path",
+              "config": "Run configuration contents", "server": "Server script",
+              "version_source": "Terminal version file", "engine": "Engine executable"}
+    print("\n=== Installation checks ===")
+    if catalog:
+        print("llama.cpp builds in runtime.local.yaml:")
+        for key, path in catalog["llama_cpp"]["builds"].items():
+            print(f"  {key}: {build_status(Path(path), folder)}")
+    for key, title in (("configured", "Current"), ("original", "Original")):
+        host = data.get(key, {})
+        roots = host.get("snapshot_references")
+        if not roots:
+            continue
+        print(f"\n{title} Strata setup compared with the saved service configuration:")
+        print("  Engine program:\n    ", roots.get("engine_executable", "unknown"))
+        print("  Run configuration:\n    ", roots.get("config", "unknown"))
+        checks = host.get("matches_snapshot", {})
+        if checks and all(checks.get(field) is True for field in labels):
+            print("  All six path and file checks passed.")
+        else:
+            for field, label in labels.items():
+                print(f"  {label}:", {True: "matches", False: "CHANGED", None: "unknown"}[checks.get(field)])
+    print("\nProcesses seen on this computer:")
+    if "processes" in data["errors"]:
+        print("  Process information unavailable.")
+    elif not data["observed"]:
+        print("  No matching processes found. This is normal when services are stopped.")
+    else:
+        print("  A matching port alone cannot confirm which service owns the process.")
+        for row in data["observed"]:
+            roles = ", ".join(row["matching_ports_for"]) or "no matching service port"
+            print(f"  PID {row['pid']} ({roles}):", row["image"] or "unknown program")
+    for key, reason in data["errors"].items():
+        print(f"  Could not check {key}: {reason}")
+
+
+def show_paths(folder):
+    inventory = runpy.run_path(str(Path(__file__).with_name("aiw-inventory.py")))
+    while True:
+        data = inventory["collect"](folder, [], details=False)
+        current = data["configured"]
+        dispatcher = current.get("dispatcher", {})
+        repo = Path(dispatcher["directory"]) if dispatcher.get("directory") else None
+        roots = data.get("original", current).get("snapshot_references", {})
+        present = dispatcher.get("runtime_file_present")
+        can_create = repo and not present and all(roots.get(k) for k in ("engine", "data", "model"))
+        print("\n=== 6 | Set up llama.cpp and Strata on this computer ===")
+        if repo and present:
+            print("Local settings:", repo / "runtime.local.yaml")
+            print("Changes apply when you select a launch again in menu 5.")
+            print("\n  e  Edit build and model paths in Notepad")
+        elif can_create:
+            print("First setup: press i to create the local settings file.")
+            print("AIW copies the original Strata paths and suggests llama.cpp paths.")
+            print("Check the llama.cpp build and model folders in Notepad, then save.")
+            print("\n  i  Create runtime.local.yaml and open it in Notepad")
+        else:
+            print("Setup unavailable: the Dispatcher folder or original Strata paths are missing.")
+            print("Use d for details or return to menu 2 to check service settings.")
+        print("  f  Open a configuration, program or model folder")
+        print("  d  Check installations and running processes")
+        print("  Enter  Return to the main menu")
+        choice = input("\nChoose an action: ").strip().lower()
+        if not choice:
+            return
+        if choice in ("f", "d"):
+            catalog = path_catalog(repo) if repo and present else {}
+            if choice == "f":
+                open_folder_menu(folder, data, repo, catalog, inventory["local"])
+            else:
+                print("Checking files and processes...", flush=True)
+                path_diagnostics(inventory["collect"](folder, []), catalog, folder)
+                input("\nPress Enter to go back: ")
+            continue
+        if choice == "i" and can_create:
+            catalog_view(repo, roots)
+            print("Created:", repo / "runtime.local.yaml")
+        elif not (choice == "e" and repo and present):
+            print("Choose one of the listed actions.")
+            continue
         subprocess.run([Path(os.environ["SystemRoot"]) / "System32/notepad.exe",
                         u.ordinary(repo / "runtime.local.yaml")], check=True)
+        print("After saving, use menu 5 to create or select a launch.")
         return
-    if choice.isdecimal() and 1 <= int(choice) <= len(choices):
-        path = inventory["local"](choices[int(choice) - 1])
-        if path.is_dir():
-            os.startfile(str(path), "explore")
-        else:
-            print("Folder missing.")
 
 
 def main():

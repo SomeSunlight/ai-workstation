@@ -62,7 +62,7 @@ ConvertTo-Json -InputObject @($rows) -Compress
         stderr=subprocess.DEVNULL, timeout=30))
 
 
-def collect(folder, search, probe=observed):
+def collect(folder, search, probe=observed, *, details=True):
     result = {"schema": 1, "errors": {}, "configured": {}, "observed": [], "candidates": []}
 
     def attempt(label, fn):
@@ -106,6 +106,8 @@ def collect(folder, search, probe=observed):
         if re.fullmatch(r"[0-9.]{1,32}", native.get("terminal_version", "")):
             out["planned_terminal_version"] = native["terminal_version"]
         terminal = Path(refs["engine"])
+        if not details:
+            return
         expected = native["native_inputs"]
         config = local(expected["native_config"]["path"])
         refs["config"] = str(config)
@@ -167,6 +169,8 @@ def collect(folder, search, probe=observed):
     attempt("configured", lambda: inspect_host(folder, "configured"))
     if attempt("selection_exists", lambda: local(str(folder / "inference-selection.json")).is_file()):
         attempt("original", selection)
+    if not details:
+        return result
     for index, root in enumerate(search):
         attempt("search_" + str(index), lambda: candidates(local(str(root))))
     for row in attempt("processes", probe) or []:

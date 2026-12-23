@@ -28,6 +28,18 @@ class Update(unittest.TestCase):
         for name, content in self.before.items():
             (self.root / name).write_bytes(content)
 
+    def paths_menu(self, data, answers):
+        collect = Mock(return_value=data)
+        module = {"collect": collect, "local": Path}
+        catalog = Mock(return_value={})
+        with patch.object(runpy, "run_path", return_value=module), \
+                patch.dict(launch["show_paths"].__globals__, catalog_view=catalog), \
+                patch.dict(os.environ, SystemRoot=str(self.root)), \
+                patch("subprocess.run") as editor, patch("os.startfile", create=True) as explorer, \
+                patch("builtins.input", side_effect=answers), patch("sys.stdout", new_callable=io.StringIO) as output:
+            launch["show_paths"](self.root)
+        return output.getvalue(), catalog, editor, explorer, collect
+
     def test_paths_with_strata_snapshot(self):
         roots = dict(engine="terminal", data="configs", model="models",
                      engine_executable="strata.exe", config="native.json")
@@ -36,16 +48,43 @@ class Update(unittest.TestCase):
         for original in (None, dict(roots, data="original", config="original.json")):
             if original:
                 data["original"] = {"snapshot_references": original}
-            init = Mock()
-            with patch.object(runpy, "run_path", return_value={"inventory": lambda _: data}), \
-                    patch.dict(launch["show_paths"].__globals__, catalog_view=init), \
-                    patch("builtins.input", return_value="i"), \
-                    patch("sys.stdout", new_callable=io.StringIO) as output:
-                launch["show_paths"](self.root)
-            self.assertIn("Engine executable strata.exe", output.getvalue())
-            self.assertIn("Native configuration native.json", output.getvalue())
-            self.assertIn("Create runtime.local.yaml", output.getvalue())
+            screen, init, editor, explorer, collect = self.paths_menu(data, ["i"])
+            self.assertIn("First setup: press i", screen)
+            self.assertIn("Create runtime.local.yaml", screen)
+            self.assertNotIn("strata.exe", screen)
+            self.assertNotIn("native.json", screen)
+            self.assertNotIn("processes found", screen)
             init.assert_called_once_with(self.root, original or roots)
+            editor.assert_called_once()
+            self.assertEqual(editor.call_args.args[0][-1], self.root / "runtime.local.yaml")
+            explorer.assert_not_called()
+            collect.assert_called_once_with(self.root, [], details=False)
+
+    def test_paths_edit_and_open_folder(self):
+        host = {"dispatcher": {"directory": str(self.root), "runtime_file_present": True}}
+        data = {"configured": host, "observed": [], "errors": {}}
+        screen, catalog, editor, explorer, _ = self.paths_menu(data, ["e"])
+        self.assertNotIn("First setup", screen)
+        self.assertIn("Edit build and model paths", screen)
+        editor.assert_called_once()
+        catalog.assert_not_called()
+        screen, _, editor, explorer, _ = self.paths_menu(data, ["f", "99", "1", ""])
+        self.assertIn("AIW service settings:", screen)
+        self.assertIn("Instances with launches, ensembles and profiles:", screen)
+        explorer.assert_called_once_with(str(self.root), "explore")
+        editor.assert_not_called()
+
+    def test_paths_optional_diagnostics(self):
+        host = {"snapshot_references": {"engine": "terminal", "config": "native.json"},
+                "matches_snapshot": {"server": False}}
+        data = {"configured": host, "observed": [], "errors": {}}
+        screen, catalog, editor, _, _ = self.paths_menu(data, ["i", "d", "", ""])
+        self.assertIn("Setup unavailable", screen)
+        self.assertIn("Run configuration:\n     native.json", screen)
+        self.assertIn("Server script: CHANGED", screen)
+        self.assertIn("normal when services are stopped", screen)
+        catalog.assert_not_called()
+        editor.assert_not_called()
 
     def test_inference_first_screen(self):
         plan = dict(ensemble="reference", services={"strata": dict(backend="strata",
