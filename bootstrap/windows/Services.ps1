@@ -93,27 +93,64 @@ function Show-MainMenu {
     Write-Host '=== AI Workstation | Windows inference host ==='
     Write-Host 'Choose what you want to do:'
     Write-Host '  1  Run and monitor AI services'
-    Write-Host '     Start, stop, inspect service status or open live logs.'
+    Write-Host '     Choose a launch, start or stop services, check status and logs.'
     Write-Host '  2  Set up or change this computer'
     Write-Host '     Edit native service start settings and check them safely.'
     Write-Host '  3  Manage application access keys'
     Write-Host '     Separate keys for Goose, Open WebUI and other clients.'
     Write-Host '  4  Help and explanations'
-    Write-Host '  ?  Show this menu again        q  Exit'
+    Write-Host '  5  Inference - create or edit launches and restore earlier settings'
+    Write-Host '  6  Where did I put that? Find folders and edit llama.cpp and Strata paths'
+    Write-Host '  ?  Show this menu again'
+    Write-Host '  q  Exit'
     Write-Host 'No service is started by opening this workbench.'
+}
+
+function Invoke-LaunchMenu([string[]]$Options = @()) {
+    & $uvCmd.Source run --quiet --no-project --with 'PyYAML==6.0.3' python -u (Join-Path $root 'tools/aiw-launch.py') @Options
+}
+
+function Show-LaunchSelection {
+    $file = Join-Path (Get-ServicesFolder) 'inference-selection.json'
+    if (Test-Path -LiteralPath $file -PathType Leaf) {
+        try {
+            $selection = Get-Content -LiteralPath $file -Raw | ConvertFrom-Json -AsHashtable
+            if ($selection['active']) {
+                Write-Host "Next normal start: $($selection['active'])"
+            } else {
+                Write-Host 'Next normal start: original service settings'
+            }
+            if ($selection['saved'] -and $selection['saved'] -ne $selection['base']) {
+                Write-Host "Saved for recovery: $($selection['default'])"
+            }
+        } catch {
+            Write-Warning 'Cannot read the launch selection. Check the service settings.'
+        }
+    } else {
+        Write-Host 'Next normal start: current service settings'
+    }
 }
 
 function Show-RunMenu {
     Write-Host ''
     Write-Host '--- Run and monitor AI services ---'
-    Write-Host '  1  Start all enabled services'
+    Show-LaunchSelection
+    Write-Host ''
+    Write-Host '  L  Choose a launch and start all its services'
+    Write-Host '     Preview first. Nothing changes until you confirm.'
+    Write-Host '  1  Start all enabled services with the current settings'
+    Write-Host '     To apply edits to a launch or installation paths, use L instead.'
     Write-Host '     Optionally open the live status and logs monitor.'
     Write-Host '  2  Show current status of managed services'
     Write-Host '  3  Read saved service logs (also after a failed start)'
     Write-Host '  4  Open live service monitor (full-screen; close to return)'
     Write-Host '  5  Stop all AIW-managed services'
     Write-Host '  6  Restart one managed service'
-    Write-Host '  0  Back to main menu          ?  Show these options'
+    Write-Host ''
+    Write-Host '  S  Save the running launch after testing it (no restart)'
+    Write-Host '  D  Restore and start the saved version'
+    Write-Host '  0  Back to main menu'
+    Write-Host '  ?  Show these options'
 }
 
 function Show-SetupMenu {
@@ -266,6 +303,9 @@ function Run-Menu {
         Write-Host "--- Service operation $choice ---"
         try {
             switch ($choice) {
+                'L' { Invoke-LaunchMenu @('--choose-launch'); Show-RunMenu }
+                'S' { Invoke-LaunchMenu @('--save-tested'); Show-RunMenu }
+                'D' { Invoke-LaunchMenu @('--restore-tested'); Show-RunMenu }
                 '1' { Start-EnabledServices }
                 '2' { Invoke-Aiw @('status') }
                 '3' { Read-ServiceLogs }
@@ -547,7 +587,7 @@ if ($Arguments -and $Arguments.Count -gt 0) {
 
 Show-MainMenu
 while ($true) {
-    $choice = (Read-Host 'Choose task (1-4, ?=options, q=exit)').Trim()
+    $choice = (Read-Host 'Choose task').Trim()
     if ($choice -eq 'q') { break }
     if ($choice -eq '?') { Show-MainMenu; continue }
     switch ($choice) {
@@ -555,6 +595,15 @@ while ($true) {
         '2' { Setup-Menu; Show-MainMenu }
         '3' { Keys-Menu; Show-MainMenu }
         '4' { Help-Menu; Show-MainMenu }
+        '6' {
+            Invoke-LaunchMenu @('--paths')
+            Show-MainMenu
+        }
+        '5' {
+            Invoke-LaunchMenu
+            [void](Read-Host 'Press Enter to return to the main menu')
+            Show-MainMenu
+        }
         default { Write-Warning 'Unknown task. Enter ? for the list.' }
     }
 }

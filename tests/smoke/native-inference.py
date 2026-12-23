@@ -1,5 +1,7 @@
 """Offline fixtures. No external process, real services, network or model needed."""
+from contextlib import nullcontext
 import hashlib
+import json
 import io
 import zipfile
 import os
@@ -13,6 +15,7 @@ from unittest.mock import Mock, patch
 
 m = runpy.run_path(str(Path(__file__).resolve().parents[2] / "tools/aiw-inference.py"))
 guide = runpy.run_path(str(Path(__file__).resolve().parents[2] / "tools/aiw-maintain.py"))
+launch = runpy.run_path(str(Path(__file__).resolve().parents[2] / "tools/aiw-launch.py"))
 g = m["main"].__globals__
 
 
@@ -24,6 +27,258 @@ class Update(unittest.TestCase):
         self.before = {name: ("before " + name).encode() for name in m["FILES"]}
         for name, content in self.before.items():
             (self.root / name).write_bytes(content)
+
+    def paths_menu(self, data, answers):
+        collect = Mock(return_value=data)
+        module = {"collect": collect, "local": Path}
+        catalog = Mock(return_value={})
+        with patch.object(runpy, "run_path", return_value=module), \
+                patch.dict(launch["show_paths"].__globals__, catalog_view=catalog), \
+                patch.dict(os.environ, SystemRoot=str(self.root)), \
+                patch("subprocess.run") as editor, patch("os.startfile", create=True) as explorer, \
+                patch("builtins.input", side_effect=answers), patch("sys.stdout", new_callable=io.StringIO) as output:
+            launch["show_paths"](self.root)
+        return output.getvalue(), catalog, editor, explorer, collect
+
+    def test_paths_with_strata_snapshot(self):
+        roots = dict(engine="terminal", data="configs", model="models",
+                     engine_executable="strata.exe", config="native.json")
+        host = {"dispatcher": {"directory": str(self.root)}, "snapshot_references": roots}
+        data = {"configured": host, "observed": [], "errors": {}}
+        for original in (None, dict(roots, data="original", config="original.json")):
+            if original:
+                data["original"] = {"snapshot_references": original}
+            screen, init, editor, explorer, collect = self.paths_menu(data, ["i"])
+            self.assertIn("First setup: press i", screen)
+            self.assertIn("Create runtime.local.yaml", screen)
+            self.assertNotIn("strata.exe", screen)
+            self.assertNotIn("native.json", screen)
+            self.assertNotIn("processes found", screen)
+            init.assert_called_once_with(self.root, original or roots)
+            editor.assert_called_once()
+            self.assertEqual(editor.call_args.args[0][-1], self.root / "runtime.local.yaml")
+            explorer.assert_not_called()
+            collect.assert_called_once_with(self.root, [], details=False)
+
+    def test_paths_edit_and_open_folder(self):
+        host = {"dispatcher": {"directory": str(self.root), "runtime_file_present": True}}
+        data = {"configured": host, "observed": [], "errors": {}}
+        screen, catalog, editor, explorer, _ = self.paths_menu(data, ["e"])
+        self.assertNotIn("First setup", screen)
+        self.assertIn("Edit build and model paths", screen)
+        editor.assert_called_once()
+        catalog.assert_not_called()
+        screen, _, editor, explorer, _ = self.paths_menu(data, ["f", "99", "1", ""])
+        self.assertIn("AIW service settings:", screen)
+        self.assertIn("Instances with launches, ensembles and profiles:", screen)
+        explorer.assert_called_once_with(str(self.root), "explore")
+        editor.assert_not_called()
+
+    def test_paths_optional_diagnostics(self):
+        host = {"snapshot_references": {"engine": "terminal", "config": "native.json"},
+                "matches_snapshot": {"server": False}}
+        data = {"configured": host, "observed": [], "errors": {}}
+        screen, catalog, editor, _, _ = self.paths_menu(data, ["i", "d", "", ""])
+        self.assertIn("Setup unavailable", screen)
+        self.assertIn("Run configuration:\n     native.json", screen)
+        self.assertIn("Server script: CHANGED", screen)
+        self.assertIn("normal when services are stopped", screen)
+        catalog.assert_not_called()
+        editor.assert_not_called()
+
+    def test_inference_first_screen(self):
+        plan = dict(ensemble="reference", services={"strata": dict(backend="strata",
+                    declared={"context": 8192}, readiness={"model": "example"})})
+        for key, action in (("1", "n"), ("2", "s"), ("s", "s"), ("", "")):
+            with patch("builtins.input", return_value=key), patch("sys.stdout", new_callable=io.StringIO) as output:
+                self.assertEqual(launch["choose_action"]({}, plan, True), action)
+            screen = output.getvalue()
+            self.assertIn("1  Create a new start configuration", screen)
+            self.assertIn("2  Edit, preview or start", screen)
+            self.assertIn("Only the launch file is created", screen)
+            self.assertNotIn("{", screen)
+            self.assertIn("paths in menu 6", screen)
+            self.assertNotIn("YAML", screen)
+
+    def test_missing_host_has_a_short_message(self):
+        with patch.dict(launch["aiw"], default_dir=lambda: self.root / "empty"):
+            with self.assertRaisesRegex(SystemExit, "Inference unavailable.*native-host.json"):
+                launch["cli"]()
+
+    def test_run_shortcuts(self):
+        import sys
+        u, lifecycle = launch["u"], launch["m"]
+        config = {"services": {"dispatcher": {"working_directory": str(self.root), "environment": {}}}}
+        plan = {"ensemble": "original", "instance": "Lab", "aliases": ["agent"],
+                "services": {"strata": {"roots": dict(engine="term", data="data", model="models")}}}
+        file = self.root / "inference-selection.json"
+        state = dict(active="daily", files=lifecycle.fingerprints(self.root))
+        u.save(file, state)
+        run, stop, start = Mock(return_value=b""), Mock(), Mock()
+        ctx = launch["main"].__globals__
+        with patch.dict(launch["aiw"], default_dir=lambda: self.root, windows_start_lock=lambda _: nullcontext(),
+                        verified_windows_supervisor_pid=lambda _: 123), \
+                patch.dict(u.host, load=lambda _: config), patch.object(u, "integrity") as integrity, \
+                patch.multiple(lifecycle, snapshot=Mock(return_value=(None, plan)),
+                               owned=Mock(return_value="running"), stop=stop, start=start), \
+                patch.dict(ctx, ready=Mock(), verify_inputs=Mock(), run=run):
+            with patch.object(sys, "argv", ["menu", "--choose-launch"]):
+                launch["main"]()
+                self.assertEqual(run.call_args.args[1][:4], ["src/dispatcher.py", "inference", "--instance", "Lab"])
+                self.assertEqual(u.read(file), state)
+            with patch.object(sys, "argv", ["menu", "--restore-tested"]):
+                with self.assertRaisesRegex(ValueError, "No tested launch"):
+                    launch["main"]()
+            with patch.object(sys, "argv", ["menu", "--save-tested"]):
+                with patch("builtins.input", return_value=""):
+                    launch["main"]()
+                self.assertEqual(u.read(file), state)
+                integrity.assert_not_called()
+                with patch("builtins.input", return_value="SAVE"):
+                    launch["main"]()
+                integrity.assert_called_once_with(self.root)
+                ctx["ready"].assert_called_once_with(self.root, "running")
+            saved = u.read(file)
+            backup = Path(saved["saved"])
+            self.assertEqual(saved["default"], "daily")
+            self.assertEqual(u.read(backup.parent / "default.json"), saved)
+            self.assertEqual(lifecycle.fingerprints(backup), state["files"])
+            self.assertEqual(lifecycle.fingerprints(self.root), state["files"])
+            stop.assert_not_called()
+            start.assert_not_called()
+
+    def test_save_tested_refuses_drift(self):
+        lifecycle = launch["m"]
+        state = dict(active="daily", files=lifecycle.fingerprints(self.root))
+        file = self.root / "inference-selection.json"
+        m["save"](file, state)
+        with patch.dict(launch["aiw"], windows_start_lock=lambda _: nullcontext()), \
+                patch.object(lifecycle, "owned", return_value="running"):
+            for identity in (None, "replaced"):
+                with self.assertRaises(ValueError):
+                    launch["save_tested"](self.root, state, identity)
+            (self.root / m["HOST"]).write_bytes(b"independent edit")
+            with self.assertRaisesRegex(ValueError, "Selection changed"):
+                launch["save_tested"](self.root, state, "running")
+        self.assertEqual(m["read"](file), state)
+        self.assertFalse((self.root / "launches").exists())
+
+    def test_remember_only_explicit_serve(self):
+        state = {"default": "daily"}
+        for mode in ("bench", "eval", "serve"):
+            launch["remember"](state, dict(name="test", mode=mode), mode != "serve")
+            self.assertEqual(state["default"], "daily")
+        launch["remember"](state, dict(name="test", mode="serve"), True)
+        self.assertEqual(state["default"], "test")
+
+    def test_default_recall_and_frozen_review(self):
+        u, lifecycle = launch["u"], launch["m"]
+        backup = self.root / "saved"
+        before = lifecycle.fingerprints(self.root)
+        launch["save_host"](self.root, backup, before)
+        (self.root / u.HOST).write_bytes(b"temporary choice")
+        u.restore(self.root, backup)
+        self.assertEqual(before, lifecycle.fingerprints(self.root))
+        (backup / u.APPROVAL).write_bytes(b"changed")
+        with self.assertRaises(ValueError):
+            u.restore(self.root, backup)
+
+        source = self.root / "instances/Lab/launches/daily.yaml"
+        source.parent.mkdir(parents=True)
+        source.write_bytes(b"mode: serve")
+        view = dict(name="daily", backend="llama.cpp", machine_guid="lab", aliases=["a"],
+                    mode="serve", preparation=None, sources={"instance/launches/daily.yaml": u.digest(source)})
+        plan = dict(instance="Lab", aliases=["a"], machine_guid="lab")
+        work = self.root / "candidate"
+        with patch.dict(launch["prepare"].__globals__, router_host=Mock(return_value={})):
+            launch["prepare"]({}, self.root, work, view, [], self.root, plan)
+            source.write_bytes(b"edited")
+            self.assertEqual((work / "intent/Lab/launches/daily.yaml").read_bytes(), b"mode: serve")
+            with self.assertRaisesRegex(ValueError, "intent changed"):
+                launch["prepare"]({}, self.root, work, view, [], self.root, plan)
+            view["aliases"] = ["unexpected"]
+            with self.assertRaisesRegex(ValueError, "aliases"):
+                launch["prepare"]({}, self.root, work, view, [], self.root, plan)
+
+    def test_restore_original_after_saving_another_default(self):
+        u, lifecycle = launch["u"], launch["m"]
+        base = self.root / "first/rollback"
+        base.parent.mkdir()
+        config = {"services": {"dispatcher": {"working_directory": str(self.root), "environment": {}}}}
+        import json
+        u.write(self.root / u.HOST, json.dumps(config).encode())
+        original = lifecycle.fingerprints(self.root)
+        launch["save_host"](self.root, base, original)
+        u.save(base.parent / "selection.json", {"files": original})
+        (self.root / u.APPROVAL).write_bytes(b"new approval")
+        selection = self.root / "inference-selection.json"
+        u.save(selection, dict(files=lifecycle.fingerprints(self.root), base=str(base),
+                               base_digest=original[u.HOST], saved="other", default="custom"))
+        plan = dict(ensemble="reference", services={"strata": dict(backend="strata", declared={},
+                                                                  readiness={"model": "original"})})
+        with patch.dict(launch["aiw"], default_dir=lambda: self.root, windows_start_lock=lambda _: nullcontext(),
+                        verified_windows_supervisor_pid=lambda _: None, check_production_security_gate=Mock()), \
+                patch.dict(u.host, load=lambda _: config, validate=Mock(), preflight=Mock()), \
+                patch.multiple(lifecycle, snapshot=Mock(return_value=(None, plan)), backup=Mock(),
+                               start=Mock(return_value="original"), consent=Mock()), \
+                patch.multiple(u, stopped=Mock(), integrity=Mock()), patch("builtins.input", return_value="o"), \
+                patch.dict(launch["main"].__globals__, ready=Mock(), verify_inputs=Mock()):
+            launch["main"]()
+        self.assertFalse(selection.exists())
+        self.assertEqual(lifecycle.fingerprints(self.root), original)
+        self.assertEqual(len(list(self.root.glob("launches/*/archived-selection.json"))), 1)
+
+    def test_router_host(self):
+        host = launch["u"].host
+        original = host["template"]()
+        for service in original["services"].values():
+            service.update(enabled=True, executable=str(self.root / "python.exe"),
+                           working_directory=str(self.root))
+            service["readiness"]["url"] = "http://127.0.0.1:8001/health"
+        original["services"]["dispatcher"].update(arguments=["--api-port", "8001"],
+            environment={"DISPATCHER_CLIENT_CONFIG": "clients.json"})
+        (self.root / "llama-server.exe").touch()
+        candidate = launch["router_host"](original, self.root, ["src/dispatcher.py", "launch", "tiny"],
+                                         self.root, {"digest": "ab", "port": 18041})
+        self.assertTrue(original["services"]["strata"]["enabled"])
+        self.assertFalse(candidate["services"]["strata"]["enabled"])
+        self.assertEqual(original["services"]["caddy"], candidate["services"]["caddy"])
+        self.assertEqual(original["services"]["dispatcher"]["environment"],
+                         candidate["services"]["dispatcher"]["environment"])
+        candidate["services"]["open-webui"]["enabled"] = False
+        host["validate"](candidate, verify_paths=False)
+        candidate["services"]["dispatcher"]["arguments"].remove("--approved")
+        with self.assertRaises(host["ConfigurationError"]):
+            host["validate"](candidate, verify_paths=False)
+
+    def test_supervised_round_trip(self):
+        u, lifecycle = launch["u"], launch["m"]
+        exe = self.root / "llama-server.exe"
+        exe.touch()
+        proposed = dict(services=dict(strata={"enabled": False},
+                                      dispatcher=dict(executable=str(exe), integrity_files=[])))
+        before = lifecycle.fingerprints(self.root)
+        for failure in ("cancel", "unready", "roundtrip"):
+            work = self.root / failure
+            work.mkdir()
+            ready = Mock(side_effect=[TimeoutError(), None] if failure == "unready" else None)
+            consent = Mock(side_effect=[None, SystemExit()] if failure == "cancel" else None)
+            with patch.dict(u.host, render=Mock(), preflight=Mock()), patch.dict(
+                    u.transaction.__globals__, integrity=Mock()), patch.dict(
+                    launch["aiw"], windows_start_lock=lambda _: nullcontext()), patch.multiple(
+                    lifecycle, stop=Mock(), start=Mock(return_value="new"), consent=consent), patch.multiple(
+                    u, stopped=Mock(), integrity=Mock()), patch.dict(launch["change"].__globals__, ready=ready):
+                args = (self.root, before, {}, "original", work, proposed)
+                if failure == "roundtrip":
+                    selected = launch["change"](*args)
+                    self.assertNotEqual(before, selected)
+                    launch["change"](self.root, selected, proposed, "new", self.root, {},
+                                     previous=work / "rollback")
+                else:
+                    with self.assertRaises(SystemExit if failure == "cancel" else TimeoutError):
+                        launch["change"](*args)
+                self.assertEqual(lifecycle.fingerprints(self.root), before)
+                self.assertTrue(ready.called)
 
     def test_consent_prints_complete_prompt_before_each_read(self):
         for word in ("MAINTAIN", "APPROVE", "TESTED", "PRODUCTION"):
@@ -52,6 +307,47 @@ class Update(unittest.TestCase):
             self.assertNotIn("UV_PROJECT_ENVIRONMENT", env)
             self.assertEqual(env["UV_OFFLINE"], "1")
             self.assertEqual(os.environ["VIRTUAL_ENV"], "outer")
+
+    def test_local_acceptance(self):
+        build = self.root / "server_01"
+        build.mkdir()
+        server = build / "llama-server.exe"
+        server.write_bytes(b"server")
+        dll = build / "runtime.dll"
+        dll.write_bytes(b"original")
+        select, status = launch["check_selection"], launch["build_status"]
+        self.assertEqual(status(build, self.root), "New")
+        with patch("builtins.input", return_value=""), self.assertRaises(SystemExit):
+            select(build, self.root, accept=True)
+        self.assertFalse((self.root / "accepted-builds").exists())
+        with patch("builtins.input", return_value="ACCEPT"):
+            select(build, self.root, accept=True)
+        self.assertEqual(status(build, self.root), "Locally accepted, unchanged")
+        self.assertFalse((build / "installation.json").exists())
+        dll.write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "Changed"):
+            select(build, self.root, accept=True)
+        dll.write_bytes(b"original")
+        added = build / "new.DLL"
+        added.touch()
+        self.assertEqual(status(build, self.root), "Changed or invalid")
+        added.unlink()
+        receipt = build / "installation.json"
+        receipt.write_text("invalid")
+        with self.assertRaises(ValueError):
+            select(build, self.root, accept=True)
+        server.unlink()
+        self.assertEqual(status(build, self.root), "Missing")
+
+    def test_build_changes_during_acceptance(self):
+        build = self.root / "server_02"
+        build.mkdir()
+        server = build / "llama-server.exe"
+        server.touch()
+        with patch.object(launch["m"], "consent", side_effect=lambda *_: server.write_bytes(b"edit")):
+            with self.assertRaisesRegex(ValueError, "drift"):
+                launch["check_selection"](build, self.root, accept=True)
+        self.assertFalse((self.root / "accepted-builds").exists())
 
     def test_both_llama_receipts(self):
         build = self.root / "build"
@@ -430,6 +726,33 @@ class Update(unittest.TestCase):
             self.guided_launch("edit")
         self.assertEqual((self.root / m["HOST"]).read_bytes(), b"independent")
         self.stop.assert_not_called()
+
+
+class InventoryTests(unittest.TestCase):
+    def test_inventory(self):
+        inv = runpy.run_path(str(Path(__file__).resolve().parents[2] / "tools/aiw-inventory.py"))
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp).resolve()
+            slot = folder / "server_01"
+            slot.mkdir()
+            secret = "never-export"
+            host = {"services": {"dispatcher": {"working_directory": str(folder),
+                    "listen_ports": [8001], "arguments": ["--snapshot", str(folder), "--password", secret],
+                    "environment": {"TOKEN": secret}}}}
+            (folder / "native-host.json").write_text(json.dumps(host))
+            (folder / "plan.json").write_text("{")
+            image = str(folder / "python.exe")
+            data = inv["collect"](folder, [folder], lambda: [
+                dict(image=image, pid=5, ports=[8001]), dict(image=image, pid=6, ports=[])])
+            self.assertEqual(len(data["observed"]), 1)
+            self.assertEqual(data["observed"][0]["matching_ports_for"], ["dispatcher"])
+            self.assertIn("configured", data["errors"])
+            self.assertFalse(data["candidates"][0]["receipt_present"])
+            self.assertNotIn(secret, inv["private_json"](data))
+            self.assertNotIn(secret, inv["private_json"]({"path": "C:\\Users\\" + secret + "\\config"}))
+            data = inv["collect"](folder, [], Mock(side_effect=PermissionError(secret)))
+            self.assertEqual(data["errors"]["processes"], "PermissionError")
+            self.assertNotIn(secret, inv["private_json"](data))
 
 
 if __name__ == "__main__":

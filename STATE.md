@@ -1,5 +1,30 @@
 # AI Workstation Current State
 
+## Active work — local runtime and remote inventory
+
+[Dispatcher #49](https://github.com/SomeSunlight/Llama_Dispatcher/issues/49) and [AIW #100](https://github.com/SomeSunlight/ai-workstation/issues/100) continue on `feature/47-inference-launches` in [Dispatcher #48](https://github.com/SomeSunlight/Llama_Dispatcher/pull/48) and [AIW #99](https://github.com/SomeSunlight/ai-workstation/pull/99). Starting review heads were b06f736 and 14381fb. Check PLAN first. Never reset a newer review head to these starting revisions.
+
+The private inventory was received and reconciled. Do not request another report or commit host data.
+The observed native engine matched the snapshot. Its executable comes from native JSON.
+Terminal, data and model paths can be initialized once in Dispatcher via AIW menu 6.
+The owner corrected the llama.cpp example path after the inventory. Its receipt and files
+are unverified until checked locally. Only the operator can accept a receipt-free build.
+Local acceptance never overrides invalid receipts or changes the Strata maintenance gate.
+
+Menu 6 now guides first setup (i) or editing (e). Explorer shortcuts (f) and diagnostics (d) are optional. No repeat inventory is needed.
+
+Resume with the paired PR checks and operator acceptance on the existing Windows host.
+Use menu 6 for paths and menu 5 to create or edit launches. In Run and monitor,
+L selects a launch, S saves the tested running version without restarting and D restores it.
+Normal startup keeps the current selection. Strata help supports the Terminal Python entry
+point and the installed CLI. The optional lookup stays inside the menu on failure. Check existing clients
+through Caddy and restore the original host before reverting Git revisions. No host changes,
+new local approvals, GPU runs or automatic merges occurred in the development sandbox.
+
+## Dispatcher #47 review candidate
+
+Based on main 173b3e9 including #98. See [Windows Inference](docs/inference-launches.md). Offline review only. See the local runtime work above. Real client checks remain open.
+
 ## 2026-12-18 — Native inference updates (#87, PR #90)
 
 The owner chose the existing IQ3_S selection with signed Strata engine 0.1.73

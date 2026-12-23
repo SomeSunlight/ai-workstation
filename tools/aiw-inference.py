@@ -362,7 +362,7 @@ def restore(folder, backup):
     check_files({str(folder / n): h for n, h in files.items()})
 
 
-def transaction(folder, backup, proposed):
+def transaction(folder, backup, proposed, *, compact=False):
     backup.mkdir()
     for n in FILES:
         write(backup / n, ordinary(folder / n).read_bytes(), replace=False)
@@ -371,7 +371,10 @@ def transaction(folder, backup, proposed):
     try:
         write(folder / HOST, (backup / "selected.json").read_bytes())
         host["render"](folder)
-        integrity(folder, "-Review")
+        if compact:
+            integrity(folder, "-Review", "-Summary")
+        else:
+            integrity(folder, "-Review")
     except BaseException:
         restore(folder, backup)
         raise

@@ -130,6 +130,25 @@ Path(__file__).with_name("virtual-env-observed.txt").write_text(
     }
     Write-Host '[OK] Dispatcher ignores temporary uv VIRTUAL_ENV; other native services retain theirs.'
 
+    $build = Join-Path $dir 'server_01'
+    [void](New-Item -ItemType Directory -Path $build)
+    $server = Join-Path $build 'llama-server.exe'
+    Set-Content -LiteralPath $server -Value fixture
+    $data.services.strata.enabled = $false
+    $data.services.dispatcher.arguments = @('src/dispatcher.py', 'launch', 'daily', '--approved', 'test', '--bin-dir', $build)
+    $data.services.dispatcher.environment = @{ DISPATCHER_CLIENT_CONFIG = 'local.json' }
+    $data.services.dispatcher.integrity_files = @($server)
+    $data | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $cfgFile -Encoding utf8
+    & pwsh -NoProfile -NonInteractive -File $guard -Config $cfgFile -Review -Summary
+    if ($LASTEXITCODE -ne 0) { throw 'Compact launch review failed.' }
+    & pwsh -NoProfile -NonInteractive -File $guard -Config $cfgFile -Approve
+    if ($LASTEXITCODE -ne 0) { throw 'Fixture build approval failed.' }
+    & pwsh -NoProfile -NonInteractive -File $guard -Config $cfgFile
+    if ($LASTEXITCODE -ne 0) { throw 'Approved fixture failed verification.' }
+    Set-Content -LiteralPath (Join-Path $build 'unexpected.dll') -Value fixture
+    & pwsh -NoProfile -NonInteractive -File $guard -Config $cfgFile *> $null
+    if ($LASTEXITCODE -eq 0) { throw 'Additional library passed verification.' }
+
     Write-Host '[OK] Strata approved start, missing approval, tampering, explicit reapproval, rollback, argv drift, cmd denial.'
 }
 finally {

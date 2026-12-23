@@ -1,3 +1,34 @@
+## [Dispatcher #49](https://github.com/SomeSunlight/Llama_Dispatcher/issues/49) and [AIW #100](https://github.com/SomeSunlight/ai-workstation/issues/100) — local runtime and remote inventory
+
+Supersedes the automatic ensemble copy in #47. Fast Track CLOSED at the paired offline review candidate. Check final CI on both PRs. Owner approved local acceptance for receipt-free llama.cpp builds. No live activation, host approval or merge.
+
+- [x] Open both issues and record the recovery boundary in both repositories before implementation.
+- [x] Implement and test the single read-only Windows inventory and operator handoff.
+- [x] Expose Windows paths and config folder access, consume named builds, preserve private approvals and rollback.
+- [x] Document installation and verify both implementation heads. Record remaining operator gates.
+- [x] Reconcile inventory. Terminal, native config and engine have separate roots. The requested build was outside the scan. No host qualification inferred.
+- [x] Implement named Strata roots, corrected build discovery and explicit private acceptance for receipt-free builds.
+- [x] Cover drift, cancellation, precedence and legacy behavior. Document the paired handoff.
+- [x] Fix #100 menu 6 snapshot display and test the first-time initialization path.
+- [x] #100 Guide first setup and editing in menu 6. Separate Explorer shortcuts from optional diagnostics and test both journeys.
+- [x] Paired follow-up #49 / AIW #100. Support the installed Strata help entry point, choose launches from Run and save a tested running selection. Cover cancellation and recovery.
+- [ ] Operator only after CI and review. Check the configured build, exercise the existing clients and verify recovery.
+
+
+Resume from the first unchecked item after inspecting current PR heads. Reuse existing branches and issues, preserve private files, and never regenerate a successful inventory solely because the session restarted.
+
+## [Dispatcher #47](https://github.com/SomeSunlight/Llama_Dispatcher/issues/47) — saved inference launches
+
+Fast Track CLOSED at the offline review candidate. CI tracked on linked PRs. No production activation.
+
+- [x] Implement and test shared launch resolution and supervised integration in the respective owning layer.
+- [x] Document operator flow and verify offline recovery.
+- [x] Verify the reviewed handoff before restart and exercise default recall and drift rejection.
+- [x] Simplify the first launch on an existing host and document return to the original declaration. No second installation.
+- [x] List each inference action separately and verify the menu output.
+- [x] Make first use explicit in menu 5, show a compact preview, and test the operator journey.
+- [ ] Owner runs both PRs on the existing host during a service interruption and reviews the result.
+
 ## 2026-12-18 — Native inference updates (#87, owner squash pending)
 
 - [ ] Reconcile current main through #95, record the IQ3_S decision and verify the final PR head.
