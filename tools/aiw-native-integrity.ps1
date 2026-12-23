@@ -88,9 +88,17 @@ try {
     if (-not $configData.services -or -not $configData.services.strata) {
         throw 'Strata service missing from private native-host configuration.'
     }
-    $candidate = Get-Candidate $configData.services.strata
+    $target = $configData.services.strata
+    if (-not $target.enabled -and $configData.services.dispatcher.enabled) {
+        $target = $configData.services.dispatcher
+        if ($target.arguments[0] -ne 'src/dispatcher.py' -or $target.arguments[1] -ne 'launch' -or
+            $target.arguments -notcontains '--approved' -or -not $target.environment.DISPATCHER_CLIENT_CONFIG) {
+            throw 'Expected authenticated Dispatcher launch.'
+        }
+    }
+    $candidate = Get-Candidate $target
     if ($Review) {
-        Write-Host 'Proposed native Strata launch approval (no changes made):'
+        Write-Host 'Proposed native inference launch approval (no changes made):'
         Write-Host "Executable: $($candidate.executable)"
         Write-Host "Working directory: $($candidate.working_directory)"
         Write-Host "Arguments SHA-256: $($candidate.arguments_sha256)"

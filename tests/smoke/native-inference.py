@@ -1,4 +1,5 @@
 """Offline fixtures. No external process, real services, network or model needed."""
+from contextlib import nullcontext
 import hashlib
 import io
 import zipfile
@@ -13,6 +14,7 @@ from unittest.mock import Mock, patch
 
 m = runpy.run_path(str(Path(__file__).resolve().parents[2] / "tools/aiw-inference.py"))
 guide = runpy.run_path(str(Path(__file__).resolve().parents[2] / "tools/aiw-maintain.py"))
+launch = runpy.run_path(str(Path(__file__).resolve().parents[2] / "tools/aiw-launch.py"))
 g = m["main"].__globals__
 
 
@@ -24,6 +26,66 @@ class Update(unittest.TestCase):
         self.before = {name: ("before " + name).encode() for name in m["FILES"]}
         for name, content in self.before.items():
             (self.root / name).write_bytes(content)
+
+    def test_remember_only_explicit_serve(self):
+        state = {"default": "daily"}
+        for mode in ("bench", "eval", "serve"):
+            launch["remember"](state, dict(name="test", mode=mode), mode != "serve")
+            self.assertEqual(state["default"], "daily")
+        launch["remember"](state, dict(name="test", mode="serve"), True)
+        self.assertEqual(state["default"], "test")
+
+    def test_router_host(self):
+        host = launch["u"].host
+        original = host["template"]()
+        for service in original["services"].values():
+            service.update(enabled=True, executable=str(self.root / "python.exe"),
+                           working_directory=str(self.root))
+            service["readiness"]["url"] = "http://127.0.0.1:8001/health"
+        original["services"]["dispatcher"].update(arguments=["--api-port", "8001"],
+            environment={"DISPATCHER_CLIENT_CONFIG": "clients.json"})
+        (self.root / "llama-server.exe").touch()
+        candidate = launch["router_host"](original, self.root, ["src/dispatcher.py", "launch", "tiny"],
+                                         self.root, {"digest": "ab", "port": 18041})
+        self.assertTrue(original["services"]["strata"]["enabled"])
+        self.assertFalse(candidate["services"]["strata"]["enabled"])
+        self.assertEqual(original["services"]["caddy"], candidate["services"]["caddy"])
+        self.assertEqual(original["services"]["dispatcher"]["environment"],
+                         candidate["services"]["dispatcher"]["environment"])
+        candidate["services"]["open-webui"]["enabled"] = False
+        host["validate"](candidate, verify_paths=False)
+        candidate["services"]["dispatcher"]["arguments"].remove("--approved")
+        with self.assertRaises(host["ConfigurationError"]):
+            host["validate"](candidate, verify_paths=False)
+
+    def test_supervised_round_trip(self):
+        u, lifecycle = launch["u"], launch["m"]
+        exe = self.root / "llama-server.exe"
+        exe.touch()
+        proposed = dict(services=dict(strata={"enabled": False},
+                                      dispatcher=dict(executable=str(exe), integrity_files=[])))
+        before = lifecycle.fingerprints(self.root)
+        for failure in ("cancel", "unready", "roundtrip"):
+            work = self.root / failure
+            work.mkdir()
+            ready = Mock(side_effect=[TimeoutError(), None] if failure == "unready" else None)
+            consent = Mock(side_effect=[None, SystemExit()] if failure == "cancel" else None)
+            with patch.dict(u.host, render=Mock(), preflight=Mock()), patch.dict(
+                    u.transaction.__globals__, integrity=Mock()), patch.dict(
+                    launch["aiw"], windows_start_lock=lambda _: nullcontext()), patch.multiple(
+                    lifecycle, stop=Mock(), start=Mock(return_value="new"), consent=consent), patch.multiple(
+                    u, stopped=Mock(), integrity=Mock()), patch.dict(launch["change"].__globals__, ready=ready):
+                args = (self.root, before, {}, "original", work, proposed)
+                if failure == "roundtrip":
+                    selected = launch["change"](*args)
+                    self.assertNotEqual(before, selected)
+                    launch["change"](self.root, selected, proposed, "new", self.root, {},
+                                     previous=work / "rollback")
+                else:
+                    with self.assertRaises(SystemExit if failure == "cancel" else TimeoutError):
+                        launch["change"](*args)
+                self.assertEqual(lifecycle.fingerprints(self.root), before)
+                self.assertTrue(ready.called)
 
     def test_consent_prints_complete_prompt_before_each_read(self):
         for word in ("MAINTAIN", "APPROVE", "TESTED", "PRODUCTION"):

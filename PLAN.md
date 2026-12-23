@@ -1,3 +1,11 @@
+## [Dispatcher #47](https://github.com/SomeSunlight/Llama_Dispatcher/issues/47) — saved inference launches
+
+Fast Track CLOSED at the offline review candidate. CI tracked on linked PRs. No production activation.
+
+- [x] Implement and test shared launch resolution and supervised integration in the respective owning layer.
+- [x] Document operator flow and verify offline recovery.
+- [ ] Operator-approved live rehearsal and owner review.
+
 ## 2026-12-18 — Native inference updates (#87, owner squash pending)
 
 - [ ] Reconcile current main through #95, record the IQ3_S decision and verify the final PR head.

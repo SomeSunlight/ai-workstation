@@ -67,6 +67,15 @@ def native_config_path(folder: Path) -> Path:
     return folder / "native-host.json"
 
 
+def managed_router(services):
+    gateway = services["dispatcher"]
+    return (not services["strata"].get("enabled") and gateway.get("enabled")
+            and str(gateway.get("executable", "")).lower().endswith("python.exe")
+            and gateway.get("arguments", [])[:2] == ["src/dispatcher.py", "launch"]
+            and "--approved" in gateway["arguments"] and gateway.get("integrity_files")
+            and "DISPATCHER_CLIENT_CONFIG" in gateway.get("environment", {}))
+
+
 def validate(config: dict, *, verify_paths: bool = True) -> None:
     if not isinstance(config, dict) or set(config) != {"schema_version", "services"}:
         raise ConfigurationError("Expected schema_version and services.")
@@ -79,6 +88,8 @@ def validate(config: dict, *, verify_paths: bool = True) -> None:
     for child, parent in (("dispatcher", "strata"), ("caddy", "dispatcher"),
                           ("open-webui", "caddy")):
         if child in services and services[child].get("enabled") and not services[parent].get("enabled"):
+            if child == "dispatcher" and managed_router(services):
+                continue
             raise ConfigurationError(child + ": enable prerequisite " + parent + " first.")
     registered_ports = set()
     for name in services:
@@ -109,7 +120,7 @@ def validate(config: dict, *, verify_paths: bool = True) -> None:
         args = service["arguments"]
         if not isinstance(args, list) or not all(isinstance(x, str) for x in args):
             raise ConfigurationError(name + ": arguments must be an array of strings.")
-        if name == "strata" and service["enabled"]:
+        if (name == "strata" and service["enabled"]) or (name == "dispatcher" and managed_router(services)):
             files = service.get("integrity_files")
             if (not isinstance(files, list) or not files or
                     not all(isinstance(path, str) and path for path in files)):
@@ -346,7 +357,7 @@ def render(folder: Path, *, verify_paths: bool = True) -> Path:
                 },
             },
         }
-        if name == "dispatcher":
+        if name == "dispatcher" and not managed_router(config["services"]):
             p["depends_on"] = {"strata": {"condition": "process_healthy"}}
         elif name == "caddy":
             p["depends_on"] = {"dispatcher": {"condition": "process_healthy"}}
@@ -469,7 +480,8 @@ def preflight(folder: Path, process: str | None = None, *, verify_paths: bool = 
             raise ConfigurationError("Private host configuration differs from rendered project; render again while stopped.")
     # A stopped-host read-only check must reject changed Strata code before
     # supervisor creation, independently of the second gate in the child.
-    if (process in (None, "strata") and config["services"]["strata"]["enabled"]
+    if (((process in (None, "strata") and config["services"]["strata"]["enabled"])
+         or (process in (None, "dispatcher") and managed_router(config["services"])))
             and os.name == "nt" and verify_paths):
         verifier = Path(__file__).with_name("aiw-native-integrity.ps1")
         if not verifier.is_file():

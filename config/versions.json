@@ -1,6 +1,7 @@
 {
   "versions": {
     "project": "0.6.8",
+    "inference_launch_contract": 1,
     "native_update": {
       "strata_tag": "v0.2.29",
       "strata_commit": "3f72fa282604d2405e00a73c928c5076bc0c0df0",

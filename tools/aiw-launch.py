@@ -1,0 +1,275 @@
+"""Windows host adapter for Dispatcher saved launches. No automatic activation."""
+from copy import deepcopy
+import http.client
+import json
+import os
+from pathlib import Path
+import runpy
+import subprocess
+import time
+from types import SimpleNamespace
+import uuid
+
+m = SimpleNamespace(**runpy.run_path(str(Path(__file__).with_name("aiw-maintain.py"))))
+u, aiw, require = m.u, m.aiw, m.require
+
+
+def router_host(base, repo, command, build, view):
+    proposed = deepcopy(base)
+    services = proposed["services"]
+    services["strata"]["enabled"] = False
+    gateway = services["dispatcher"]
+    port = u.option(gateway["arguments"], "--api-port")
+    gateway.update(executable=str(repo / ".venv/Scripts/python.exe"),
+                   arguments=[*command, "--approved", view["digest"], "--api-port", port],
+                   listen_ports=[int(port), view["port"]],
+                   integrity_files=[str(p) for p in sorted(repo.glob("src/*.py")) +
+                                    sorted(p for p in build.rglob("*") if p.suffix.lower() in (".exe", ".dll"))])
+    require(u.host["managed_router"](services), "Expected an authenticated gateway.")
+    return proposed
+
+
+def prepare(base, repo, work, view, command, build, plan):
+    require(view["mode"] == "serve" and not view["preparation"], "Finish preparation first.")
+    require(set(view.get("aliases", [])) == set(plan["aliases"]),
+            "Use an ensemble exposing exactly the approved gateway aliases.")
+    if view["backend"] == "llama.cpp":
+        return router_host(base, repo, command, build, view)
+    require(view["service"] == "strata", "Use the S08 Strata engine declaration.")
+    snapshot = work / "snapshot"
+    run(repo, [*command, "--snapshot", snapshot, "--approved", view["digest"]])
+    candidate = u.read(snapshot / "plan.json")
+    old, new = (p["services"]["strata"] for p in (plan, candidate))
+    require(candidate["machine_guid"] == plan["machine_guid"] and
+            all(old[k] == new[k] for k in ("endpoint", "env_refs", "terminal_version")) and
+            old["native_inputs"]["engine_sha256"] == new["native_inputs"]["engine_sha256"],
+            "Use maintenance for engine, identity or endpoint changes.")
+    config = u.read(Path(new["native_inputs"]["native_config"]["path"]))
+    executable = u.ordinary(Path(config["exe"]))
+    require(u.digest(executable) == new["native_inputs"]["engine_sha256"], "Use an absolute approved engine.")
+    return u.declaration(base, repo, snapshot, candidate, {"files": [str(executable)]})
+
+
+def ready(folder, identity):
+    config = u.host["load"](folder)
+    services = config["services"]
+    ports = {p for s in services.values() if s["enabled"] for p in s["listen_ports"]}
+    deadline = time.monotonic() + 600
+    while time.monotonic() < deadline:
+        require(m.owned(folder) == identity, "Supervisor changed during readiness.")
+        listeners, processes = aiw["windows_tcp_process_inventory"](ports)
+        require(all(aiw["windows_is_supervised_pid"](s["pid"], identity["pid"], processes)
+                    for s in listeners), "Foreign listener.")
+        if {s["port"] for s in listeners} == ports:
+            try:
+                if services["strata"]["enabled"]:
+                    snapshot, plan = m.snapshot(config)
+                    receipts = (u.read(p) for p in snapshot.parent.glob("receipt-*.json"))
+                    if not any(r["supervisor"] == identity and r["plan_digest"] == plan["plan_digest"]
+                               and r["machine_guid"] == plan["machine_guid"]
+                               and r["ready_model"] == plan["services"]["strata"]["readiness"]["model"]
+                               and any(s["pid"] == r["process"]["pid"] and
+                                       s["port"] in services["strata"]["listen_ports"] for s in listeners)
+                               for r in receipts):
+                        time.sleep(2)
+                        continue
+                else:
+                    port = services["dispatcher"]["listen_ports"][1]
+                    router = http.client.HTTPConnection("127.0.0.1", port, timeout=4)
+                    require(all(s["address"] == "127.0.0.1" and
+                                processes[s["pid"]]["name"].lower() == "llama-server.exe"
+                                for s in listeners if s["port"] == port), "Unexpected router listener.")
+                    try:
+                        router.request("GET", "/health")
+                        if router.getresponse().status != 200:
+                            raise OSError("Router unavailable.")
+                    finally:
+                        router.close()
+                for name, service in services.items():
+                    if service["enabled"]:
+                        subprocess.run(["pwsh", "-NoProfile", "-File", u.TOOLS / "aiw-native-health.ps1",
+                                        "-Config", folder / u.HOST, "-Service", name], check=True, timeout=30)
+                require(m.owned(folder) == identity, "Supervisor changed.")
+                return
+            except (OSError, http.client.HTTPException, subprocess.CalledProcessError):
+                pass
+        time.sleep(3)
+    raise TimeoutError("Inference readiness failed.")
+
+
+def change(folder, before, current, owner, work, proposed, task=None, previous=None):
+    """Switch only from an observed selection. Recover on cancellation or failed readiness."""
+    backup = work / "rollback"
+    selected = identity = None
+    success = False
+    m.consent("SWITCH", "Interrupt the AIW host and all its clients for this selection?")
+    require(m.fingerprints(folder) == before, "Host changed during review.")
+    if owner:
+        m.stop(folder, owner)
+    try:
+        with aiw["windows_start_lock"](folder):
+            u.stopped(folder, current, grace=m.ENGINE_EXIT_GRACE)
+            require(m.fingerprints(folder) == before, "Host changed before activation.")
+            if task:
+                task()
+                return
+            if previous:
+                u.restore(folder, previous)
+            else:
+                u.transaction(folder, backup, proposed)
+            selected = m.fingerprints(folder)
+            if not previous:
+                service = proposed["services"]["strata" if proposed["services"]["strata"]["enabled"] else "dispatcher"]
+                chain = {p: u.digest(Path(p)) for p in [service["executable"], *service["integrity_files"]]}
+                m.consent("APPROVE", "Trust this exact launch and the displayed hashes?")
+                require(m.fingerprints(folder) == selected, "Host changed during approval.")
+                u.check_files(chain)
+                u.integrity(folder, "-Approve")
+                selected[u.APPROVAL] = u.digest(folder / u.APPROVAL)
+            u.host["preflight"](folder)
+        try:
+            identity = m.start(folder)
+        except BaseException:
+            if aiw["verified_windows_supervisor_pid"](folder):
+                identity = m.owned(folder)
+            raise
+        ready(folder, identity)
+        require(m.fingerprints(folder) == selected, "Host changed during startup.")
+        success = True
+        return selected
+    finally:
+        if not success:
+            if selected:
+                require(m.fingerprints(folder) == selected, "Host edited independently. Inspect rollback files.")
+                if identity:
+                    m.stop(folder, identity)
+                with aiw["windows_start_lock"](folder):
+                    u.stopped(folder, proposed, grace=m.ENGINE_EXIT_GRACE)
+                    require(m.fingerprints(folder) == selected, "Host changed during shutdown.")
+                    u.restore(folder, backup)
+            if owner:
+                require(m.fingerprints(folder) == before, "Manual recovery required.")
+                ready(folder, m.start(folder))
+
+
+def run(repo, argv, capture=False):
+    return subprocess.run([repo / ".venv/Scripts/python.exe", *argv], cwd=repo, env=u.dispatcher_env(),
+                          check=True, stdout=subprocess.PIPE if capture else None).stdout
+
+
+def remember(state, view, approved):
+    if approved and view["mode"] == "serve":
+        state["default"] = view["name"]
+
+
+def main():
+    folder = aiw["default_dir"]()
+    current = u.host["load"](folder)
+    state_file = folder / "inference-selection.json"
+    before = m.fingerprints(folder)
+    state = u.read(state_file) if state_file.exists() else {"files": before}
+    require(state["files"] == before, "Host changed outside Inference. Reconcile the selection first.")
+    base = current
+    if "base" in state:
+        original = u.ordinary(Path(state["base"]))
+        require(u.digest(original / u.HOST) == state["base_digest"], "Original host backup changed.")
+        base = u.read(original / u.HOST)
+    snapshot, plan = m.snapshot(base)
+    native = plan["services"]["strata"]
+    gateway = base["services"]["dispatcher"]
+    repo = u.ordinary(Path(gateway["working_directory"]))
+    owner = m.owned(folder) if aiw["verified_windows_supervisor_pid"](folder) else None
+    active = state.get("active", plan["ensemble"])
+    print("Observed supervisor:", owner or "stopped", "| Configured:", active,
+          state.get("summary", [native["backend"], native["readiness"]["model"], native["declared"]]),
+          "| Default:", state.get("default", plan["ensemble"]))
+    action = input("Select configuration [s] / " + ("Stop [x] / Restart [r]" if owner else "Start [r]") +
+                   (" / Previous [p]" if state.get("previous") else "") + " / Enter back: ").strip().lower()
+    if not action:
+        return
+    if action == "x" and owner:
+        m.consent("STOP", "Stop all AIW services?")
+        m.stop(folder, owner)
+        return
+    aiw["check_production_security_gate"](folder, folder / "process-compose.yaml", "up", None)
+    if action == "r":
+        if owner:
+            m.consent("RESTART", "Restart all AIW services?")
+            m.stop(folder, owner)
+        u.stopped(folder, current, grace=m.ENGINE_EXIT_GRACE)
+        ready(folder, m.start(folder))
+        return
+    work = u.ordinary(folder / "launches" / uuid.uuid4().hex)
+    previous = None
+    task = proposed = None
+    if action == "p" and state.get("previous"):
+        previous = u.ordinary(Path(state["previous"]))
+        proposed = u.read(previous / u.HOST)
+        require(u.digest(previous / u.HOST) == u.read(previous / "hashes.json")[u.HOST],
+                "Previous host changed.")
+        prior = u.read(previous.parent / "selection.json")
+        require(prior["files"] == u.read(previous / "hashes.json"), "Previous selection changed.")
+        print("Return to", prior.get("active", plan["ensemble"]))
+    elif action == "s":
+        roots = native["roots"]
+        build = Path(os.environ["AIW_LLAMA_BIN"]) if os.getenv("AIW_LLAMA_BIN") else None
+        common = ["--instance", plan["instance"], "--engine-root", roots["engine"],
+                  "--data-root", roots["data"], "--model-root", os.getenv("LLAMA_MODEL_ROOT", roots["model"])]
+        if build:
+            common.extend(["--bin-dir", str(u.ordinary(build))])
+        menu = ["src/dispatcher.py", "inference", *common, "--aiw"]
+        if owner:
+            menu.extend(["--active", active])
+        menu.extend(["--default", state.get("default", plan["ensemble"])])
+        raw = run(repo, menu, True)
+        if not raw.strip():
+            return
+        view = json.loads(raw)
+        versions = u.read(u.ROOT / "config/versions.json")["versions"]
+        require(view["contract"] == versions["inference_launch_contract"], "Update the Dispatcher checkout.")
+        command = ["src/dispatcher.py", "launch", view["name"], *common]
+        if view["backend"] == "llama.cpp":
+            require(build, "Set AIW_LLAMA_BIN to a numbered installation.")
+            u.check_build(build)
+        if view["mode"] != "serve":
+            task = lambda: run(repo, [*command, "--expected", view["digest"]])
+    else:
+        return
+    u.integrity(folder)
+    if owner:
+        ready(folder, owner)
+    work.mkdir(parents=True)
+    if not previous and not task:
+        proposed = prepare(base, repo, work, view, command, build, plan)
+    if proposed:
+        u.host["validate"](proposed)
+        require(proposed["services"]["dispatcher"]["environment"] == current["services"]["dispatcher"]["environment"],
+                "Client settings changed. Reconcile the approved host first.")
+    m.backup(repo, repo, plan, work)
+    u.save(work / "selection.json", state)
+    backup = work / "rollback"
+    if previous:
+        backup.mkdir()
+        for filename in u.FILES:
+            u.write(backup / filename, (folder / filename).read_bytes(), replace=False)
+        u.save(backup / "hashes.json", before)
+    selected = change(folder, before, current, owner, work, proposed, task, previous)
+    if task:
+        return
+    if previous:
+        state = {**prior, "default": state.get("default", plan["ensemble"])}
+    else:
+        state.setdefault("base", str(backup))
+        state.setdefault("base_digest", before[u.HOST])
+        state.setdefault("default", plan["ensemble"])
+        state.update(active=view["name"], summary=[view["backend"], view.get("model"), view["configured"]])
+    state.update(files=selected, previous=str(backup))
+    u.write(state_file, json.dumps(state).encode())
+    if not previous and input("Remember successful Serve as default? Type SAVE: ") == "SAVE":
+        remember(state, view, True)
+        u.write(state_file, json.dumps(state).encode())
+    print("Verified. Previous selection available in Inference.")
+
+
+if __name__ == "__main__":
+    main()

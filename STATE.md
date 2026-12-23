@@ -1,5 +1,9 @@
 # AI Workstation Current State
 
+## Dispatcher #47 review candidate
+
+Based on main 173b3e9 including #98. See [Windows Inference](docs/inference-launches.md). Offline review only. Test-host approval and real client checks remain open.
+
 ## 2026-12-18 — Native inference updates (#87, PR #90)
 
 The owner chose the existing IQ3_S selection with signed Strata engine 0.1.73

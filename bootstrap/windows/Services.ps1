@@ -99,6 +99,7 @@ function Show-MainMenu {
     Write-Host '  3  Manage application access keys'
     Write-Host '     Separate keys for Goose, Open WebUI and other clients.'
     Write-Host '  4  Help and explanations'
+    Write-Host '  5  Inference - select, preview or switch a saved launch'
     Write-Host '  ?  Show this menu again        q  Exit'
     Write-Host 'No service is started by opening this workbench.'
 }
@@ -547,7 +548,7 @@ if ($Arguments -and $Arguments.Count -gt 0) {
 
 Show-MainMenu
 while ($true) {
-    $choice = (Read-Host 'Choose task (1-4, ?=options, q=exit)').Trim()
+    $choice = (Read-Host 'Choose task (1-5, ?=options, q=exit)').Trim()
     if ($choice -eq 'q') { break }
     if ($choice -eq '?') { Show-MainMenu; continue }
     switch ($choice) {
@@ -555,6 +556,11 @@ while ($true) {
         '2' { Setup-Menu; Show-MainMenu }
         '3' { Keys-Menu; Show-MainMenu }
         '4' { Help-Menu; Show-MainMenu }
+        '5' {
+            & $uvCmd.Source run --no-project --with 'PyYAML==6.0.3' python (Join-Path $root 'tools/aiw-launch.py')
+            if ($LASTEXITCODE -ne 0) { Write-Warning 'Inference action stopped. Check the result above.' }
+            Show-MainMenu
+        }
         default { Write-Warning 'Unknown task. Enter ? for the list.' }
     }
 }
